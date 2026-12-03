@@ -48,6 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .badge:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
 #stage canvas{display:block;width:100%;height:100%}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(10,10,14,.32) 100%)}
 #labels{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
 .lbl{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;font:600 9.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#e4dfd4;text-shadow:0 1px 6px #000,0 0 2px #000;white-space:nowrap;opacity:.55}
 .lbl span{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
@@ -366,7 +367,7 @@ var camera=new THREE.PerspectiveCamera(36,1,0.1,200);
 var hemi=new THREE.HemisphereLight(0xc9d1ff,0x3a3128,0.4); scene.add(hemi);
 var dl=new THREE.DirectionalLight(0xfff1d8,0.4); dl.position.set(-6,16,12); dl.target.position.set(7,0,5); scene.add(dl.target);
 dl.castShadow=!LOW; dl.shadow.mapSize.set(2048,2048); var shc=dl.shadow.camera; shc.left=-13; shc.right=13; shc.top=13; shc.bottom=-13; shc.near=1; shc.far=50; dl.shadow.bias=-0.0005; dl.shadow.radius=3; scene.add(dl);
-var ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({color:0x3e3f47,roughness:1})); ground.rotation.x=-Math.PI/2; ground.position.set(7.2,-0.01,5.1); ground.receiveShadow=true; scene.add(ground);
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x3e3f47,roughness:1})); ground.rotation.x=-Math.PI/2; ground.position.set(7.2,-0.01,5.1); ground.receiveShadow=true; scene.add(ground);
 
 var CX=7.2, CZ=4.9;
 function M(c,o){ o=o||{}; return new THREE.MeshStandardMaterial({color:c,roughness:o.r==null?0.8:o.r,metalness:o.m||0,emissive:o.e||0x000000,emissiveIntensity:o.ei||0,transparent:!!o.t,opacity:o.o==null?1:o.o}); }
@@ -550,9 +551,21 @@ Object.keys(R).forEach(function(k){ var e=document.createElement('div'); e.class
 /* ------------------------------------------------------------ câmara */
 var th=0.5, ph=0.9, rad=24, tgt=new THREE.Vector3(CX,0,CZ), tT=tgt.clone(), tR=24;
 function aspect(){ return stage.clientWidth/Math.max(1,stage.clientHeight); }
-function baseRadius(){ var a=aspect(); return a<0.9?25:(a<1.3?20:16); }
+function baseRadius(){ return fitRadius(CX,CZ,0); }
+/* enquadra a casa inteira no ecrã (com margem para as bolinhas), em qualquer tamanho de ecrã e ângulo */
+var FITC=new THREE.PerspectiveCamera(36,1,0.1,200), FITV=new THREE.Vector3(), HB=null;
+function houseBox(){ if(HB) return HB; var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; Object.keys(R).forEach(function(k){ var r=R[k]; if(!r||r.w==null) return; x0=Math.min(x0,r.x); x1=Math.max(x1,r.x+r.w); z0=Math.min(z0,r.z); z1=Math.max(z1,r.z+r.d); }); HB=[x0,x1,z0,z1]; return HB; }
+function fitRadius(cx,cz){
+  var b=houseBox(), a=aspect(), lo=6, hi=60, phv=(phT!=null?phT:ph), m=document.body.classList.contains('tvmode')?0.86:0.92, mx=a<0.8?1.1:m;
+  FITC.fov=camera.fov; FITC.aspect=a; FITC.updateProjectionMatrix();
+  for(var it=0;it<18;it++){ var r=(lo+hi)/2, ok=true;
+    FITC.position.set(cx+r*Math.sin(phv)*Math.sin(th),r*Math.cos(phv),cz+r*Math.sin(phv)*Math.cos(th)); FITC.lookAt(cx,0,cz); FITC.updateMatrixWorld();
+    for(var i=0;i<8&&ok;i++){ FITV.set(i&1?b[1]:b[0],i&4?2.6:0,i&2?b[3]:b[2]).project(FITC); if(Math.abs(FITV.x)>mx||Math.abs(FITV.y)>m) ok=false; }
+    if(ok) hi=r; else lo=r; }
+  return hi;
+}
 function focus(){
-  if(sel==='all'){ tT.set(CX,0,CZ); tR=baseRadius(); }
+  if(sel==='all'){ var hb=houseBox(), hx=(hb[0]+hb[1])/2, hz=(hb[2]+hb[3])/2; tT.set(hx,0,hz); tR=fitRadius(hx,hz); }
   else{ var r=R[sel], big=Math.max(r.w,r.d); tT.set(r.x+r.w/2,0,r.z+r.d/2); tR=Math.max(7,big*1.9)*(aspect()<0.9?1.25:1); }
 }
 function resize(){ var w=stage.clientWidth,h=stage.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); focus(); }
@@ -1299,8 +1312,23 @@ mkScenes(); refresh();
 /* ------------------------------------------------------------ ciclo */
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var tmp=new THREE.Vector3();
+/* Fluidez: só desenha quando algo muda (câmara, transições, toque, aparelhos animados).
+   Parada, a casa redesenha 2 vezes por segundo para apanhar mudanças vindas da Tuya. */
+var lastSig='', wakeUntil=0, lastDraw=0, perfN=0, perfSum=0, degraded=LOW;
+function wake(ms){ wakeUntil=Math.max(wakeUntil,performance.now()+(ms||1200)); }
+['pointerdown','pointermove','wheel','keydown','click','touchstart'].forEach(function(ev){ document.addEventListener(ev,function(){ wake(); },{capture:true,passive:true}); });
+window.addEventListener('resize',function(){ wake(); });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) wake(); });
 function frame(t){
   requestAnimationFrame(frame);
+  if(document.hidden) return;
+  var now=performance.now();
+  var camSig=ph.toFixed(4)+','+th.toFixed(4)+','+rad.toFixed(3)+','+tgt.x.toFixed(3)+','+tgt.z.toFixed(3)+','+tgt.y.toFixed(3);
+  var busy = now<wakeUntil || camSig!==lastSig || Math.abs((night?1:0)-nv)>0.002 || phT!=null || tgt.distanceToSquared(tT)>1e-6 || Math.abs(tR-rad)>1e-4;
+  if(!busy){ for(var di=0;di<DEV.length;di++){ var dd0=DEV[di]; if(Math.abs(((st[dd0.id]&&st[dd0.id].on)?1:0)-dd0.v)>0.002){ busy=true; break; } } }
+  var anim=false; if(!busy&&!reduce){ for(var dj=0;dj<DEV.length;dj++){ var dk=DEV[dj]; if(st[dk.id]&&st[dk.id].on){ if(dk.kind==='heater'){ anim=true; break; } if(dk.kind==='cam') anim=anim||'cam'; } } }
+  if(!busy){ var gap=anim===true?100:1000; if(anim==='cam'&&Math.floor(now/700)!==Math.floor(lastDraw/700)) gap=0; if(now-lastDraw<gap) return; }
+  lastSig=camSig; var t0p=now; lastDraw=now;
   nv+=((night?1:0)-nv)*0.06; hemi.intensity=0.95-0.2*nv; dl.intensity=0.9-0.3*nv; dl.color.copy(DS).lerp(NS,nv);
   scene.background.copy(DB).lerp(NB,nv); ground.material.color.copy(DG).lerp(NG,nv);
   if(phT!=null){ ph+=(phT-ph)*0.12; if(Math.abs(phT-ph)<0.002) phT=null; }
@@ -1310,13 +1338,15 @@ function frame(t){
   DEV.forEach(function(d){
     var s=st[d.id], v=d.v+=((s.on?1:0)-d.v)*0.12, c=OFFC.clone().lerp(d.col3,v);
     if(d.kind==='heater'){ d.mark.material.emissiveIntensity=v*(0.9+(reduce?0:0.25*Math.sin(t*0.004))); d.pool.material.opacity=v*(0.25+0.3*nv); }
-    else if(d.kind==='cam'){ var blink=s.on?(reduce?1:(0.5+0.5*Math.sin(t*0.006))):0; d.dot.material.color.set(0x77726a).lerp(new THREE.Color(0xff3b4e),blink); }
+    else if(d.kind==='cam'){ var blink=s.on?(reduce?1:(Math.floor(t/700)%2?1:0.25)):0; d.dot.material.color.set(0x77726a).lerp(new THREE.Color(0xff3b4e),blink); }
     else{ d.mark.material.color.copy(c); var bf=0.3+0.7*((s.bri==null?100:s.bri)/100); if(d.pool&&LIGHT_KINDS[d.kind]) d.pool.material.color.copy(d.col3); if(d.pool) d.pool.material.opacity=v*(0.3+0.6*nv)*(d.kind==='led'?1.1:1)*bf; if(d.kind==='ceil'){ var k=0.9+0.35*v; d.mark.scale.set(k,k,k); (d.extra||[]).forEach(function(x){ x.mark.material.color.copy(c); x.mark.scale.set(k,k,k); x.pool.material.color.copy(d.col3); x.pool.material.opacity=d.pool.material.opacity; }); } }
     if(d.screens) d.screens.forEach(function(m){ m.emissiveIntensity=v*0.95; });
     if(LIGHT_KINDS[d.kind]){ [d.room].concat(d.room2||[]).forEach(function(rk){ litSum[rk]=(litSum[rk]||0)+v; litN[rk]=(litN[rk]||0)+1; }); }
   });
   Object.keys(floorMats).forEach(function(rk){ var bk=rk.split('#')[0], f=litN[bk]?Math.min(1,litSum[bk]/litN[bk]*1.4):0; floorMats[rk].emissiveIntensity=f*(0.06+0.22*nv); });
-  Object.keys(lbl).forEach(function(rk){ var r=R[rk]; tmp.set(r.x+r.w/2,0.2,r.z+r.d/2).project(camera); lbl[rk].style.transform='translate3d('+((tmp.x*0.5+0.5)*SW).toFixed(1)+'px,'+((-tmp.y*0.5+0.5)*SH).toFixed(1)+'px,0)'; });
+  var LP=[]; Object.keys(lbl).forEach(function(rk){ var r=R[rk]; tmp.set(r.x+r.w/2,0.2,r.z+r.d/2).project(camera); var lx=(tmp.x*0.5+0.5)*SW, ly=(-tmp.y*0.5+0.5)*SH, el=lbl[rk]; el.style.transform='translate3d('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px,0)'; if(el._w==null) el._w=(el.textContent||'').length*9+12; LP.push({el:el,x:lx,y:ly,w:el._w,p:(rk===sel?2:0)+r.w*r.d/100}); });
+  // nomes de divisões que se sobrepõem: fica o da divisão maior (ou a selecionada)
+  LP.sort(function(a,b){ return b.p-a.p; }); var shown=[]; LP.forEach(function(q){ var hit=shown.some(function(o){ return Math.abs(o.x-q.x)<(o.w+q.w)/2 && Math.abs(o.y-q.y)<15; }); var hid=hit?'hidden':''; if(q.el.style.visibility!==hid) q.el.style.visibility=hid; if(!hit) shown.push(q); });
   var BP=[]; badges.forEach(function(b){ if(b.el.hidden) return; var d=b.d, ox=d.kind==='lamp'?0.25:0, bo=d.bo||[0,0]; tmp.set(d.x+ox+bo[0],d.kind==='cam'?1.6:(d.kind==='tv'?1.25:d.kind==='led'?0.9:(d.kind==='plug'?0.75:1.5)),d.z+ox+bo[1]).project(camera); var px=(tmp.x*0.5+0.5)*SW, py=(-tmp.y*0.5+0.5)*SH; BP.push({b:b,x0:px,y0:py,x:px,y:py}); });
   var MIN=document.body.classList.contains('tvmode')?50:42, MAXD=70, k, a, c, u, v2, dx, dy, dd, push;
   for(k=0;k<16;k++){ for(a=0;a<BP.length;a++){ for(c=a+1;c<BP.length;c++){ u=BP[a]; v2=BP[c]; dx=v2.x-u.x; dy=v2.y-u.y; dd=Math.sqrt(dx*dx+dy*dy);
@@ -1325,6 +1355,8 @@ function frame(t){
   var ln=''; BP.forEach(function(q){ q.b.el.style.transform='translate3d('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px,0)'; var ex=q.x-q.x0, ey=q.y-q.y0; if(ex*ex+ey*ey>100) ln+='<line x1="'+q.x0.toFixed(1)+'" y1="'+q.y0.toFixed(1)+'" x2="'+q.x.toFixed(1)+'" y2="'+q.y.toFixed(1)+'"/><circle cx="'+q.x0.toFixed(1)+'" cy="'+q.y0.toFixed(1)+'" r="3"/>'; });
   if(LNK){ if(ln!==LNK._p){ LNK.innerHTML=ln; LNK._p=ln; } }
   renderer.render(scene,camera);
+  // qualidade automática: se o aparelho não aguenta (mais de ~28 ms por imagem a mexer), baixa a resolução e as sombras uma vez
+  if(busy&&!degraded){ perfSum+=performance.now()-t0p; if(++perfN>=45){ if(perfSum/perfN>28){ degraded=true; renderer.setPixelRatio(1); if(dl.shadow.map){ dl.shadow.map.dispose(); dl.shadow.map=null; } dl.shadow.mapSize.set(1024,1024); resize(); } perfN=0; perfSum=0; } }
 }
 var LNK=null; try{ LNK=document.createElementNS('http://www.w3.org/2000/svg','svg'); LNK.setAttribute('class','lnk'); labelsEl.insertBefore(LNK,labelsEl.firstChild); }catch(e){}
 resize(); rad=tR; frame(0);
