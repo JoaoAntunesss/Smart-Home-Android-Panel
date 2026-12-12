@@ -380,6 +380,19 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #amb .tma span{background:rgba(242,177,52,.16);color:#ffd57a;border-radius:99px;padding:8px 14px;font:700 14px var(--font-body);font-variant-numeric:tabular-nums}
 @media (max-width:640px){#home .hh h1{font-size:22px}#home .hbtn .tx{display:none}#home .hbtn{padding:0;width:42px}#home .hwx span{display:none}}
 @media (prefers-reduced-motion:reduce){#hroom{animation:none}#ring .rb{animation:none}#amb .ph{transition:none}}
+
+/* ----- atualizações dentro da app ----- */
+#upd .cfgbox{max-width:460px;border-radius:28px}
+#upd h2{margin:0 0 6px;font:600 24px 'Fraunces',Georgia,serif}
+#upd .un{background:var(--tile);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:13.5px;line-height:1.45;color:var(--fg);max-height:30vh;overflow-y:auto}
+#upd .ubar{height:10px;border-radius:5px;background:#2b2d36;overflow:hidden;margin:14px 0 6px}
+#upd .ubar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b134,#ffd57a);border-radius:5px;transition:width .25s ease-out}
+#upd .ubar.ind i{width:35%;animation:uind 1.2s ease-in-out infinite}
+@keyframes uind{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+#upd .up{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+#upd .ub{display:flex;gap:10px;margin-top:16px}
+#upd .ub button{flex:1;margin:0}
+#upd .ue{color:#ff8a82;font-size:13px;margin-top:10px}
 </style>
 
 <header id="top">
@@ -419,6 +432,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
   <label>UID da conta (Devices → Link App Account)<input id="cf_uid" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <button id="cf_go" class="cfbtn" type="button">Ligar e carregar dispositivos</button>
   <label style="margin-top:14px">A parede das janelas da sala e da cozinha está virada para<select id="cf_or"><option value="0">Norte</option><option value="90">Este</option><option value="180">Sul</option><option value="270">Oeste</option></select></label>
+  <div id="cf_updw" hidden style="margin-top:14px;gap:10px;align-items:center"><span style="flex:1;font-size:12.5px;color:var(--mute)">Versão <b id="cf_ver" style="color:var(--fg)"></b></span><button type="button" class="tbtn" id="cf_upd">Procurar atualizações</button></div>
   <label style="margin-top:14px">Ao abrir, mostrar<select id="cf_start"><option value="fav">Início com favoritos (mais rápido)</option><option value="3d">Casa 3D</option></select></label>
   <label style="margin-top:14px" id="cf_abril" hidden>Brilho automático pela luz da sala<select id="cf_abri"><option value="0">Não</option><option value="1">Sim</option></select></label>
   <div style="margin-top:14px"><span style="display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:6px">Fotos no ecrã de descanso <b id="cf_phn" style="color:var(--fg)"></b></span><div style="display:flex;gap:8px"><button type="button" class="tbtn" id="cf_ph" style="flex:1">Escolher fotos</button><button type="button" class="tbtn" id="cf_phx" style="color:var(--mute)">Remover</button></div><input type="file" id="cf_phf" accept="image/*" multiple hidden></div>
@@ -1946,6 +1960,33 @@ window.HUB={kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:ope
   var cab=$('cf_abri'); if(cab&&NAT&&NAT.hasLightSensor&&NAT.hasLightSensor()){ $('cf_abril').hidden=false; try{ cab.value=NAT.isAutoBrightness()?'1':'0'; }catch(e){} cab.onchange=function(){ try{ NAT.setAutoBrightness(cab.value==='1'); }catch(e){} }; }
   if(lsg('casa3d-start',defStart())==='fav') showHome();
   window.__home=showHome;
+
+  /* ===================== atualizações dentro da app ===================== */
+  var UPN=window.UpdNative;
+  if(UPN){
+    var uo=document.createElement('div'); uo.id='upd'; uo.className='ov'; uo.hidden=true; uo.setAttribute('role','dialog'); uo.setAttribute('aria-label','Atualização');
+    uo.innerHTML='<div class="cfgbox"><h2 id="up_t"></h2><p class="cfgp" id="up_s"></p><div class="un" id="up_n"></div><div id="up_pw" hidden><div class="ubar" id="up_bar"><i id="up_i"></i></div><div class="up"><span id="up_l">A descarregar…</span><span id="up_p"></span></div></div><div class="ue" id="up_e" hidden></div><div class="ub"><button type="button" class="cfbtn ghost" id="up_later">Mais tarde</button><button type="button" class="cfbtn" id="up_go">Atualizar</button></div></div>';
+    document.body.appendChild(uo);
+    var UV=null, uDl=false;
+    function mb(n){ return (n/1048576).toFixed(1).replace('.',',')+' MB'; }
+    function showUpd(o){ UV=o; $('up_t').textContent='Nova versão '+o.versao; $('up_s').textContent='Tens a '+(o.atual||'?')+'. As tuas definições, cenas e favoritos ficam como estão.'+(o.tamanho?' Tamanho: '+mb(o.tamanho)+'.':'');
+      $('up_n').textContent=o.notas||'Melhorias e correções.'; $('up_n').hidden=!o.notas; $('up_pw').hidden=true; $('up_e').hidden=true; $('up_go').disabled=false; $('up_go').textContent='Atualizar'; $('up_later').hidden=false; uo.hidden=false; if(!amb.hidden) hideAmb(); }
+    $('up_later').onclick=function(){ if(uDl) return; uo.hidden=true; if(UV) lss('casa3d-upd-skip',UV.versao+'|'+new Date().toDateString()); };
+    uo.addEventListener('click',function(e){ if(e.target===uo&&!uDl) $('up_later').onclick(); });
+    $('up_go').onclick=function(){ if($('up_go').textContent==='Instalar'){ try{ UPN.installNow(); }catch(e){} return; }
+      uDl=true; $('up_pw').hidden=false; $('up_e').hidden=true; $('up_go').disabled=true; $('up_go').textContent='A descarregar…'; $('up_later').hidden=true; $('up_bar').classList.add('ind'); $('up_l').textContent='A descarregar…'; $('up_p').textContent=''; try{ UPN.download(); }catch(e){} };
+    window.__upd=function(m){ if(!m) return;
+      if(m.type==='avail'){ var sk=lsg('casa3d-upd-skip',''); if(!m.manual&&sk===m.versao+'|'+new Date().toDateString()) return; showUpd(m); }
+      else if(m.type==='none'){ if(m.manual) H.toast('Já tens a versão mais recente ('+m.atual+')'); }
+      else if(m.type==='checkerr'){ if(m.manual) H.toast('Sem ligação para procurar atualizações'); }
+      else if(m.type==='prog'){ var b=$('up_bar'); if(m.p>=0){ b.classList.remove('ind'); $('up_i').style.width=m.p+'%'; $('up_p').textContent=m.p+'%'+(m.total>0?' · '+mb(m.got)+' de '+mb(m.total):''); } else $('up_p').textContent=mb(m.got); }
+      else if(m.type==='done'){ uDl=false; $('up_i').style.width='100%'; $('up_l').textContent='Descarregado. A abrir o instalador…'; $('up_go').disabled=false; $('up_go').textContent='Instalar'; }
+      else if(m.type==='perm'){ $('up_l').textContent='Falta autorizar o Smart Hub a instalar atualizações. Ativa a opção e volta à app.'; $('up_go').disabled=false; $('up_go').textContent='Instalar'; }
+      else if(m.type==='dlerr'){ uDl=false; $('up_e').hidden=false; $('up_e').textContent='Não foi possível descarregar. Verifica a internet e tenta outra vez.'; $('up_go').disabled=false; $('up_go').textContent='Tentar outra vez'; $('up_later').hidden=false; $('up_bar').classList.remove('ind'); } };
+    setTimeout(function(){ try{ UPN.check(false); }catch(e){} },8000);
+    setInterval(function(){ if(!uDl) try{ UPN.check(false); }catch(e){} },6*3600000);
+    var cuw=$('cf_updw'); if(cuw){ cuw.hidden=false; cuw.style.display='flex'; try{ $('cf_ver').textContent=UPN.version(); }catch(e){} $('cf_upd').onclick=function(){ H.toast('A procurar…'); try{ UPN.check(true); }catch(e){} }; }
+  }
 })();
 </script>
 

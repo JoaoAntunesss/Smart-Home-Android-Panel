@@ -15,6 +15,12 @@ jobs:
         with: { gradle-version: 8.9 }
       - run: gradle assembleDebug --no-daemon
       - run: cp app/build/outputs/apk/debug/app-debug.apk SmartHub.apk
+      - name: Informação da versão para as atualizações dentro da app
+        run: |
+          VERSAO=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          CODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          NOTAS=$(git log -1 --format=%s)
+          python3 -c "import json,os,sys; json.dump({'versao':sys.argv[1],'code':int(sys.argv[2]),'notas':sys.argv[3],'tamanho':os.path.getsize('SmartHub.apk')}, open('versao.json','w'), ensure_ascii=False)" "$VERSAO" "$CODE" "$NOTAS"
       - uses: actions/upload-artifact@v4
         with:
           name: SmartHub-apk
@@ -25,4 +31,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete latest --cleanup-tag -y || true
-          gh release create latest SmartHub.apk --title "Smart Hub (última versão)" --notes "APK de teste (debug). Android 5.0 ou superior. Descarrega SmartHub.apk e instala."
+          gh release create latest SmartHub.apk versao.json --latest --title "Smart Hub (última versão)" --notes "APK de teste (debug). Android 5.0 ou superior. Descarrega SmartHub.apk e instala."

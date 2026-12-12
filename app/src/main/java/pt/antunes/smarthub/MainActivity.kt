@@ -57,6 +57,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     private lateinit var web: WebView
     private lateinit var spotify: SpotifyBridge
     private lateinit var voice: VoiceBridge
+    private lateinit var upd: UpdateBridge
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,6 +79,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         web.addJavascriptInterface(spotify, "SpotifyNative")
         voice = VoiceBridge(this, web)
         web.addJavascriptInterface(voice, "VoiceNative")
+        upd = UpdateBridge(this, web)
+        web.addJavascriptInterface(upd, "UpdNative")
         web.webViewClient = WebViewClient()
         web.webChromeClient = object : WebChromeClient() {
             // escolher fotos para o ecrã de descanso (<input type="file">)
@@ -227,7 +230,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     }
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
-    override fun onResume() { super.onResume(); web.onResume(); if (getSharedPreferences("hub", MODE_PRIVATE).getBoolean("autobri", false)) setAuto(true) }
+    override fun onResume() { super.onResume(); web.onResume(); upd.onResume(); if (getSharedPreferences("hub", MODE_PRIVATE).getBoolean("autobri", false)) setAuto(true) }
     override fun onPause() { web.onPause(); sm?.unregisterListener(this); super.onPause() }
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
