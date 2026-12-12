@@ -393,6 +393,26 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #upd .ub{display:flex;gap:10px;margin-top:16px}
 #upd .ub button{flex:1;margin:0}
 #upd .ue{color:#ff8a82;font-size:13px;margin-top:10px}
+
+/* ----- câmaras em tempo real (leitor nativo por cima da página) ----- */
+.camt.nat{aspect-ratio:auto;display:flex;flex-direction:column}
+.camt.nat .vid{position:relative;width:100%;aspect-ratio:16/9;background:#0c0d10}
+.camt.nat .vid .ms{top:50%}
+.camt.nat .nm{position:static;background:none;padding:9px 12px 10px;display:flex;align-items:center;gap:8px}
+.camt.nat .nm span{flex:1;min-width:0}
+.camt.nat .nm i{flex:none;font-style:normal;font:700 10px var(--font-body);letter-spacing:.1em;color:#ff6b78;display:flex;align-items:center;gap:5px}
+.camt.nat .nm i::before{content:'';width:7px;height:7px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 6px #ff3b4e}
+.vwrap.nat .vctl,.vwrap.nat .live{display:none}
+.vwrap.nat #cv{visibility:hidden}
+.vwrap.nat .nslot{position:absolute;inset:0}
+#home .hcams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+#home .hcam{border:0;padding:0;border-radius:20px;overflow:hidden;background:var(--tile);color:var(--fg);text-align:left;display:flex;flex-direction:column;transition:transform .12s ease-out}
+#home .hcam:active{transform:scale(.98)}
+#home .hcam .vid{position:relative;aspect-ratio:16/9;background:#0c0d10}
+#home .hcam .vid span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#8e919c;font-size:12.5px}
+#home .hcam .nm{display:flex;align-items:center;gap:8px;padding:10px 14px 12px;font:700 13.5px var(--font-body)}
+#home .hcam .nm small{color:var(--mute);font-weight:600;flex:1}
+#home .hcam .nm i{font-style:normal;font:700 10px var(--font-body);letter-spacing:.1em;color:#ff6b78}
 </style>
 
 <header id="top">
@@ -842,6 +862,35 @@ function mkChips(){
   var ab=document.createElement('button'); ab.type='button'; ab.className='chip add'; ab.textContent='+ Aparelho'; ab.onclick=openAdd; chipsEl.appendChild(ab);
 }
 var CT={}, cgEl=document.getElementById('camgrid');
+/* ---- câmaras em tempo real: um leitor nativo por câmara, sempre ligado enquanto a app está aberta ---- */
+var CN=window.CamNative||null, LCS={}, lcRaf=0;
+function lcGet(id){ var c=LCS[id]; if(c) return c; c=LCS[id]={id:id,src:'rtsp',fails:0,live:false,rtspOk:false,els:[],tm:0,sig:''}; lcAlloc(c); return c; }
+function lcMsg(c,t){ c.els.forEach(function(e){ if(e.msg) e.msg(t); }); }
+function lcAlloc(c){ clearTimeout(c.tm); var tid=MAP[c.id];
+  if(!NA){ lcMsg(c,'Só na app Android'); return; } if(!tid){ lcMsg(c,'Associa a câmara à Tuya'); return; }
+  lcMsg(c,c.fails?'A religar…':'A ligar…');
+  tcall('POST','/v1.0/devices/'+tid+'/stream/actions/allocate',{type:c.src==='hls'?'HLS':'RTSP'}).then(function(r){
+    if(!r.success||!r.result||!r.result.url){
+      if(c.src==='rtsp'&&!c.rtspOk){ c.src='hls'; lcAlloc(c); return; }
+      var m=String(r.msg||''); lcMsg(c,'Sem imagem'+(/permission|subscri|auth/i.test(m)?' · ativa o serviço "IoT Video Live Stream" na Tuya':''));
+      c.tm=setTimeout(function(){ c.src='rtsp'; lcAlloc(c); },30000); return; }
+    try{ CN.play(c.id,r.result.url); }catch(e){} }); }
+window.__cam=function(m){ var c=LCS[m.key]; if(!c) return;
+  if(m.ev==='playing'){ c.live=true; c.fails=0; if(c.src==='rtsp') c.rtspOk=true; lcMsg(c,''); c.sig=''; }
+  else if(m.ev==='error'||m.ev==='ended'){ c.live=false; c.sig=''; c.fails++; if(c.src==='rtsp'&&(!c.rtspOk&&c.fails>=2||c.fails>=6)) c.src='hls'; else if(c.src==='hls'&&c.fails>=6) c.src='rtsp';
+    lcMsg(c,'A religar…'); clearTimeout(c.tm); c.tm=setTimeout(function(){ lcAlloc(c); },Math.min(15000,800*c.fails)); }
+  else if(m.ev==='resume'){ c.live=false; c.sig=''; } };
+/* liga um sítio da página (el) a uma câmara: o vídeo nativo aparece por cima dele quando está visível */
+function lcAttach(id,el,msg,pri,radius){ var c=lcGet(id); c.els=c.els.filter(function(e){ return document.body.contains(e.el); }); c.els.push({el:el,msg:msg,pri:pri||0,r:radius||0});
+  if(msg) msg(c.live?'':(c.fails?'A religar…':'A ligar…')); if(!lcRaf) lcRaf=requestAnimationFrame(lcLoop); }
+function lcCovered(el,x,y){ var h=document.elementFromPoint(x,y); return !h||!(h===el||el.contains(h)); }
+function lcLoop(){ lcRaf=0; var any=false, W=window.innerWidth, Hh=window.innerHeight;
+  Object.keys(LCS).forEach(function(id){ var c=LCS[id]; c.els=c.els.filter(function(e){ return document.body.contains(e.el); }); if(c.els.length) any=true;
+    var best=null, br=null; c.els.forEach(function(e){ var r=e.el.getBoundingClientRect(); if(r.width<8||r.height<8||r.bottom<=0||r.top>=Hh||r.right<=0||r.left>=W) return;
+      if(lcCovered(e.el,r.left+r.width/2,r.top+r.height/2)) return; if(!best||e.pri>best.pri){ best=e; br=r; } });
+    var vis=!!best&&c.live&&!document.hidden, sig=vis?[Math.round(br.left),Math.round(br.top),Math.round(br.width),Math.round(br.height),best.r].join(','):'h';
+    if(sig!==c.sig){ c.sig=sig; try{ if(vis) CN.place(id,br.left,br.top,br.width,br.height,best.r,true); else CN.place(id,0,0,1,1,0,false); }catch(e){} } });
+  if(any) lcRaf=requestAnimationFrame(lcLoop); }
 function tileStart(d,t){
   var tid=MAP[d.id]; clearTimeout(t.tm);
   if(!NA){ t.ms.textContent='Só na app Android'; return; }
@@ -859,6 +908,10 @@ function renderCams(){
   var cams=DEV.filter(function(d){ return d.kind==='cam'; }), vis=0;
   cams.forEach(function(d){
     var t=CT[d.id];
+    if(!t&&CN){ var b=document.createElement('button'); b.type='button'; b.className='camt nat'; b.setAttribute('aria-label','Ver '+d.name);
+      b.innerHTML='<div class="vid"><span class="ms"></span></div><span class="nm"><span>'+esc(d.name)+'<small>'+esc(R[d.room].n)+'</small></span><i>AO VIVO</i></span>';
+      var ms0=b.querySelector('.ms'); t=CT[d.id]={el:b,v:null,ms:ms0,er:0,tm:0}; b.onclick=function(){ openCam(d.id); }; cgEl.appendChild(b);
+      lcAttach(d.id,b.querySelector('.vid'),function(x){ ms0.textContent=x; },1,14); }
     if(!t){ var b=document.createElement('button'); b.type='button'; b.className='camt'; b.setAttribute('aria-label','Ver '+d.name);
       b.innerHTML='<video muted playsinline webkit-playsinline autoplay></video><span class="lv"></span><span class="ms"></span><span class="nm">'+esc(d.name)+'<small>'+esc(R[d.room].n)+'</small></span>';
       t=CT[d.id]={el:b,v:b.querySelector('video'),ms:b.querySelector('.ms'),er:0,tm:0}; t.v.muted=true;
@@ -867,7 +920,7 @@ function renderCams(){
   });
   cgEl.hidden=!vis;
 }
-document.addEventListener('visibilitychange',function(){ Object.keys(CT).forEach(function(k){ var v=CT[k].v; if(document.hidden) v.pause(); else { var q=v.play(); if(q&&q.catch) q.catch(function(){}); } }); });
+document.addEventListener('visibilitychange',function(){ Object.keys(CT).forEach(function(k){ var v=CT[k].v; if(!v) return; if(document.hidden) v.pause(); else { var q=v.play(); if(q&&q.catch) q.catch(function(){}); } }); });
 function mkList(){
   var items=DEV.filter(function(d){ return d.kind!=='cam'&&catOk(d)&&(sel==='all'||d.room===sel||d.room2===sel); });
   [].slice.call(listEl.children).forEach(function(c){ if(c!==cgEl) listEl.removeChild(c); }); renderCams();
@@ -1452,7 +1505,7 @@ function openScene(sc){
 /* ------------------------------------------------------------ câmaras (imagem em direto via Tuya, HLS) */
 var CAME=document.getElementById('cam'), camId=null;
 window.__snap=function(ok,msg){ toast(ok?('📷 '+msg):('Erro ao capturar: '+msg)); };
-function closeCam(){ var v=document.getElementById('cv'); if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} } CAME.hidden=true; camId=null; }
+function closeCam(){ if(CN&&camId){ try{ CN.mute(camId,true); }catch(e){} } var v=document.getElementById('cv'); if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} } CAME.hidden=true; camId=null; }
 CAME.addEventListener('click',function(e){ if(e.target===CAME) closeCam(); });
 function openCam(id){
   var d=dev(id), tid=MAP[id], box=document.getElementById('cambox'), tries=0; camId=id; CAME.hidden=false; box.classList.remove('big');
@@ -1488,8 +1541,15 @@ function openCam(id){
       msg.textContent='A carregar a imagem…'; play(r.result.url);
     });
   }
+  if(CN){ var vw=box.querySelector('.vwrap'); vw.classList.add('nat'); var slot=document.createElement('div'); slot.className='nslot'; vw.appendChild(slot);
+    var tch=box.querySelector('.tch'), sb=document.createElement('button'); sb.type='button'; sb.className='tchip'; sb.textContent='Som: desligado'; var mut=true;
+    sb.onclick=function(){ mut=!mut; try{ CN.mute(id,mut); }catch(e){} sb.textContent='Som: '+(mut?'desligado':'ligado'); }; tch.insertBefore(sb,tch.firstChild);
+    document.getElementById('cam_snap').onclick=function(){ if(!window.HubNative||!window.HubNative.snapshot){ toast('Capturar só funciona na app Android'); return; } var r=slot.getBoundingClientRect(); window.HubNative.snapshot(Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)); };
+    document.getElementById('cam_r').onclick=function(){ var c=lcGet(id); c.fails=0; c.live=false; c.sig=''; lcAlloc(c); };
+    lcAttach(id,slot,function(x){ msg.textContent=x; },9,12);
+  } else {
   document.getElementById('cam_r').onclick=function(){ tries=0; go(); };
-  go();
+  go(); }
   if(NA&&tid) specOf(tid).then(function(m){ if(camId!==id) return; buildCamCtl(tid,m,msg); });
 }
 function buildCamCtl(tid,m,msg){
@@ -1582,7 +1642,7 @@ var LNK=null; try{ LNK=document.createElementNS('http://www.w3.org/2000/svg','sv
 sunTick(); night=sunAuto; nv=night?1:0; dnIco(); setInterval(sunTick,60000);
 resize(); rad=tR; frame(0);
 setTimeout(resize,60);
-window.HUB={kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
+window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
   set:function(id,on){ if(st[id]&&!!st[id].on!==!!on) toggle(id,false); }};
 })();
 
@@ -1882,7 +1942,7 @@ window.HUB={kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:ope
   var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var homeEl=document.createElement('div'); homeEl.id='home'; homeEl.hidden=true;
   homeEl.innerHTML='<header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
-    +'<div class="hbody" id="h_b"><div class="hq" id="h_q"></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2>Mais</h2><div class="hgrid" id="h_m"></div></div>'
+    +'<div class="hbody" id="h_b"><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2>Mais</h2><div class="hgrid" id="h_m"></div></div>'
     +'<div id="hroom" hidden></div>';
   document.body.appendChild(homeEl);
   var pick=document.createElement('div'); pick.id='hpick'; pick.hidden=true; pick.innerHTML='<div class="cfgbox"><div class="dthead"><h2>Favoritos</h2><button class="xbtn" type="button" id="hp_x" aria-label="Fechar">×</button></div><p class="cfgp">Escolhe o que aparece no início.</p><div id="hp_l"></div></div>';
@@ -1916,6 +1976,10 @@ window.HUB={kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:ope
     if(!force&&sig===lastSig) return; lastSig=sig;
     homeEl.classList.toggle('editing',editing); $('h_ed').classList.toggle('on',editing); $('h_ed').setAttribute('aria-pressed',editing); $('h_ed').querySelector('.tx').textContent=editing?'Concluído':'Editar';
     quick();
+    var cams=H.DEV.filter(function(d){ return d.kind==='cam'; }), hc=$('h_c'); $('h_cw').hidden=!cams.length||!H.CN;
+    if(H.CN&&hc.children.length!==cams.length){ hc.innerHTML=''; cams.forEach(function(d){ var b=document.createElement('button'); b.type='button'; b.className='hcam'; b.setAttribute('aria-label','Ver '+d.name);
+      b.innerHTML='<div class="vid"><span></span></div><div class="nm">'+esc(d.name)+'<small>'+esc(H.R[d.room].n)+'</small><i>AO VIVO</i></div>'; var sp0=b.querySelector('.vid span');
+      b.onclick=function(){ H.openCam(d.id); }; hc.appendChild(b); H.lcAttach(d.id,b.querySelector('.vid'),function(x){ sp0.textContent=x; },5,14); }); }
     var f=$('h_f'); f.innerHTML=''; HC.fav=HC.fav.filter(function(id){ return !!H.dev(id); });
     HC.fav.forEach(function(id,i){ f.appendChild(tile(H.dev(id),editing,i,HC.fav)); });
     var ad=document.createElement('button'); ad.type='button'; ad.className='add'; ad.innerHTML=(H.ICO.plus||'')+'<span>Adicionar favoritos</span>'; ad.onclick=openPick; f.appendChild(ad);

@@ -58,6 +58,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     private lateinit var spotify: SpotifyBridge
     private lateinit var voice: VoiceBridge
     private lateinit var upd: UpdateBridge
+    private lateinit var cam: CamBridge
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,7 +96,14 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                 } catch (e: Exception) { fileCb = null; false }
             }
         }
-        setContentView(web)
+        // a página e, por cima, a camada dos vídeos das câmaras (não apanha toques: passam para a página)
+        val root = android.widget.FrameLayout(this)
+        val camLayer = android.widget.FrameLayout(this)
+        root.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
+        root.addView(camLayer, android.widget.FrameLayout.LayoutParams(-1, -1))
+        cam = CamBridge(this, web, camLayer)
+        web.addJavascriptInterface(cam, "CamNative")
+        setContentView(root)
         if (savedInstanceState == null) web.loadUrl("file:///android_asset/index.html")
         else web.restoreState(savedInstanceState)
         intent?.getStringExtra("cfg")?.let { c -> web.postDelayed({ importCfg(c) }, 2500) }
@@ -230,8 +238,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     }
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
-    override fun onResume() { super.onResume(); web.onResume(); upd.onResume(); if (getSharedPreferences("hub", MODE_PRIVATE).getBoolean("autobri", false)) setAuto(true) }
-    override fun onPause() { web.onPause(); sm?.unregisterListener(this); super.onPause() }
+    override fun onResume() { super.onResume(); web.onResume(); upd.onResume(); cam.resumeAll(); if (getSharedPreferences("hub", MODE_PRIVATE).getBoolean("autobri", false)) setAuto(true) }
+    override fun onPause() { web.onPause(); sm?.unregisterListener(this); cam.pauseAll(); super.onPause() }
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -244,7 +252,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         fileCb?.onReceiveValue(res); fileCb = null
     }
     companion object { const val REQ_FILE = 78 }
-    override fun onDestroy() { voice.destroy(); super.onDestroy() }
+    override fun onDestroy() { voice.destroy(); cam.releaseAll(); super.onDestroy() }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == VoiceBridge.REQ_MIC) voice.onPermission(grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED)
