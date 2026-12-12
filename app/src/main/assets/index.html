@@ -242,6 +242,61 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .row:active,.scene:active,.chip:active,.tvk button:active,.tyg button:active,.cfbtn:active,.tbtn:active,#gear:active,#dn:active,#fs:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.row:active,.scene:active,.chip:active,.tvk button:active,.tyg button:active,.cfbtn:active,.tbtn:active,#gear:active,#dn:active,#fs:active{transform:none}}
 
+
+/* ----- assistente: meteorologia, microfone, ecrã de descanso ----- */
+#wx{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--fg);padding:6px 10px;border-radius:14px;font:600 15px var(--font-body);font-variant-numeric:tabular-nums}
+#wx[hidden]{display:none}
+#wx svg{width:24px;height:24px}
+#wx small{display:block;color:var(--mute);font-size:11px;font-weight:600;text-align:left}
+#mic{flex:none;width:40px;height:40px;border:0;background:var(--tile);border-radius:50%;display:grid;place-items:center;padding:0;color:var(--amber)}
+#mic[hidden]{display:none}
+#mic svg{width:19px;height:19px}
+#vc{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;justify-content:center;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#vc[hidden]{display:none}
+#vc .vb{pointer-events:auto;width:min(560px,100%);background:rgba(24,25,31,.97);border-radius:28px;padding:18px 20px 16px;display:flex;gap:16px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);animation:vcin .26s ease-out}
+@keyframes vcin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#vc .orb{flex:none;position:relative;width:58px;height:58px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#ffd57a,#f2b134 55%,#b9780f);color:#2b1c00;display:grid;place-items:center}
+#vc .orb svg{width:24px;height:24px}
+#vc.on .orb::before,#vc.on .orb::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(242,177,52,.55);animation:ring 1.6s ease-out infinite}
+#vc.on .orb::after{animation-delay:.8s}
+@keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.45);opacity:0}}
+#vc .vt{min-width:0;flex:1}
+#vc .vt small{display:block;font:700 10.5px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+#vc .vt p{margin:0;font-size:16px;line-height:1.35;text-wrap:pretty}
+#vc .vt p.you{color:var(--mute);font-size:13.5px;margin-bottom:4px}
+#vc .vx{flex:none;align-self:flex-start;width:40px;height:40px;border:0;border-radius:50%;background:var(--tile);color:var(--fg);font-size:20px;padding:0}
+#amb{position:fixed;inset:0;z-index:60;color:#f4f1ea;background:radial-gradient(130% 90% at 20% 0%,#2a2c36 0%,#15161b 55%,#0c0c10 100%);display:flex;flex-direction:column;justify-content:space-between;padding:calc(32px + env(safe-area-inset-top,0px)) 44px calc(30px + env(safe-area-inset-bottom,0px));box-sizing:border-box;transition:opacity .5s ease-out;opacity:1;overflow:hidden}
+#amb[hidden]{display:none}
+#amb.fade{opacity:0}
+#amb .in{transition:transform 1.2s ease-out}
+#amb .clk{font:600 clamp(84px,17vw,190px)/.9 'Fraunces',Georgia,serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}
+#amb .dte{margin-top:12px;font:600 clamp(16px,2.2vw,22px) var(--font-body);color:#b9b5ab}
+#amb .wxr{display:flex;gap:28px;align-items:center;margin-top:34px;flex-wrap:wrap}
+#amb .wnow{display:flex;align-items:center;gap:14px}
+#amb .wnow svg{width:56px;height:56px;color:#ffd57a}
+#amb .wnow b{font:600 44px 'Fraunces',Georgia,serif;font-variant-numeric:tabular-nums}
+#amb .wnow span{display:block;color:#b9b5ab;font-size:14px}
+#amb .wd{display:flex;gap:10px}
+#amb .wd div{background:rgba(255,255,255,.06);border-radius:16px;padding:10px 14px;text-align:center;min-width:64px;font-size:12.5px;color:#b9b5ab;font-variant-numeric:tabular-nums}
+#amb .wd div svg{display:block;width:24px;height:24px;margin:6px auto;color:#f4f1ea}
+#amb .wd div b{color:#f4f1ea}
+#amb .st{color:#b9b5ab;font-size:15px;margin-top:20px}
+#amb .st b{color:#f2b134}
+#amb .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#amb .acts button{border:0;border-radius:99px;min-height:52px;padding:0 20px;background:rgba(255,255,255,.08);color:#f4f1ea;font:700 14.5px var(--font-body);display:inline-flex;align-items:center;gap:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .12s ease-out,background-color .18s}
+#amb .acts button:active{transform:scale(.97);background:rgba(255,255,255,.16)}
+#amb .acts button svg{width:18px;height:18px;color:#f2b134}
+#amb .acts .amic{background:#f2b134;color:#2b1c00;margin-left:auto;width:64px;height:64px;padding:0;justify-content:center;border-radius:50%}
+#amb .acts .amic svg{width:26px;height:26px;color:#2b1c00}
+#amb .hint{position:absolute;right:44px;top:calc(36px + env(safe-area-inset-top,0px));font-size:12px;color:#77746c}
+#amb.nt{background:#000;color:#8d8a82}
+#amb.nt .clk{color:#a39f95}
+#amb.nt .dte,#amb.nt .st,#amb.nt .wnow span{color:#5f5c56}
+#amb.nt .wnow svg,#amb.nt .wd{opacity:.5}
+#amb.nt .acts{opacity:.35}
+@media (max-width:520px){#wx small{display:none}#wx{padding:6px 4px}}
+@media (max-width:640px){#amb{padding-left:24px;padding-right:24px}#amb .wd{display:none}#amb .hint{display:none}}
+@media (prefers-reduced-motion:reduce){#vc .vb{animation:none}#vc.on .orb::before,#vc.on .orb::after{animation:none;opacity:.6}#amb .in{transition:none}}
 </style>
 
 <header id="top">
@@ -249,7 +304,8 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
     <h1>A minha casa</h1>
     <p id="sum"></p>
   </div>
-  <div class="hr"><button id="hm" type="button" aria-label="Só a casa" aria-pressed="false"></button><button id="fs" type="button" aria-label="Ecrã inteiro"></button><button id="gear" type="button" aria-label="Ligar à Tuya" hidden></button><button id="dn" type="button" aria-pressed="true" aria-label="Alternar dia e noite"></button></div>
+  <button id="wx" type="button" aria-label="Meteorologia" hidden></button>
+  <div class="hr"><button id="mic" type="button" aria-label="Falar com a casa" hidden></button><button id="hm" type="button" aria-label="Só a casa" aria-pressed="false"></button><button id="fs" type="button" aria-label="Ecrã inteiro"></button><button id="gear" type="button" aria-label="Ligar à Tuya" hidden></button><button id="dn" type="button" aria-pressed="true" aria-label="Alternar dia e noite"></button></div>
 </header>
 <main id="stage">
   <canvas id="c" aria-label="Casa em 3D. Arrasta para rodar, toca nas luzes para ligar ou desligar."></canvas>
@@ -280,6 +336,9 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
   <label>UID da conta (Devices → Link App Account)<input id="cf_uid" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <button id="cf_go" class="cfbtn" type="button">Ligar e carregar dispositivos</button>
   <label style="margin-top:14px">A parede das janelas da sala e da cozinha está virada para<select id="cf_or"><option value="0">Norte</option><option value="90">Este</option><option value="180">Sul</option><option value="270">Oeste</option></select></label>
+  <label style="margin-top:14px">Ecrã de descanso (relógio e meteorologia)<select id="cf_amb"><option value="0">Desligado</option><option value="1">Ao fim de 1 minuto</option><option value="3">Ao fim de 3 minutos</option><option value="5">Ao fim de 5 minutos</option><option value="10">Ao fim de 10 minutos</option></select></label>
+  <label style="margin-top:14px" id="cf_bootl" hidden>Abrir o Smart Hub quando o tablet liga<select id="cf_boot"><option value="0">Não</option><option value="1">Sim</option></select></label>
+  <label style="margin-top:14px">O assistente responde em voz alta<select id="cf_tts"><option value="1">Sim</option><option value="0">Não</option></select></label>
   <label style="margin-top:14px">Qualidade do 3D<select id="cf_q"><option value="high">Alta</option><option value="low">Leve (tablets antigos)</option></select></label>
   <p id="cf_msg" role="status"></p>
   <p id="cf_loc" class="mut" style="margin:0 0 8px"></p><div class="tch" id="cf_locb" hidden style="margin:0 0 8px"><button type="button" class="tchip" id="cf_scan">Procurar aparelhos na rede</button></div>
@@ -1376,7 +1435,7 @@ window.addEventListener('resize',function(){ wake(); });
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) wake(); });
 function frame(t){
   requestAnimationFrame(frame);
-  if(document.hidden) return;
+  if(document.hidden||window.__ambOn) return;
   var now=performance.now();
   var camSig=ph.toFixed(4)+','+th.toFixed(4)+','+rad.toFixed(3)+','+tgt.x.toFixed(3)+','+tgt.z.toFixed(3)+','+tgt.y.toFixed(3);
   var busy = now<wakeUntil || camSig!==lastSig || Math.abs((night?1:0)-nv)>0.002 || phT!=null || tgt.distanceToSquared(tT)>1e-6 || Math.abs(tR-rad)>1e-4 || Math.abs((st.__tv&&st.__tv.on?1:0)-tvv)>0.002;
@@ -1423,6 +1482,8 @@ var LNK=null; try{ LNK=document.createElementNS('http://www.w3.org/2000/svg','sv
 sunTick(); night=sunAuto; nv=night?1:0; dnIco(); setInterval(sunTick,60000);
 resize(); rad=tR; frame(0);
 setTimeout(resize,60);
+window.HUB={ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
+  set:function(id,on){ if(st[id]&&!!st[id].on!==!!on) toggle(id,false); }};
 })();
 
 /* ---- Modo TV ---- */
@@ -1460,3 +1521,165 @@ setTimeout(resize,60);
   };
 })();
 </script>
+<script>
+/* ===================== Assistente: meteorologia, voz e ecrã de descanso ===================== */
+(function(){
+  var H=window.HUB; if(!H) return;
+  function $(id){ return document.getElementById(id); }
+  function nrm(t){ return (t||'').toLowerCase().replace(/[áàâã]/g,'a').replace(/[éê]/g,'e').replace(/í/g,'i').replace(/[óôõ]/g,'o').replace(/ú/g,'u').replace(/ç/g,'c').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function lsg(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }
+  function lss(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  var NAT=window.HubNative, VOI=window.VoiceNative;
+  var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'], DC=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  function p2(n){ return (n<10?'0':'')+n; }
+
+  /* ---------- meteorologia (Open-Meteo, sem chave) ---------- */
+  var I={
+    sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>',
+    moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    part:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5v1.2M3.8 8.6H2.6M4.9 5.4l.9.9M12.2 8a4.2 4.2 0 0 0-7.4 3"/><path d="M7.5 19h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 7.5 19z"/></svg>',
+    cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7 18.5z"/></svg>',
+    fog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></svg>',
+    rain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',
+    storm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7 14z"/><path d="m12.5 15-2 3.5h3L11.5 22"/></svg>',
+    snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>',
+    mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>'
+  };
+  function wmo(c,day){ if(c===0) return [day?I.sun:I.moon,'Céu limpo']; if(c<=2) return [I.part,'Pouco nublado']; if(c===3) return [I.cloud,'Nublado']; if(c<=48) return [I.fog,'Nevoeiro'];
+    if(c<=57) return [I.rain,'Chuvisco']; if(c<=67||(c>=80&&c<=82)) return [I.rain,c>=80?'Aguaceiros':'Chuva']; if(c<=77||c===85||c===86) return [I.snow,'Neve']; return [I.storm,'Trovoada']; }
+  var WX=null; try{ WX=JSON.parse(lsg('casa3d-wx','null')); }catch(e){}
+  function loadWx(){
+    var x=new XMLHttpRequest();
+    x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=40.97&longitude=-8.55&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLisbon&forecast_days=4');
+    x.timeout=15000; x.onload=function(){ try{ var o=JSON.parse(x.responseText); if(o&&o.current){ WX=o; WX.at=Date.now(); lss('casa3d-wx',JSON.stringify(WX)); drawWx(); } }catch(e){} };
+    x.send();
+  }
+  function drawWx(){
+    if(!WX||!WX.current) return; var c=WX.current, w=wmo(c.weather_code,c.is_day), d=WX.daily, b=$('wx');
+    b.hidden=false; b.innerHTML=w[0]+'<span>'+Math.round(c.temperature_2m)+'°<small>'+esc(w[1])+'</small></span>';
+    b.setAttribute('aria-label',w[1]+', '+Math.round(c.temperature_2m)+' graus');
+    if(amb&&!amb.hidden) drawAmb();
+  }
+  function wxSay(){ if(!WX||!WX.current) return 'Ainda não tenho a meteorologia. Verifica a ligação à internet.';
+    var c=WX.current, d=WX.daily, w=wmo(c.weather_code,c.is_day)[1].toLowerCase(), t='Estão '+Math.round(c.temperature_2m)+' graus, '+w+'. Hoje, entre '+Math.round(d.temperature_2m_min[0])+' e '+Math.round(d.temperature_2m_max[0])+' graus';
+    var pr=d.precipitation_probability_max&&d.precipitation_probability_max[0]; if(pr!=null) t+=', com '+pr+'% de probabilidade de chuva'; return t+'.'; }
+  if(WX) drawWx(); loadWx(); setInterval(loadWx,15*60000);
+  $('wx').onclick=function(){ reply(wxSay()); };
+
+  /* ---------- voz ---------- */
+  var vc=document.createElement('div'); vc.id='vc'; vc.hidden=true;
+  vc.innerHTML='<div class="vb" role="dialog" aria-label="Assistente"><button class="orb" type="button" aria-label="Falar outra vez">'+I.mic+'</button><div class="vt" aria-live="polite"><small id="vc_s">A ouvir…</small><p class="you" id="vc_y"></p><p id="vc_r">Diz, por exemplo: «acende a luz da sala», «modo cinema» ou «como está o tempo?»</p></div><button class="vx" type="button" aria-label="Fechar">×</button></div>';
+  document.body.appendChild(vc);
+  var listening=false, vcT=0, WSR=window.SpeechRecognition||window.webkitSpeechRecognition, wsr=null;
+  var canVoice=!!(VOI&&VOI.available&&VOI.available())||!!WSR;
+  function ttsOn(){ return lsg('casa3d-tts','1')==='1'; }
+  function setVc(stTxt,you,rep){ vc.hidden=false; if(stTxt!=null) $('vc_s').textContent=stTxt; if(you!=null) $('vc_y').textContent=you; if(rep!=null) $('vc_r').textContent=rep; clearTimeout(vcT); }
+  function closeVc(){ vc.hidden=true; vc.classList.remove('on'); listening=false; try{ if(VOI) VOI.stop(); else if(wsr) wsr.stop(); }catch(e){} }
+  function reply(t,keep){ setVc(listening?'A ouvir…':'Smart Hub',null,t); if(ttsOn()){ try{ if(VOI&&VOI.speak) VOI.speak(t); else if(window.speechSynthesis){ var u=new SpeechSynthesisUtterance(t); u.lang='pt-PT'; speechSynthesis.cancel(); speechSynthesis.speak(u); } }catch(e){} }
+    if(!keep){ clearTimeout(vcT); vcT=setTimeout(function(){ if(!listening) closeVc(); },7000); } }
+  function listen(){
+    poke(); if(!canVoice){ reply('Este aparelho não tem reconhecimento de voz. Instala ou atualiza a app Google.'); return; }
+    listening=true; vc.classList.add('on'); setVc('A ouvir…','',null);
+    if(VOI){ try{ VOI.listen(); }catch(e){ listening=false; } return; }
+    try{ wsr=new WSR(); wsr.lang='pt-PT'; wsr.interimResults=true; wsr.maxAlternatives=3;
+      wsr.onresult=function(e){ var r=e.results[e.results.length-1]; if(r.isFinal){ var a=[]; for(var i=0;i<r.length;i++) a.push(r[i].transcript); window.__voice({type:'final',alts:a}); } else window.__voice({type:'partial',text:r[0].transcript}); };
+      wsr.onerror=function(e){ window.__voice({type:'error',text:e.error}); }; wsr.onend=function(){ window.__voice({type:'end'}); }; wsr.start(); }catch(e){ listening=false; }
+  }
+  window.__voice=function(m){
+    if(!m) return;
+    if(m.type==='partial'){ setVc('A ouvir…','«'+m.text+'»',null); }
+    else if(m.type==='final'){ listening=false; vc.classList.remove('on'); var a=m.alts||[m.text]; setVc('Percebi',' «'+a[0]+'»',null); handle(a); }
+    else if(m.type==='perm'){ reply('Dá autorização ao microfone e carrega outra vez no botão.'); listening=false; vc.classList.remove('on'); }
+    else if(m.type==='permok'){ listen(); }
+    else if(m.type==='error'){ listening=false; vc.classList.remove('on'); var c=String(m.text);
+      reply(c==='7'||c==='no-speech'||c==='6'?'Não ouvi nada. Carrega no microfone e fala junto ao tablet.':(c==='2'||c==='network'?'Sem internet para perceber a voz.':'Não consegui ouvir. Tenta outra vez.')); }
+    else if(m.type==='end'){ if(listening){ listening=false; vc.classList.remove('on'); } }
+  };
+  vc.querySelector('.orb').onclick=listen; vc.querySelector('.vx').onclick=closeVc;
+  var micB=$('mic'); micB.innerHTML=I.mic; micB.hidden=false; micB.onclick=listen;
+
+  /* ---------- perceber o que foi dito ---------- */
+  var ROOMW={quarto:['quarto','suite','meu quarto'],wcsuite:['wc da suite','casa de banho da suite'],minicorr:['corredor da suite'],visitas:['visitas','quarto das visitas'],corredor:['corredor'],sala:['sala'],marquise:['marquise'],cozinha:['cozinha'],despensa:['despensa'],corredor2:['corredor da entrada'],wcserv:['wc servico','casa de banho'],escritorio:['escritorio'],entrada:['entrada','hall']};
+  var TYPEW=[[/\b(luz|luzes|lampada|teto)\b/,'light'],[/\bcandeeiros?\b/,'lamp'],[/\bleds?\b|\bfita/,'led'],[/\btomadas?\b|\bcomputador\b/,'plug'],[/\baquecedor|aquecimento\b/,'heater'],[/\bcamaras?\b/,'cam']];
+  function art(n){ var l=n.toLowerCase(), f=l.split(' ')[0]; return (/s$/.test(f)?(/^(luzes|fitas|tomadas|camaras|câmaras)$/.test(f)?'as ':'os '):(/^(luz|tomada|fita|câmara|camara|televisão)$/.test(f)?'a ':'o '))+l; }
+  function de(k){ var n=H.R[k].n, l=n.toLowerCase(); if(/^(wc|corredor|quarto|escritório|hall)/i.test(l)) return 'do '+l; if(l==='visitas') return 'das visitas'; return 'da '+l; }
+  function findRoom(t){ var best=null, bl=0; Object.keys(ROOMW).forEach(function(k){ if(!H.R[k]) return; ROOMW[k].concat([nrm(H.R[k].n)]).forEach(function(w){ if((' '+t+' ').indexOf(' '+w+' ')>=0&&w.length>bl){ best=k; bl=w.length; } }); }); return best; }
+  function typeOk(d,ty){ if(!ty) return d.kind!=='cam'; if(ty==='light') return !!H.LK[d.kind]; if(ty==='lamp') return d.kind==='lamp'; if(ty==='led') return d.kind==='led'; return d.kind===ty; }
+  function listOn(){ var on=H.DEV.filter(function(d){ return H.st[d.id]&&H.st[d.id].on&&d.kind!=='cam'; }); if(!on.length) return 'Está tudo desligado.';
+    var n=on.slice(0,5).map(function(d){ return d.name.toLowerCase()+' ('+H.R[d.room].n.toLowerCase()+')'; }); return (on.length===1?'Está ligado: ':'Estão ligados '+on.length+' aparelhos: ')+n.join(', ')+(on.length>5?' e mais '+(on.length-5):'')+'.'; }
+  function handle(alts){
+    for(var i=0;i<alts.length;i++){ var r=intent(nrm(alts[i])); if(r){ reply(r); return; } }
+    reply('Não percebi «'+alts[0]+'». Experimenta «apaga as luzes da sala» ou «modo noite».');
+  }
+  function intent(t){
+    if(!t) return null; poke();
+    var on=/\b(acende|acender|acenda|liga|ligar|ligue|ativa|ativar|abre)\b/.test(t), off=/\b(apaga|apagar|apague|desliga|desligar|desligue|desativa|fecha)\b/.test(t);
+    if(/\bhoras\b/.test(t)&&!on&&!off){ var d=new Date(); return 'São '+d.getHours()+' e '+p2(d.getMinutes())+'.'; }
+    if(/\b(tempo|meteorologia|chover|chuva|frio|calor|temperatura la fora|graus la fora)\b/.test(t)&&!on&&!off) return wxSay();
+    if(/\b(o que|que) (esta|estao|ficou|ficaram) (ligad|aces)|\bo que esta ligado|\bluzes acesas\b/.test(t)&&!on&&!off) return listOn();
+    // cenas pelo nome
+    var sc=(H.scenes()||[]).filter(function(c){ var n=nrm(c.n); return n&&(' '+t+' ').indexOf(' '+n+' ')>=0; })[0];
+    if(sc&&!off){ H.applyScene(sc); return 'Cena '+sc.n+'.'; }
+    if(!on&&!off) return null;
+    var room=findRoom(t), ty=null; TYPEW.forEach(function(x){ if(!ty&&x[0].test(t)) ty=x[1]; });
+    var all=/\b(tudo|todas|todos|casa toda|toda a casa)\b/.test(t);
+    var cand=H.DEV.filter(function(d){ return (!room||d.room===room||d.room2===room)&&typeOk(d,ty); });
+    // nome do aparelho dito por inteiro (ex.: «candeeiro esquerdo», «tomada do computador»)
+    var named=cand.filter(function(d){ var n=nrm(d.name).replace(/\b(luz|do|da|de|dos|das|o|a)\b/g,' ').replace(/\s+/g,' ').trim(); return n.length>3&&n.split(' ').every(function(w){ return w.length<3||t.indexOf(w)>=0; }); });
+    if(named.length&&named.length<cand.length&&!all) cand=named;
+    if(!room&&!ty&&!all&&!named.length) return null;
+    if(!room&&!all&&!named.length&&ty!=='heater'&&ty!=='plug') return null;
+    if(all&&!ty&&!room) cand=H.DEV.filter(function(d){ return H.LK[d.kind]||(off&&d.kind==='heater'); });
+    if(!cand.length) return 'Não encontrei esse aparelho'+(room?' '+de(room).replace(/^d/,'n'):'')+'.';
+    var v=on&&!off; cand.forEach(function(d){ H.set(d.id,v); }); H.refresh();
+    var what=cand.length===1?art(cand[0].name):(ty==='light'||all?'as luzes':cand.length+' aparelhos');
+    return (v?'Liguei ':'Desliguei ')+what+(room?' '+de(room):all?' da casa':'')+'.';
+  }
+
+  /* ---------- ecrã de descanso ---------- */
+  var amb=document.createElement('div'); amb.id='amb'; amb.hidden=true; amb.setAttribute('role','dialog'); amb.setAttribute('aria-label','Ecrã de descanso');
+  amb.innerHTML='<div class="in"><div class="clk" id="am_c"></div><div class="dte" id="am_d"></div><div class="wxr" id="am_w"></div><div class="st" id="am_s"></div></div><div class="acts" id="am_a"></div><div class="hint">Toca para voltar à casa</div>';
+  document.body.appendChild(amb);
+  var last=Date.now(), shift=0;
+  function poke(){ last=Date.now(); if(!amb.hidden) hideAmb(); }
+  ['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(amb.hidden) last=Date.now(); },{capture:true,passive:true}); });
+  function nightNow(){ var h=new Date().getHours(); return h>=23||h<7; }
+  function drawAmb(){
+    var d=new Date(); $('am_c').textContent=p2(d.getHours())+':'+p2(d.getMinutes());
+    var dn0=DIAS[d.getDay()]; $('am_d').textContent=dn0.charAt(0).toUpperCase()+dn0.slice(1)+', '+d.getDate()+' de '+MESES[d.getMonth()];
+    var w=$('am_w'); if(WX&&WX.current){ var c=WX.current, k=wmo(c.weather_code,c.is_day), dl=WX.daily, h='<div class="wnow">'+k[0]+'<div><b>'+Math.round(c.temperature_2m)+'°</b><span>'+esc(k[1])+' · '+Math.round(dl.temperature_2m_min[0])+'° / '+Math.round(dl.temperature_2m_max[0])+'°</span></div></div><div class="wd">';
+      for(var i=1;i<4&&i<dl.time.length;i++){ var dd=new Date(dl.time[i]+'T12:00:00'); h+='<div>'+DC[dd.getDay()]+wmo(dl.weather_code[i],1)[0]+'<b>'+Math.round(dl.temperature_2m_max[i])+'°</b> '+Math.round(dl.temperature_2m_min[i])+'°</div>'; }
+      w.innerHTML=h+'</div>'; } else w.innerHTML='';
+    var ls=H.DEV.filter(function(x){ return H.LK[x.kind]; }), n=ls.filter(function(x){ return H.st[x.id].on; }).length, ht=H.st.sa_heat;
+    $('am_s').innerHTML=(n?'<b>'+n+'</b> '+(n===1?'luz acesa':'luzes acesas'):'Luzes apagadas')+(ht?(ht.on?' · aquecedor a '+ht.temp+'°':' · aquecedor desligado'):'');
+    amb.classList.toggle('nt',nightNow());
+  }
+  function mkActs(){ var a=$('am_a'); a.innerHTML='';
+    function b(ic,t,f,cls){ var e=document.createElement('button'); e.type='button'; if(cls) e.className=cls; e.innerHTML=ic+(t?'<span>'+esc(t)+'</span>':''); if(!t) e.setAttribute('aria-label','Falar com a casa'); e.onclick=function(ev){ ev.stopPropagation(); last=Date.now(); f(); drawAmb(); }; a.appendChild(e); }
+    b(I.off,'Apagar as luzes',function(){ H.DEV.forEach(function(d){ if(H.LK[d.kind]) H.set(d.id,false); }); H.refresh(); H.toast('Luzes apagadas'); });
+    (H.scenes()||[]).slice(0,3).forEach(function(sc){ b((H.ICO&&H.ICO[sc.ico])||I.moon,sc.n,function(){ H.applyScene(sc); }); });
+    if(canVoice) b(I.mic,'',function(){ listen(); },'amic');
+  }
+  function showAmb(){ if(!amb.hidden) return; mkActs(); drawAmb(); amb.hidden=false; amb.classList.add('fade'); window.__ambOn=true; requestAnimationFrame(function(){ amb.classList.remove('fade'); });
+    try{ if(NAT&&NAT.setBrightness) NAT.setBrightness(nightNow()?0.02:-1); }catch(e){} }
+  function hideAmb(){ amb.hidden=true; window.__ambOn=false; last=Date.now(); try{ if(NAT&&NAT.setBrightness) NAT.setBrightness(-1); }catch(e){} try{ H.wake(1500); }catch(e){} }
+  amb.addEventListener('click',function(){ hideAmb(); });
+  function busy(){ if(!vc.hidden) return true; var o=document.querySelectorAll('.cfgbox'); for(var i=0;i<o.length;i++){ var p=o[i].parentElement; if(p&&p!==document.body&&!p.hidden&&o[i].offsetWidth) return true; } return false; }
+  setInterval(function(){
+    var m=+lsg('casa3d-amb','3');
+    if(amb.hidden){ if(m>0&&Date.now()-last>m*60000&&!busy()) showAmb(); return; }
+    drawAmb(); shift=(shift+1)%4; amb.querySelector('.in').style.transform='translate('+[0,6,6,0][shift]+'px,'+[0,0,6,6][shift]+'px)';
+    try{ if(NAT&&NAT.setBrightness) NAT.setBrightness(nightNow()?0.02:-1); }catch(e){}
+  },30000);
+
+  /* ---------- definições ---------- */
+  var ca=$('cf_amb'); if(ca){ ca.value=lsg('casa3d-amb','3'); ca.onchange=function(){ lss('casa3d-amb',ca.value); last=Date.now(); }; }
+  var ct=$('cf_tts'); if(ct){ ct.value=lsg('casa3d-tts','1'); ct.onchange=function(){ lss('casa3d-tts',ct.value); }; }
+  var cb=$('cf_boot'); if(cb&&NAT&&NAT.setBoot){ $('cf_bootl').hidden=false; try{ cb.value=NAT.isBoot()?'1':'0'; }catch(e){} cb.onchange=function(){ try{ NAT.setBoot(cb.value==='1'); }catch(e){} }; }
+  window.__ambTest=function(){ showAmb(); };
+})();
+</script>
+

@@ -26,6 +26,7 @@ import android.webkit.WebViewClient
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var spotify: SpotifyBridge
+    private lateinit var voice: VoiceBridge
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +46,8 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(LocalBridge(this, web), "TuyaLocalNative")
         spotify = SpotifyBridge(this, web)
         web.addJavascriptInterface(spotify, "SpotifyNative")
+        voice = VoiceBridge(this, web)
+        web.addJavascriptInterface(voice, "VoiceNative")
         web.webViewClient = WebViewClient()
         web.webChromeClient = WebChromeClient()
         setContentView(web)
@@ -121,6 +124,12 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun isFullscreen(): Boolean = fs
+        /** Brilho do ecrã (0 a 1); -1 volta ao brilho do sistema. Usado no ecrã de descanso à noite. */
+        @JavascriptInterface fun setBrightness(v: Float) {
+            runOnUiThread { val lp = window.attributes; lp.screenBrightness = if (v < 0f) -1f else v.coerceIn(0.01f, 1f); window.attributes = lp }
+        }
+        @JavascriptInterface fun isBoot(): Boolean = getSharedPreferences("hub", MODE_PRIVATE).getBoolean("boot", false)
+        @JavascriptInterface fun setBoot(on: Boolean) { getSharedPreferences("hub", MODE_PRIVATE).edit().putBoolean("boot", on).apply() }
         @JavascriptInterface fun isTv(): Boolean {
             val um = getSystemService(android.content.Context.UI_MODE_SERVICE) as android.app.UiModeManager
             val pm = packageManager
@@ -172,6 +181,11 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
     override fun onResume() { super.onResume(); web.onResume() }
     override fun onPause() { web.onPause(); super.onPause() }
+    override fun onDestroy() { voice.destroy(); super.onDestroy() }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == VoiceBridge.REQ_MIC) voice.onPermission(grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED)
+    }
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         web.evaluateJavascript("(window.__back&&window.__back())?1:0") { r ->
