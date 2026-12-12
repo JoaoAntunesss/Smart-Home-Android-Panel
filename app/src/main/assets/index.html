@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Casa 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -230,6 +232,16 @@ body.tvmode{font-size:120%}
 body.tvmode *{cursor:none}
 body.tvmode :focus{outline:4px solid var(--amber)!important;outline-offset:3px;border-radius:12px}
 .lnk{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}.lnk line{stroke:rgba(255,255,255,.45);stroke-width:1.5}.lnk circle{fill:rgba(255,255,255,.7)}
+/* acabamentos: números que não saltam, zonas de toque de 40 px, resposta ao toque */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#top h1,.cfgbox h2{text-wrap:balance}
+#sum,.temp span,.dial .dv b,.volb .vm,#dt_l,#dt_t{font-variant-numeric:tabular-nums}
+.step{position:relative}
+.more::after,.step::after{content:'';position:absolute;inset:-7px;border-radius:50%}
+.row,.scene,.chip,.tvk button,.tyg button,.cfbtn,.tbtn,#gear,#dn,#fs{transition-property:background-color,color,transform;transition-duration:.18s,.18s,.12s;transition-timing-function:ease-out}
+.row:active,.scene:active,.chip:active,.tvk button:active,.tyg button:active,.cfbtn:active,.tbtn:active,#gear:active,#dn:active,#fs:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.row:active,.scene:active,.chip:active,.tvk button:active,.tyg button:active,.cfbtn:active,.tbtn:active,#gear:active,#dn:active,#fs:active{transform:none}}
+
 </style>
 
 <header id="top">
