@@ -23,7 +23,37 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
-class MainActivity : Activity() {
+class MainActivity : Activity(), android.hardware.SensorEventListener {
+    // brilho: valor pedido pela página (ecrã de descanso à noite) e brilho automático pelo sensor de luz
+    private var briOverride = -1f
+    private var autoBri = false
+    private var luxBri = -1f
+    private var sm: android.hardware.SensorManager? = null
+    private var fileCb: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
+
+    private fun applyBri() {
+        val v = if (briOverride >= 0f) briOverride else if (autoBri && luxBri >= 0f) luxBri else -1f
+        val lp = window.attributes
+        if (lp.screenBrightness != v) { lp.screenBrightness = v; window.attributes = lp }
+    }
+    override fun onSensorChanged(e: android.hardware.SensorEvent) {
+        val lux = e.values[0]
+        val t = when { lux < 3f -> 0.04f; lux < 20f -> 0.12f; lux < 80f -> 0.3f; lux < 300f -> 0.55f; lux < 1000f -> 0.8f; else -> 1f }
+        luxBri = if (luxBri < 0f) t else luxBri + (t - luxBri) * 0.35f
+        applyBri()
+    }
+    override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
+    private fun lightSensor(): android.hardware.Sensor? {
+        if (sm == null) sm = getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager
+        return sm?.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT)
+    }
+    private fun setAuto(on: Boolean) {
+        autoBri = on
+        val ls = lightSensor()
+        sm?.unregisterListener(this)
+        if (on && ls != null) sm?.registerListener(this, ls, android.hardware.SensorManager.SENSOR_DELAY_NORMAL) else luxBri = -1f
+        applyBri()
+    }
     private lateinit var web: WebView
     private lateinit var spotify: SpotifyBridge
     private lateinit var voice: VoiceBridge
@@ -49,7 +79,19 @@ class MainActivity : Activity() {
         voice = VoiceBridge(this, web)
         web.addJavascriptInterface(voice, "VoiceNative")
         web.webViewClient = WebViewClient()
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            // escolher fotos para o ecrã de descanso (<input type="file">)
+            override fun onShowFileChooser(view: WebView?, cb: android.webkit.ValueCallback<Array<android.net.Uri>>?, params: FileChooserParams?): Boolean {
+                fileCb?.onReceiveValue(null); fileCb = cb
+                return try {
+                    val i = android.content.Intent(android.content.Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "image/*"
+                        putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, params?.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
+                    }
+                    startActivityForResult(android.content.Intent.createChooser(i, "Escolher fotos"), REQ_FILE); true
+                } catch (e: Exception) { fileCb = null; false }
+            }
+        }
         setContentView(web)
         if (savedInstanceState == null) web.loadUrl("file:///android_asset/index.html")
         else web.restoreState(savedInstanceState)
@@ -126,7 +168,13 @@ class MainActivity : Activity() {
         @JavascriptInterface fun isFullscreen(): Boolean = fs
         /** Brilho do ecrã (0 a 1); -1 volta ao brilho do sistema. Usado no ecrã de descanso à noite. */
         @JavascriptInterface fun setBrightness(v: Float) {
-            runOnUiThread { val lp = window.attributes; lp.screenBrightness = if (v < 0f) -1f else v.coerceIn(0.01f, 1f); window.attributes = lp }
+            runOnUiThread { briOverride = if (v < 0f) -1f else v.coerceIn(0.01f, 1f); applyBri() }
+        }
+        @JavascriptInterface fun hasLightSensor(): Boolean = lightSensor() != null
+        @JavascriptInterface fun isAutoBrightness(): Boolean = getSharedPreferences("hub", MODE_PRIVATE).getBoolean("autobri", false)
+        @JavascriptInterface fun setAutoBrightness(on: Boolean) {
+            getSharedPreferences("hub", MODE_PRIVATE).edit().putBoolean("autobri", on).apply()
+            runOnUiThread { setAuto(on) }
         }
         @JavascriptInterface fun isBoot(): Boolean = getSharedPreferences("hub", MODE_PRIVATE).getBoolean("boot", false)
         @JavascriptInterface fun setBoot(on: Boolean) { getSharedPreferences("hub", MODE_PRIVATE).edit().putBoolean("boot", on).apply() }
@@ -179,8 +227,20 @@ class MainActivity : Activity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
-    override fun onResume() { super.onResume(); web.onResume() }
-    override fun onPause() { web.onPause(); super.onPause() }
+    override fun onResume() { super.onResume(); web.onResume(); if (getSharedPreferences("hub", MODE_PRIVATE).getBoolean("autobri", false)) setAuto(true) }
+    override fun onPause() { web.onPause(); sm?.unregisterListener(this); super.onPause() }
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_FILE) return
+        var res: Array<android.net.Uri>? = null
+        if (resultCode == RESULT_OK && data != null) {
+            val cd = data.clipData
+            res = if (cd != null) Array(cd.itemCount) { cd.getItemAt(it).uri } else data.data?.let { arrayOf(it) }
+        }
+        fileCb?.onReceiveValue(res); fileCb = null
+    }
+    companion object { const val REQ_FILE = 78 }
     override fun onDestroy() { voice.destroy(); super.onDestroy() }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
