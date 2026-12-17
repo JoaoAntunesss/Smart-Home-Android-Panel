@@ -1120,6 +1120,15 @@ function saveMap(){ try{ localStorage.setItem(MAPKEY,JSON.stringify(MAP)); }catc
 window.__tuyaCb=function(id,txt){ var f=cbs[id]; delete cbs[id]; if(!f) return; var r; try{ r=JSON.parse(txt); }catch(e){ r={success:false,msg:'resposta inválida'}; } f(r); };
 function tcall(method,path,body){ return new Promise(function(res){ var id='c'+(++cbn); cbs[id]=res; NA.request(id,method,path,body?JSON.stringify(body):''); }); }
 function tcfg(){ try{ return JSON.parse(NA.getConfig()); }catch(e){ return {}; } }
+/* nuvem da Tuya em pausa (plano de teste expirado, sem internet...): a app continua pela rede de casa */
+var cloudDown=false, cloudWarned=false, cloudMsg='';
+function isPlanErr(r){ var m=String((r&&r.msg)||''), c=String((r&&r.code)||''); return /^288411/.test(c)||/expired|no permission|subscription/i.test(m); }
+function noteCloud(r){
+  if(r&&r.success){ if(cloudDown){ cloudDown=false; cloudMsg=''; toast('Nuvem Tuya ligada outra vez'); } return; }
+  cloudDown=true; cloudMsg=isPlanErr(r)?'o plano da Tuya IoT Platform expirou (renova o IoT Core em platform.tuya.com)':((r&&r.msg)||'sem resposta da Tuya');
+  if(!cloudWarned){ cloudWarned=true; toastLong('Nuvem Tuya em pausa: a controlar pela rede de casa'); }
+}
+function toastLong(t){ toast(t); clearTimeout(tt); tt=setTimeout(function(){ toastEl.classList.remove('on'); },5000); }
 function tdev(id){ for(var i=0;i<TD.length;i++) if(TD[i].id===id) return TD[i]; return null; }
 function swCode(td){
   var s=(td&&td.status)||[], pri=['switch_led','switch_1','switch'], i, j;
@@ -1139,7 +1148,7 @@ function dpMapFor(tid){
   if(LDP[tid]) return Promise.resolve(LDP[tid]);
   var td=tdev(tid), codes=((td&&td.status)||[]).map(function(x){ return x.code; }), base=codes.indexOf('switch_led')>=0?LIGHT_DP:GEN_DP, m={};
   Object.keys(base).forEach(function(k){ m[k]=base[k]; });
-  return tcall('GET','/v2.0/cloud/thing/'+tid+'/shadow/properties').then(function(r){
+  return (cloudDown?Promise.resolve({success:false}):tcall('GET','/v2.0/cloud/thing/'+tid+'/shadow/properties')).then(function(r){
     if(r&&r.success&&r.result&&r.result.properties) r.result.properties.forEach(function(p){ if(p.code&&p.dp_id!=null) m[p.code]=p.dp_id; });
     return tlcall('query',tid);
   }).then(function(q){
@@ -1181,8 +1190,10 @@ setInterval(localSync,20000); setTimeout(localSync,4000);
 function loadDevices(){
   var c=tcfg(); if(!c.id||!c.hasSecret||!c.uid) return Promise.reject(new Error('faltam dados'));
   return tcall('GET','/v1.0/users/'+c.uid+'/devices').then(function(r){
-    if(!r.success){ var cached=null; try{ cached=JSON.parse(localStorage.getItem(TDK)||'null'); }catch(e){} if(cached&&cached.length&&LN){ TD=cached; linked=true; setGear(); localInit(); throw new Error((r.msg||'a Tuya recusou')+' (a usar os aparelhos guardados)'); } throw new Error(r.msg||'a Tuya recusou'); }
-    TD=r.result||[]; linked=true; setGear(); try{ localStorage.setItem(TDK,JSON.stringify(TD)); }catch(e){} localInit(); return TD; });
+    if(!r.success){ noteCloud(r); var cached=null; try{ cached=JSON.parse(localStorage.getItem(TDK)||'null'); }catch(e){}
+      if(cached&&cached.length&&LN){ var first=!TD.length; if(first){ TD=cached; linked=true; setGear(); localInit(); setTimeout(localSync,1500); } return TD; }
+      throw new Error(cloudMsg||r.msg||'a Tuya recusou'); }
+    noteCloud(r); TD=r.result||[]; linked=true; setGear(); try{ localStorage.setItem(TDK,JSON.stringify(TD)); }catch(e){} localInit(); return TD; });
 }
 function syncFromTuya(){
   if(!linked) return; var changed=false, now=Date.now();
@@ -1197,13 +1208,13 @@ function sendSwitch(id,on){
   localSend(id,[{code:c,value:!!on}]).then(function(ok){
     if(ok){ td.status.forEach(function(x){ if(x.code===c) x.value=!!on; }); return; }
     tcall('POST','/v1.0/devices/'+m+'/commands',{commands:[{code:c,value:!!on}]}).then(function(r){
-      if(!r.success){ st[id].on=!on; save(); refresh(); toast('Erro Tuya: '+(r.msg||'falhou')); }
+      if(!r.success){ noteCloud(r); st[id].on=!on; save(); refresh(); toast(cloudDown?'Sem resposta do aparelho na rede de casa':'Erro Tuya: '+(r.msg||'falhou')); }
       else{ td.status.forEach(function(x){ if(x.code===c) x.value=!!on; }); }
     });
   });
 }
 function prefetch(){ var ps=[]; DEV.forEach(function(d){ if(MAP[d.id]&&!SPEC[MAP[d.id]]) ps.push(specOf(MAP[d.id])); }); return Promise.all(ps).then(function(){ syncFromTuya(); }); }
-function poll(){ if(!NA) return; loadDevices().then(function(){ syncFromTuya(); return prefetch(); }).catch(function(){}); }
+function poll(){ if(!NA) return; loadDevices().then(function(){ if(!cloudDown) syncFromTuya(); return prefetch(); }).catch(function(){}); }
 var cfgEl=document.getElementById('cfg'), gear=document.getElementById('gear'), cfMsg=document.getElementById('cf_msg');
 function setGear(){ gear.classList.toggle('ok',linked); }
 function nrm(s){ s=String(s||'').toLowerCase(); try{ s=s.normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(e){} return s; }
@@ -1222,9 +1233,12 @@ function testDev(tid){
   var td=tdev(tid), c=swCode(td); if(!c){ cfMsg.textContent='Este aparelho não tem interruptor.'; return; }
   var cur=td.status.filter(function(x){return x.code===c;})[0].value;
   cfMsg.textContent='A testar "'+td.name+'"…';
-  tcall('POST','/v1.0/devices/'+tid+'/commands',{commands:[{code:c,value:!cur}]}).then(function(r){
-    if(r.success){ td.status.forEach(function(x){ if(x.code===c) x.value=!cur; }); cfMsg.textContent='"'+td.name+'" '+(!cur?'ligou':'desligou')+'. Toca de novo para voltar.'; }
-    else cfMsg.textContent='Erro: '+(r.msg||'falhou');
+  function done(){ td.status.forEach(function(x){ if(x.code===c) x.value=!cur; }); cfMsg.textContent='"'+td.name+'" '+(!cur?'ligou':'desligou')+'. Toca de novo para voltar.'; }
+  var dps={}; (LN?dpMapFor(tid).then(function(m){ if(m[c]==null) return {ok:false}; dps[String(m[c])]=!cur; return tlcall('control',tid,JSON.stringify(dps)); }):Promise.resolve({ok:false})).then(function(q){
+    if(q&&q.ok){ done(); return; }
+    tcall('POST','/v1.0/devices/'+tid+'/commands',{commands:[{code:c,value:!cur}]}).then(function(r){
+      if(r.success) done(); else { noteCloud(r); cfMsg.textContent='Erro: '+(cloudDown?'o aparelho não respondeu na rede de casa e '+cloudMsg:(r.msg||'falhou')); }
+    });
   });
 }
 function drawMap(){
@@ -1246,7 +1260,7 @@ function drawMap(){
 function connect(saveFirst){
   if(saveFirst) NA.saveConfig(document.getElementById('cf_id').value.trim(),document.getElementById('cf_sec').value.trim(),document.getElementById('cf_uid').value.trim());
   cfMsg.textContent='A ligar…';
-  loadDevices().then(function(){ cfMsg.textContent='Ligado · '+TD.length+' dispositivos encontrados'; document.getElementById('cf_sec').value=''; drawMap(); syncFromTuya(); refresh(); })
+  loadDevices().then(function(){ cfMsg.textContent=cloudDown?('Nuvem em pausa: '+cloudMsg+'. A usar '+TD.length+' aparelhos guardados pela rede de casa.'):('Ligado · '+TD.length+' dispositivos encontrados'); document.getElementById('cf_sec').value=''; drawMap(); syncFromTuya(); refresh(); })
     .catch(function(e){ cfMsg.textContent='Erro: '+e.message; });
 }
 if(NA){
@@ -1330,12 +1344,16 @@ function applyLook(id){
 DEV.forEach(function(d){ applyLook(d.id); });
 
 /* ------------------------------------------------------------ capacidades (Tuya ou simuladas) */
-var SPEC={}, DEFR={bright_value_v2:[10,1000],bright_value:[25,255],temp_value_v2:[0,1000],temp_value:[0,255],temp_set:[5,35],set_temp:[5,35]};
+var SPECK='casa3d-spec-v1', SPEC={}; try{ SPEC=JSON.parse(localStorage.getItem(SPECK)||'{}')||{}; }catch(e){}
+var DEFR={bright_value_v2:[10,1000],bright_value:[25,255],temp_value_v2:[0,1000],temp_value:[0,255],temp_set:[5,35],set_temp:[5,35]};
 function specOf(tid){
   if(SPEC[tid]) return Promise.resolve(SPEC[tid]);
+  function guess(){ var m={}, td=tdev(tid); ((td&&td.status)||[]).forEach(function(x){ var t=typeof x.value==='boolean'?'Boolean':typeof x.value==='number'?'Integer':(x.code.indexOf('colour')===0?'Json':'Enum'), v={}; if(DEFR[x.code]) v={min:DEFR[x.code][0],max:DEFR[x.code][1]}; m[x.code]={type:t,v:v}; }); return m; }
+  if(cloudDown) return Promise.resolve(guess());
   return tcall('GET','/v1.0/devices/'+tid+'/specifications').then(function(r){
-    var m={}; if(r.success&&r.result) (r.result.functions||[]).forEach(function(f){ var v={}; try{ v=JSON.parse(f.values||'{}'); }catch(e){} m[f.code]={type:f.type,v:v}; });
-    SPEC[tid]=m; return m; });
+    if(!(r.success&&r.result)){ noteCloud(r); return guess(); }
+    var m={}; (r.result.functions||[]).forEach(function(f){ var v={}; try{ v=JSON.parse(f.values||'{}'); }catch(e){} m[f.code]={type:f.type,v:v}; });
+    SPEC[tid]=m; try{ localStorage.setItem(SPECK,JSON.stringify(SPEC)); }catch(e){} return m; });
 }
 function pick(m,names){ for(var i=0;i<names.length;i++) if(m[names[i]]) return names[i]; return null; }
 function fromSpec(m){
