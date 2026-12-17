@@ -408,7 +408,8 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #home .hcams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 #home .hcam{border:0;padding:0;border-radius:20px;overflow:hidden;background:var(--tile);color:var(--fg);text-align:left;display:flex;flex-direction:column;transition:transform .12s ease-out}
 #home .hcam:active{transform:scale(.98)}
-#home .hcam .vid{position:relative;height:0;padding-top:56.25%;background:#0c0d10}
+#home .hcam .vid{position:relative;display:block;width:100%;height:0;padding-top:56.25%;background:#0c0d10}
+#home .hcam .nm{width:100%;box-sizing:border-box}
 #home .hcam .vid span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#8e919c;font-size:12.5px}
 #home .hcam .nm{display:flex;align-items:center;gap:8px;padding:10px 14px 12px;font:700 13.5px var(--font-body)}
 #home .hcam .nm small{color:var(--mute);font-weight:600;flex:1}
