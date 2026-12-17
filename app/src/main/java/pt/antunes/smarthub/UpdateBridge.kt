@@ -35,6 +35,19 @@ class UpdateBridge(private val act: Activity, private val web: WebView) {
         if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
     } catch (e: Exception) { 0L }
 
+    /** Meteorologia pela app (aceita a raiz da Let's Encrypt também no Android 7.0). Resposta em window.__wxNat(texto). */
+    @JavascriptInterface fun weather(url: String) {
+        if (!url.startsWith("https://api.open-meteo.com/")) return
+        Thread {
+            val txt = try {
+                val c = URL(url).openConnection() as HttpURLConnection
+                c.connectTimeout = 10_000; c.readTimeout = 15_000
+                c.inputStream.bufferedReader().use { it.readText() }
+            } catch (e: Exception) { "" }
+            web.post { web.evaluateJavascript("window.__wxNat&&window.__wxNat(" + JSONObject.quote(txt) + ")", null) }
+        }.start()
+    }
+
     @JavascriptInterface fun version(): String = try { act.packageManager.getPackageInfo(act.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
     private fun open(url: String): HttpURLConnection {

@@ -1781,7 +1781,11 @@ window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:lo
   function wmo(c,day){ if(c===0) return [day?I.sun:I.moon,'Céu limpo']; if(c<=2) return [I.part,'Pouco nublado']; if(c===3) return [I.cloud,'Nublado']; if(c<=48) return [I.fog,'Nevoeiro'];
     if(c<=57) return [I.rain,'Chuvisco']; if(c<=67||(c>=80&&c<=82)) return [I.rain,c>=80?'Aguaceiros':'Chuva']; if(c<=77||c===85||c===86) return [I.snow,'Neve']; return [I.storm,'Trovoada']; }
   var WX=null; try{ WX=JSON.parse(lsg('casa3d-wx','null')); }catch(e){}
+  function wxGot(txt){ try{ var o=JSON.parse(txt); if(o&&o.current){ WX=o; WX.at=Date.now(); lss('casa3d-wx',JSON.stringify(WX)); drawWx(); } }catch(e){} }
+  window.__wxNat=wxGot;
   function loadWx(){
+    var WXU='https://api.open-meteo.com/v1/forecast?latitude=40.97&longitude=-8.55&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLisbon&forecast_days=4';
+    if(window.UpdNative&&UpdNative.weather){ try{ UpdNative.weather(WXU); return; }catch(e){} }
     var x=new XMLHttpRequest();
     x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=40.97&longitude=-8.55&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLisbon&forecast_days=4');
     x.timeout=15000; x.onload=function(){ try{ var o=JSON.parse(x.responseText); if(o&&o.current){ WX=o; WX.at=Date.now(); lss('casa3d-wx',JSON.stringify(WX)); drawWx(); } }catch(e){} };
