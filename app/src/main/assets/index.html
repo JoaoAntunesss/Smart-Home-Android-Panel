@@ -413,6 +413,55 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #home .hcam .nm{display:flex;align-items:center;gap:8px;padding:10px 14px 12px;font:700 13.5px var(--font-body)}
 #home .hcam .nm small{color:var(--mute);font-weight:600;flex:1}
 #home .hcam .nm i{font-style:normal;font:600 12px var(--font-body);color:#ff6b78}
+
+/* ===== início para tablet na horizontal: barra lateral com relógio, tempo e resumo da casa ===== */
+#home .hside{display:none}
+#home .hmain{flex:1;min-height:0;display:flex;flex-direction:column}
+#home .row{border:1px solid rgba(255,255,255,.04)}
+#home .row .ico{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center}
+#home .row .ico svg{width:21px;height:21px}
+#home .row.on{background:linear-gradient(150deg,#f8c75a 0%,#f0a93a 55%,#e48f2a 100%);border-color:transparent;box-shadow:0 10px 26px -12px rgba(242,166,52,.75)}
+#home .row.on .ico{background:rgba(43,28,0,.12)}
+#home .row::after{content:'';position:absolute;right:14px;top:18px;width:9px;height:9px;border-radius:50%;background:#454956}
+#home .row.on::after{background:#2b1c00;box-shadow:0 0 0 3px rgba(43,28,0,.14)}
+#home .row[role=button]::after{display:none}
+#home .row .tm{right:30px}
+#home .room{border:1px solid rgba(255,255,255,.04)}
+#home .room.lit{background:linear-gradient(150deg,rgba(242,177,52,.22),rgba(242,177,52,0) 58%),var(--tile);border-color:rgba(242,177,52,.18)}
+#home .hq button{border:1px solid rgba(255,255,255,.04)}
+@media (min-width:880px) and (orientation:landscape){
+  #home{flex-direction:row}
+  #home .hside{display:flex;flex:none;width:300px;flex-direction:column;gap:18px;padding:calc(26px + env(safe-area-inset-top,0px)) 22px 22px max(24px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,#1c1e25,#15161b);border-right:1px solid var(--line);overflow-y:auto}
+  #home .hmain{min-width:0}
+  #home .hmain>.hh h1{font-size:24px}
+  #home .hmain>.hh #h_s,#home .hmain>.hh .hwx,#home .hmain>.hh #h_mic,#home .hmain>.hh #h_3d{display:none}
+  #home #h_m,#home #h_m+*{display:none}
+  #home .hmore{display:none}
+  #home .hgrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+  #home .row{min-height:132px;padding:16px}
+  #home .row .meta b{font-size:15px}
+  #home .hrooms{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  #home .room{min-height:110px}
+}
+#home .sclock{font:600 68px/1 var(--font-body);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--fg)}
+#home .sdate{margin-top:8px;color:var(--mute);font-size:14px}
+#home .sgreet{margin-top:2px;font:600 18px/1.3 'Fraunces',Georgia,serif;color:var(--fg)}
+#home .swx{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.05)}
+#home .swx svg{width:42px;height:42px;color:var(--amber);flex:none}
+#home .swx b{display:block;font:600 30px/1 var(--font-body);font-variant-numeric:tabular-nums}
+#home .swx small{display:block;margin-top:4px;color:var(--mute);font-size:12.5px}
+#home .ssum{display:flex;flex-direction:column;gap:2px}
+#home .ssum div{display:flex;align-items:center;justify-content:space-between;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px;color:var(--mute)}
+#home .ssum div b{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums}
+#home .ssum div b.amb{color:var(--amber)}
+#home .ssum i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:#5fd38a;vertical-align:1px}
+#home .ssum i.w{background:#f2b134}
+#home .snav{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#home .snav button{height:52px;border:1px solid rgba(255,255,255,.05);border-radius:16px;background:var(--tile);color:var(--fg);display:flex;align-items:center;gap:8px;padding:0 12px;font:700 13px var(--font-body);transition:transform .12s ease-out}
+#home .snav button:active{transform:scale(.97)}
+#home .snav button svg{width:19px;height:19px;flex:none;color:var(--amber)}
+#home .snav button.wide{grid-column:1/-1;justify-content:center;background:linear-gradient(150deg,#f8c75a,#e9982e);color:var(--amber-ink);border-color:transparent}
+#home .snav button.wide svg{color:var(--amber-ink)}
 </style>
 
 <header id="top">
@@ -1959,8 +2008,8 @@ window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:lo
   var IC3='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 3.5 7.5v9L12 21.2l8.5-4.7v-9z"/><path d="M3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/></svg>';
   var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var homeEl=document.createElement('div'); homeEl.id='home'; homeEl.hidden=true;
-  homeEl.innerHTML='<header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
-    +'<div class="hbody" id="h_b"><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2>Mais</h2><div class="hgrid" id="h_m"></div></div>'
+  homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div></div><div class="swx" id="hs_w" hidden></div><div class="ssum" id="hs_s"></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
+    +'<div class="hbody" id="h_b"><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div></div>'
     +'<div id="hroom" hidden></div>';
   document.body.appendChild(homeEl);
   var pick=document.createElement('div'); pick.id='hpick'; pick.hidden=true; pick.innerHTML='<div class="cfgbox"><div class="dthead"><h2>Favoritos</h2><button class="xbtn" type="button" id="hp_x" aria-label="Fechar">×</button></div><p class="cfgp">Escolhe o que aparece no início.</p><div id="hp_l"></div></div>';
@@ -1988,10 +2037,10 @@ window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:lo
   function drawHome(force){
     if(homeEl.hidden) return;
     var sig=H.DEV.map(function(d){ var s=H.st[d.id]||{}; return (s.on?1:0)+''+(s.temp||'')+(s.until?'u':''); }).join('')+editing+(roomOpen||'')+JSON.stringify(HC)+((H.scenes()||[]).length);
-    var d0=new Date(); $('h_g').textContent=greet(); var dn0=DIAS[d0.getDay()]; $('h_s').textContent=dn0.charAt(0).toUpperCase()+dn0.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]+' · '+p2(d0.getHours())+':'+p2(d0.getMinutes());
+    var d0=new Date(); $('h_g').textContent=(window.innerWidth>=880&&window.innerWidth>window.innerHeight)?'A minha casa':greet(); var dn0=DIAS[d0.getDay()]; $('h_s').textContent=dn0.charAt(0).toUpperCase()+dn0.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]+' · '+p2(d0.getHours())+':'+p2(d0.getMinutes());
     if(WX&&WX.current){ var k=wmo(WX.current.weather_code,WX.current.is_day); $('h_w').innerHTML=k[0]+'<span>'+Math.round(WX.current.temperature_2m)+'°</span>'; }
-    drawTimers();
-    if(!force&&sig===lastSig) return; lastSig=sig;
+    drawTimers(); drawSide(d0);
+    if(!force&&sig===lastSig) return; lastSig=sig; drawSum();
     homeEl.classList.toggle('editing',editing); $('h_ed').classList.toggle('on',editing); $('h_ed').setAttribute('aria-pressed',editing); $('h_ed').querySelector('.tx').textContent=editing?'Concluído':'Editar';
     quick();
     var cams=H.DEV.filter(function(d){ return d.kind==='cam'; }), hc=$('h_c'); $('h_cw').hidden=!cams.length||!H.CN;
@@ -2017,6 +2066,20 @@ window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:lo
     mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp);
     if(H.DEV.some(function(d){ return d.kind==='cam'; })) mk(H.ICO.cam,'Câmaras','Ver em direto',H.openCams);
     if(roomOpen) drawRoom(); }
+  function drawSide(d0){ $('hs_c').textContent=p2(d0.getHours())+':'+p2(d0.getMinutes()); var dn=DIAS[d0.getDay()]; $('hs_d').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]; $('hs_g').textContent=greet();
+    var w=$('hs_w'); if(WX&&WX.current){ var c=WX.current, k=wmo(c.weather_code,c.is_day), dd=WX.daily, mm=(dd&&dd.temperature_2m_max)?' · '+Math.round(dd.temperature_2m_min[0])+'° a '+Math.round(dd.temperature_2m_max[0])+'°':'', sig2=k[1]+c.temperature_2m+mm;
+      if(w._s!==sig2){ w._s=sig2; w.innerHTML=k[0]+'<div><b>'+Math.round(c.temperature_2m)+'°</b><small>'+esc(k[1])+mm+'</small></div>'; } w.hidden=false; } else w.hidden=true; }
+  function drawSum(){ var lt=H.DEV.filter(function(d){ return H.LK[d.kind]; }), on=lt.filter(function(d){ return H.st[d.id].on; }).length,
+      ht=H.DEV.filter(function(d){ return d.kind==='heater'&&H.st[d.id].on; }), pl=H.DEV.filter(function(d){ return d.kind==='plug'&&H.st[d.id].on; }).length, cam=H.DEV.filter(function(d){ return d.kind==='cam'; }).length,
+      cd=(typeof cloudDown!=='undefined')&&cloudDown;
+    $('hs_s').innerHTML='<div>Luzes acesas<b class="'+(on?'amb':'')+'">'+on+' de '+lt.length+'</b></div>'
+      +'<div>Aquecimento<b class="'+(ht.length?'amb':'')+'">'+(ht.length?ht.map(function(d){ return H.st[d.id].temp+'°'; }).join(' · '):'desligado')+'</b></div>'
+      +(pl?'<div>Tomadas ligadas<b>'+pl+'</b></div>':'')+(cam?'<div>Câmaras<b>'+cam+'</b></div>':'')
+      +(window.TuyaNative?'<div>Ligação<b><i class="'+(cd?'w':'')+'"></i>'+(cd?'rede de casa':'nuvem Tuya')+'</b></div>':'');
+    var n=$('hs_n'); if(!n.children.length){ function nb(ic,t,f,cls){ var b=document.createElement('button'); b.type='button'; if(cls) b.className=cls; b.innerHTML=ic+'<span>'+esc(t)+'</span>'; b.onclick=f; n.appendChild(b); }
+      nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',H.openSp);
+      if(H.DEV.some(function(d){ return d.kind==='cam'; })) nb(H.ICO.cam,'Câmaras',H.openCams); else nb(ICE,'Editar',function(){ editing=!editing; drawHome(true); });
+      nb(I.mic,'Falar com a casa',listen,'wide'); } }
   function openRoom(k){ roomOpen=k; drawRoom(); }
   function drawRoom(){ var k=roomOpen, el=$('hroom'); if(!k){ el.hidden=true; return; } el.hidden=false;
     var ds=H.DEV.filter(function(d){ return (d.room===k||d.room2===k)&&d.kind!=='cam'; });
