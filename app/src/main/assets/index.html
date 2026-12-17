@@ -2082,7 +2082,7 @@ window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:lo
     $('hs_s').innerHTML='<div>Luzes acesas<b class="'+(on?'amb':'')+'">'+on+' de '+lt.length+'</b></div>'
       +'<div>Aquecimento<b class="'+(ht.length?'amb':'')+'">'+(ht.length?ht.map(function(d){ return H.st[d.id].temp+'°'; }).join(' · '):'desligado')+'</b></div>'
       +(pl?'<div>Tomadas ligadas<b>'+pl+'</b></div>':'')+(cam?'<div>Câmaras<b>'+cam+'</b></div>':'')
-      +(window.TuyaNative?'<div>Ligação<b><i class="'+(cd?'w':'')+'"></i>'+(cd?'rede de casa':'nuvem Tuya')+'</b></div>':'');
+      +(window.TuyaNative?(function(){ var tc={}; try{ tc=JSON.parse(TuyaNative.getConfig()); }catch(e){} var ok=tc.id&&tc.hasSecret&&tc.uid; return '<div>Ligação<b><i class="'+(!ok?'w':cd?'w':'')+'"></i>'+(!ok?'Tuya por configurar':cd?'rede de casa':'nuvem Tuya')+'</b></div>'; })():'');
     var n=$('hs_n'); if(!n.children.length){ function nb(ic,t,f,cls){ var b=document.createElement('button'); b.type='button'; if(cls) b.className=cls; b.innerHTML=ic+'<span>'+esc(t)+'</span>'; b.onclick=f; n.appendChild(b); }
       nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',H.openSp);
       if(H.DEV.some(function(d){ return d.kind==='cam'; })) nb(H.ICO.cam,'Câmaras',H.openCams); else nb(ICE,'Editar',function(){ editing=!editing; drawHome(true); });
