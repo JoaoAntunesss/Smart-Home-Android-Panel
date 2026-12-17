@@ -396,7 +396,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
 /* ----- câmaras em tempo real (leitor nativo por cima da página) ----- */
 .camt.nat{aspect-ratio:auto;display:flex;flex-direction:column}
-.camt.nat .vid{position:relative;width:100%;aspect-ratio:16/9;background:#0c0d10}
+.camt.nat .vid{position:relative;width:100%;height:0;padding-top:56.25%;background:#0c0d10}
 .camt.nat .vid .ms{top:50%}
 .camt.nat .nm{position:static;background:none;padding:9px 12px 10px;display:flex;align-items:center;gap:8px}
 .camt.nat .nm span{flex:1;min-width:0}
@@ -408,7 +408,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #home .hcams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 #home .hcam{border:0;padding:0;border-radius:20px;overflow:hidden;background:var(--tile);color:var(--fg);text-align:left;display:flex;flex-direction:column;transition:transform .12s ease-out}
 #home .hcam:active{transform:scale(.98)}
-#home .hcam .vid{position:relative;aspect-ratio:16/9;background:#0c0d10}
+#home .hcam .vid{position:relative;height:0;padding-top:56.25%;background:#0c0d10}
 #home .hcam .vid span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#8e919c;font-size:12.5px}
 #home .hcam .nm{display:flex;align-items:center;gap:8px;padding:10px 14px 12px;font:700 13.5px var(--font-body)}
 #home .hcam .nm small{color:var(--mute);font-weight:600;flex:1}
@@ -446,6 +446,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #home .sclock{font:600 68px/1 var(--font-body);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--fg)}
 #home .sdate{margin-top:8px;color:var(--mute);font-size:14px}
 #home .sgreet{margin-top:2px;font:600 18px/1.3 'Fraunces',Georgia,serif;color:var(--fg)}
+#home .swx[hidden]{display:none}
 #home .swx{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.05)}
 #home .swx svg{width:42px;height:42px;color:var(--amber);flex:none}
 #home .swx b{display:block;font:600 30px/1 var(--font-body);font-variant-numeric:tabular-nums}
@@ -462,6 +463,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #home .snav button svg{width:19px;height:19px;flex:none;color:var(--amber)}
 #home .snav button.wide{grid-column:1/-1;justify-content:center;background:linear-gradient(150deg,#f8c75a,#e9982e);color:var(--amber-ink);border-color:transparent}
 #home .snav button.wide svg{color:var(--amber-ink)}
+@supports not (aspect-ratio:1/1){.camt:not(.nat){height:0;padding-top:56.25%}.camt:not(.nat) video{position:absolute;top:0;left:0}#cambox video{height:auto}}
 </style>
 
 <header id="top">
