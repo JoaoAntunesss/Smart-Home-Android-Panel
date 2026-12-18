@@ -59,6 +59,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     private lateinit var voice: VoiceBridge
     private lateinit var upd: UpdateBridge
     private lateinit var cam: CamBridge
+    private lateinit var aw: AwPanel
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,6 +104,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         root.addView(camLayer, android.widget.FrameLayout.LayoutParams(-1, -1))
         cam = CamBridge(this, web, camLayer)
         web.addJavascriptInterface(cam, "CamNative")
+        aw = AwPanel(this, root, web, { cam.pauseAll() }, { cam.resumeAll() })
         setContentView(root)
         if (savedInstanceState == null) web.loadUrl("file:///android_asset/index.html")
         else web.restoreState(savedInstanceState)
@@ -192,6 +194,11 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         }
         @JavascriptInterface fun isBoot(): Boolean = getSharedPreferences("hub", MODE_PRIVATE).getBoolean("boot", true)
         /** Outras apps do tablet (ex.: AWplayer). */
+        /** Abre o AWplayer dentro do Smart Hub (só o site do player). */
+        @JavascriptInterface fun openAw(url: String) {
+            if (!url.startsWith("https://player.awdigital.pt")) return
+            runOnUiThread { aw.open(url) }
+        }
         @JavascriptInterface fun hasApp(pkg: String): Boolean = try { packageManager.getPackageInfo(pkg, 0); true } catch (e: Exception) { false }
         @JavascriptInterface fun openApp(pkg: String): Boolean = try {
             val i = packageManager.getLaunchIntentForPackage(pkg) ?: packageManager.getLeanbackLaunchIntentForPackage(pkg)
@@ -266,8 +273,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     }
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
-    override fun onResume() { super.onResume(); web.onResume(); upd.onResume(); cam.resumeAll(); if (getSharedPreferences("hub", MODE_PRIVATE).getBoolean("autobri", false)) setAuto(true) }
-    override fun onPause() { web.onPause(); sm?.unregisterListener(this); cam.pauseAll(); super.onPause() }
+    override fun onResume() { super.onResume(); if (aw.isOpen) aw.resume() else web.onResume(); upd.onResume(); cam.resumeAll(); if (getSharedPreferences("hub", MODE_PRIVATE).getBoolean("autobri", false)) setAuto(true) }
+    override fun onPause() { aw.pause(); web.onPause(); sm?.unregisterListener(this); cam.pauseAll(); super.onPause() }
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -287,8 +294,9 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     }
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (aw.back()) return
         web.evaluateJavascript("(window.__back&&window.__back())?1:0") { r ->
-            if (r != "1") { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
+            if (r != "1") { if (web.canGoBack()) web.goBack() }   // é o ecrã inicial do tablet: não sai
         }
     }
 }
