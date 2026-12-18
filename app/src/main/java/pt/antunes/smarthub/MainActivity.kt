@@ -156,6 +156,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         }.start()
     }
 
+    private fun photoDir(): File = File(getExternalFilesDir(null) ?: filesDir, "fotos").apply { mkdirs() }
+
     inner class HubBridge {
         /** Fotografa a zona do ecrã onde está o vídeo (x, y, largura, altura em pixels CSS). */
         @JavascriptInterface fun snapshot(x: Int, y: Int, w: Int, h: Int) {
@@ -188,7 +190,32 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             getSharedPreferences("hub", MODE_PRIVATE).edit().putBoolean("autobri", on).apply()
             runOnUiThread { setAuto(on) }
         }
-        @JavascriptInterface fun isBoot(): Boolean = getSharedPreferences("hub", MODE_PRIVATE).getBoolean("boot", false)
+        @JavascriptInterface fun isBoot(): Boolean = getSharedPreferences("hub", MODE_PRIVATE).getBoolean("boot", true)
+        /** Outras apps do tablet (ex.: AWplayer). */
+        @JavascriptInterface fun hasApp(pkg: String): Boolean = try { packageManager.getPackageInfo(pkg, 0); true } catch (e: Exception) { false }
+        @JavascriptInterface fun openApp(pkg: String): Boolean = try {
+            val i = packageManager.getLaunchIntentForPackage(pkg) ?: packageManager.getLeanbackLaunchIntentForPackage(pkg)
+            if (i != null) { i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); true } else false
+        } catch (e: Exception) { false }
+        /** Fotos copiadas para Android/data/pt.antunes.smarthub/files/fotos (sem pedir permissões). */
+        @JavascriptInterface fun folderPhotos(): String {
+            val a = org.json.JSONArray()
+            try { photoDir().listFiles()?.filter { it.isFile && it.name.lowercase().matches(Regex(".*\\.(jpe?g|png|webp)$")) }?.sortedBy { it.name }?.forEach { a.put(it.name) } } catch (e: Exception) {}
+            return a.toString()
+        }
+        @JavascriptInterface fun photoData(name: String): String {
+            return try {
+                val f = File(photoDir(), File(name).name)
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(f.absolutePath, o)
+                var s = 1; while (maxOf(o.outWidth, o.outHeight) / (s * 2) >= 1600) s *= 2
+                var b = android.graphics.BitmapFactory.decodeFile(f.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = s }) ?: return ""
+                val m = 1600f / maxOf(b.width, b.height)
+                if (m < 1f) b = Bitmap.createScaledBitmap(b, (b.width * m).toInt(), (b.height * m).toInt(), true)
+                val out = java.io.ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 82, out)
+                "data:image/jpeg;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
+            } catch (e: Throwable) { "" }
+        }
         @JavascriptInterface fun setBoot(on: Boolean) { getSharedPreferences("hub", MODE_PRIVATE).edit().putBoolean("boot", on).apply() }
         @JavascriptInterface fun isTv(): Boolean {
             val um = getSystemService(android.content.Context.UI_MODE_SERVICE) as android.app.UiModeManager

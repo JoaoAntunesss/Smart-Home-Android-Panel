@@ -373,6 +373,10 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #ring .rr button.stop{background:#f2b134;color:#2b1c00}
 #amb .ph{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2s ease-out;z-index:-1}
 #amb .ph.on{opacity:1}
+#amb .ph.port{background-size:contain;background-repeat:no-repeat;background-position:72% center;background-color:#000}
+#amb .ph.kb:not(.port){animation:kb 16s ease-out both}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+#home .snav .wide{grid-column:1/-1}
 #amb.hasph{background:#000}
 #amb.hasph::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.2) 100%),linear-gradient(0deg,rgba(0,0,0,.6),transparent 40%);pointer-events:none}
 #amb>.in,#amb>.acts,#amb>.hint,#amb>.tma{position:relative;z-index:1}
@@ -2203,8 +2207,15 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
         fr.onerror=nx; fr.readAsDataURL(f); })(); }); }
   function clearPh(){ idb(function(db){ if(!db) return; var tx=db.transaction('fotos','readwrite'); tx.objectStore('fotos').clear(); tx.oncomplete=function(){ PH=[]; loadPh(); H.toast('Fotos removidas'); }; }); }
   function photoTick(){ var use=PH.length&&!nightNow(); amb.classList.toggle('hasph',!!use); if(!use){ $('am_p0').classList.remove('on'); $('am_p1').classList.remove('on'); return; }
-    if(Date.now()-phLast<45000&&phLast) return; phLast=Date.now(); phLayer=1-phLayer; var el=$('am_p'+phLayer), ot=$('am_p'+(1-phLayer)); el.style.backgroundImage='url('+PH[phI%PH.length]+')'; phI++; el.classList.add('on'); ot.classList.remove('on'); }
-  loadPh();
+    if(Date.now()-phLast<15000&&phLast) return; phLast=Date.now(); var src=PH[phI%PH.length]; phI++; var im=new Image();
+    im.onload=function(){ phLayer=1-phLayer; var el=$('am_p'+phLayer), ot=$('am_p'+(1-phLayer)); var port=im.height>im.width*1.05;
+      el.classList.toggle('port',port); el.style.backgroundImage='url('+src+')'; el.classList.remove('kb'); void el.offsetWidth; el.classList.add('on','kb'); ot.classList.remove('on'); }; im.src=src; }
+  /* fotos copiadas para a pasta da app no tablet entram sozinhas */
+  function folderPh(){ var N=window.HubNative; if(!N||!N.folderPhotos) return; var names=[]; try{ names=JSON.parse(N.folderPhotos()); }catch(e){} if(!names.length) return;
+    var done=[]; try{ done=JSON.parse(lsg('casa3d-phf','[]')); }catch(e){} var todo=names.filter(function(n){ return done.indexOf(n)<0; }); if(!todo.length) return;
+    idb(function(db){ if(!db) return; var k=0; (function nx(){ if(k>=todo.length){ lss('casa3d-phf',JSON.stringify(done)); loadPh(); H.toast(todo.length+' foto'+(todo.length>1?'s novas':' nova')+' no ecrã de descanso'); return; }
+      var n=todo[k++], d=N.photoData(n); if(!d){ nx(); return; } var tx=db.transaction('fotos','readwrite'); tx.objectStore('fotos').put({id:'f:'+n,d:d}); tx.oncomplete=function(){ done.push(n); setTimeout(nx,30); }; tx.onerror=nx; })(); }); }
+  loadPh(); setTimeout(folderPh,3000); setInterval(folderPh,600000);
   var phB=$('cf_ph'), phF=$('cf_phf'); if(phB&&phF){ phB.onclick=function(){ phF.click(); }; phF.onchange=function(){ addPh(phF.files); phF.value=''; }; $('cf_phx').onclick=clearPh; }
 
   /* ===================== início: favoritos e divisões ===================== */
@@ -2271,7 +2282,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     if(TAB==='clima'){ var c=$('h_tc'), pw=H.power?H.power():{w:0,n:0}, hs=H.DEV.filter(function(d){ return d.kind==='heater'; });
       var w='<h2>Tempo</h2>'+(WX&&WX.current?wxHtml():'<p class="cfgp">Sem dados do tempo.</p>')+'<h2>Aquecimento</h2><div class="hgrid" id="h_th"></div>'+(pw.n?'<h2>Consumo</h2><div class="wxcard"><div class="t"><em style="color:var(--amber)">Agora</em><b>'+pw.w+' W</b><small>'+pw.n+' tomada'+(pw.n===1?'':'s')+' a medir</small></div></div>':'');
       c.innerHTML=w; var g=$('h_th'); hs.forEach(function(d,i){ g.appendChild(tile(d,false,i,[])); }); }
-    if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var br=btRow(); if(br){ var g=document.createElement('div'); g.className='hgrid'; g.appendChild(br); tm.appendChild(g); } musPoll(); }
+    if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var g=document.createElement('div'); g.className='hgrid'; var br=btRow(); if(br) g.appendChild(br); var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); tm.appendChild(g); musPoll(); }
   }
   /* ---------- tempo hora a hora ---------- */
   function wxHtml(){ var c=WX.current, k=wmo(c.weather_code,c.is_day), h=WX.hourly, now=Date.now(), hr='';
@@ -2309,6 +2320,16 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   function btRow(){ if(!BT||!lsg('casa3d-bt','')) return null; var on=BT.connected(), e=document.createElement('div'); e.className='row'+(on?' on':''); e.tabIndex=0; e.setAttribute('role','button');
     e.innerHTML='<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span><div class="meta"><b>Coluna Bluetooth</b><small>'+(on?'Ligada · '+esc(on):'Desligada · toca para ligar')+'</small></div>';
     e.onclick=function(){ if(on) BT.disconnect(); else { H.toast('A ligar a coluna…'); BT.connect(lsg('casa3d-bt','')); } }; return e; }
+
+  /* ---------- AWplayer (app de filmes, séries e TV do João) ---------- */
+  var AWP='com.antunes.player', AWURL='https://github.com/JoaoAntunesss/AntunesPlayer/releases/download/latest/AntunesPlayer.apk';
+  var ICAW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M10 9.2v4.6l4-2.3z" fill="currentColor"/><path d="M8 21h8"/></svg>';
+  function openAW(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp(AWP)){ if(!N.openApp(AWP)) H.toast('Não deu para abrir o AWplayer'); return; }
+    var U=window.UpdNative; if(!U||!U.installApp){ H.toast('O AWplayer não está instalado neste tablet'); return; }
+    H.toast('A descarregar o AWplayer…'); U.installApp(AWURL); }
+  var updPrev=null;
+  function awHook(){ if(window.__upd&&!window.__upd._aw){ updPrev=window.__upd; var f=function(m){ if(m&&m.type==='app_prog'){ if(m.p%25===0) H.toast('AWplayer: '+m.p+'%'); return; } if(m&&m.type==='app_done'){ H.toast('A instalar o AWplayer…'); return; } if(m&&m.type==='app_err'){ H.toast('Falhou o download do AWplayer'); return; } return updPrev(m); }; f._aw=1; window.__upd=f; } }
+  setTimeout(awHook,2000);
   /* ---------- tema claro ---------- */
   function applyTheme(){ var m=lsg('casa3d-theme','dark'), h=new Date().getHours(); document.body.classList.toggle('light',m==='light'||(m==='auto'&&h>=8&&h<19)); }
   applyTheme(); setInterval(applyTheme,60000);
@@ -2342,7 +2363,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
       r.appendChild(b); });
     var m=$('h_m'); m.innerHTML='';
     function mk(ic,t,sub,f){ var e=document.createElement('div'); e.className='row'; e.tabIndex=0; e.setAttribute('role','button'); e.innerHTML='<span class="ico">'+ic+'</span><div class="meta"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></div>'; e.onclick=f; e.onkeydown=function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); f(); } }; m.appendChild(e); }
-    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp);
+    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW);
     if(H.DEV.some(function(d){ return d.kind==='cam'; })) mk(H.ICO.cam,'Câmaras','Ver em direto',H.openCams);
     if(roomOpen) drawRoom(); }
   function drawSide(d0){ $('hs_c').textContent=p2(d0.getHours())+':'+p2(d0.getMinutes()); var dn=DIAS[d0.getDay()]; $('hs_d').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]; $('hs_g').textContent=greet();
@@ -2366,7 +2387,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
       +(window.TuyaNative?(function(){ var tc={}; try{ tc=JSON.parse(TuyaNative.getConfig()); }catch(e){} var ok=tc.id&&tc.hasSecret&&tc.uid; return '<div>Ligação<b><i class="'+(!ok?'w':cd?'w':'')+'"></i>'+(!ok?'Tuya por configurar':cd?'rede de casa':'nuvem Tuya')+'</b></div>'; })():'');
     var n=$('hs_n'); if(!n.children.length){ function nb(ic,t,f,cls){ var b=document.createElement('button'); b.type='button'; if(cls) b.className=cls; b.innerHTML=ic+'<span>'+esc(t)+'</span>'; b.onclick=f; n.appendChild(b); }
       nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',H.openSp);
-      if(H.DEV.some(function(d){ return d.kind==='cam'; })) nb(H.ICO.cam,'Câmaras',H.openCams); else nb(ICE,'Editar',function(){ editing=!editing; drawHome(true); });
+      if(H.DEV.some(function(d){ return d.kind==='cam'; })) nb(H.ICO.cam,'Câmaras',H.openCams); else nb(ICE,'Editar',function(){ editing=!editing; drawHome(true); }); nb(ICAW,'AWplayer · filmes e séries',openAW,'wide');
       nb(I.mic,'Falar com a casa',listen,'wide'); } }
   function openRoom(k){ roomOpen=k; drawRoom(); }
   function drawRoom(){ var k=roomOpen, el=$('hroom'); if(!k){ el.hidden=true; return; } el.hidden=false;
