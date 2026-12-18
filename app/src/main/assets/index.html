@@ -511,6 +511,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
   <label style="margin-top:14px">Ecrã de descanso (relógio e meteorologia)<select id="cf_amb"><option value="0">Desligado</option><option value="1">Ao fim de 1 minuto</option><option value="3">Ao fim de 3 minutos</option><option value="5">Ao fim de 5 minutos</option><option value="10">Ao fim de 10 minutos</option></select></label>
   <label style="margin-top:14px" id="cf_bootl" hidden>Abrir o Smart Hub quando o tablet liga<select id="cf_boot"><option value="0">Não</option><option value="1">Sim</option></select></label>
   <label style="margin-top:14px">O assistente responde em voz alta<select id="cf_tts"><option value="1">Sim</option><option value="0">Não</option></select></label>
+  <label style="margin-top:14px">Desligar tudo automaticamente<select id="cf_off"><option value="">Nunca</option><option value="23">Às 23:00</option><option value="0">À meia-noite</option><option value="1">À 1:00</option><option value="2">Às 2:00</option></select></label>
   <label style="margin-top:14px">Qualidade do 3D<select id="cf_q"><option value="high">Alta</option><option value="low">Leve (tablets antigos)</option></select></label>
   <p id="cf_msg" role="status"></p>
   <p id="cf_loc" class="mut" style="margin:0 0 8px"></p><div class="tch" id="cf_locb" hidden style="margin:0 0 8px"><button type="button" class="tchip" id="cf_scan">Procurar aparelhos na rede</button></div>
@@ -920,15 +921,19 @@ function lcGet(id){ var c=LCS[id]; if(c) return c; c=LCS[id]={id:id,src:'rtsp',f
 function lcMsg(c,t){ c.els.forEach(function(e){ if(e.msg) e.msg(t); }); }
 function lcAlloc(c){ clearTimeout(c.tm); var tid=MAP[c.id];
   if(!NA){ lcMsg(c,'Só na app Android'); return; } if(!tid){ lcMsg(c,'Associa a câmara à Tuya'); return; }
+  var tdc=tdev(tid); if(tdc&&tdc.online===false){ c.live=false; c.sig=''; lcMsg(c,'Câmara sem ligação · confirma se está ligada à corrente'); c.tm=setTimeout(function(){ lcAlloc(c); },60000); return; }
   lcMsg(c,c.fails?'A religar…':'A ligar…');
   tcall('POST','/v1.0/devices/'+tid+'/stream/actions/allocate',{type:c.src==='hls'?'HLS':'RTSP'}).then(function(r){
     if(!r.success||!r.result||!r.result.url){
       if(c.src==='rtsp'&&!c.rtspOk){ c.src='hls'; lcAlloc(c); return; }
       var m=String(r.msg||''); lcMsg(c,'Sem imagem'+(/permission|subscri|auth/i.test(m)?' · ativa o serviço "IoT Video Live Stream" na Tuya':''));
       c.tm=setTimeout(function(){ c.src='rtsp'; lcAlloc(c); },30000); return; }
-    try{ CN.play(c.id,r.result.url); }catch(e){} }); }
+    /* o leitor do Android não abre RTSP cifrado (rtsps), que é o que a Tuya dá: passa logo a HLS */
+    if(/^rtsps:/i.test(r.result.url)){ c.src='hls'; c.rtspOk=false; lcAlloc(c); return; }
+    try{ CN.play(c.id,r.result.url); }catch(e){}
+    clearTimeout(c.wd); c.wd=setTimeout(function(){ if(!c.live) window.__cam({key:c.id,ev:'error',msg:'sem resposta'}); },15000); }); }
 window.__cam=function(m){ var c=LCS[m.key]; if(!c) return;
-  if(m.ev==='playing'){ c.live=true; c.fails=0; if(c.src==='rtsp') c.rtspOk=true; lcMsg(c,''); c.sig=''; }
+  if(m.ev==='playing'){ clearTimeout(c.wd); c.live=true; c.fails=0; if(c.src==='rtsp') c.rtspOk=true; lcMsg(c,''); c.sig=''; }
   else if(m.ev==='error'||m.ev==='ended'){ c.live=false; c.sig=''; c.fails++; if(c.src==='rtsp'&&(!c.rtspOk&&c.fails>=2||c.fails>=6)) c.src='hls'; else if(c.src==='hls'&&c.fails>=6) c.src='rtsp';
     lcMsg(c,'A religar…'); clearTimeout(c.tm); c.tm=setTimeout(function(){ lcAlloc(c); },Math.min(15000,800*c.fails)); }
   else if(m.ev==='resume'){ c.live=false; c.sig=''; } };
@@ -1719,7 +1724,7 @@ var LNK=null; try{ LNK=document.createElementNS('http://www.w3.org/2000/svg','sv
 sunTick(); night=sunAuto; nv=night?1:0; dnIco(); setInterval(sunTick,60000);
 resize(); rad=tR; frame(0);
 setTimeout(resize,60);
-window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
+window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:function(){ var w=0,n=0; TD.forEach(function(d){ if(d.online===false) return; (d.status||[]).forEach(function(x){ if(x.code==='cur_power'&&typeof x.value==='number'){ w+=x.value/10; n++; } }); }); return {w:Math.round(w),n:n}; },lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
   set:function(id,on){ if(st[id]&&!!st[id].on!==!!on) toggle(id,false); }};
 })();
 
@@ -2085,10 +2090,10 @@ window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:lo
       if(w._s!==sig2){ w._s=sig2; w.innerHTML=k[0]+'<div><b>'+Math.round(c.temperature_2m)+'°</b><small>'+esc(k[1])+mm+'</small></div>'; } w.hidden=false; } else w.hidden=true; }
   function drawSum(){ var lt=H.DEV.filter(function(d){ return H.LK[d.kind]; }), on=lt.filter(function(d){ return H.st[d.id].on; }).length,
       ht=H.DEV.filter(function(d){ return d.kind==='heater'&&H.st[d.id].on; }), pl=H.DEV.filter(function(d){ return d.kind==='plug'&&H.st[d.id].on; }).length, cam=H.DEV.filter(function(d){ return d.kind==='cam'; }).length,
-      cd=(typeof cloudDown!=='undefined')&&cloudDown;
+      cd=H.cloud?H.cloud().down:false, pw=H.power?H.power():{w:0,n:0};
     $('hs_s').innerHTML='<div>Luzes acesas<b class="'+(on?'amb':'')+'">'+on+' de '+lt.length+'</b></div>'
       +'<div>Aquecimento<b class="'+(ht.length?'amb':'')+'">'+(ht.length?ht.map(function(d){ return H.st[d.id].temp+'°'; }).join(' · '):'desligado')+'</b></div>'
-      +(pl?'<div>Tomadas ligadas<b>'+pl+'</b></div>':'')+(cam?'<div>Câmaras<b>'+cam+'</b></div>':'')
+      +(pl?'<div>Tomadas ligadas<b>'+pl+'</b></div>':'')+(pw.n?'<div>Consumo agora<b class="'+(pw.w>1500?'amb':'')+'">'+pw.w+' W</b></div>':'')+(cam?'<div>Câmaras<b>'+cam+'</b></div>':'')
       +(window.TuyaNative?(function(){ var tc={}; try{ tc=JSON.parse(TuyaNative.getConfig()); }catch(e){} var ok=tc.id&&tc.hasSecret&&tc.uid; return '<div>Ligação<b><i class="'+(!ok?'w':cd?'w':'')+'"></i>'+(!ok?'Tuya por configurar':cd?'rede de casa':'nuvem Tuya')+'</b></div>'; })():'');
     var n=$('hs_n'); if(!n.children.length){ function nb(ic,t,f,cls){ var b=document.createElement('button'); b.type='button'; if(cls) b.className=cls; b.innerHTML=ic+'<span>'+esc(t)+'</span>'; b.onclick=f; n.appendChild(b); }
       nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',H.openSp);
@@ -2108,6 +2113,11 @@ window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:lo
     pick.hidden=false; }
   function closePick(){ pick.hidden=true; drawHome(true); }
   $('hp_x').onclick=closePick;
+  /* desligar tudo a uma hora escolhida (o tablet fica ligado à parede, por isso a app está sempre aberta) */
+  (function(){ var sel=document.getElementById('cf_off'); if(!sel) return; try{ sel.value=localStorage.getItem('casa3d-autooff')||''; }catch(e){}
+    sel.onchange=function(){ try{ localStorage.setItem('casa3d-autooff',sel.value); }catch(e){} H.toast(sel.value===''?'Desligar automático desativado':'A casa desliga-se sozinha às '+(sel.value==='0'?'00':sel.value)+':00'); };
+    setInterval(function(){ var h=null; try{ h=localStorage.getItem('casa3d-autooff'); }catch(e){} if(h===null||h==='') return; var d=new Date(), k=d.toDateString()+'@'+h;
+      if(d.getHours()===+h&&d.getMinutes()<5){ var last=''; try{ last=localStorage.getItem('casa3d-autooff-last')||''; }catch(e){} if(last!==k){ try{ localStorage.setItem('casa3d-autooff-last',k); }catch(e){} allOff(); } } },30000); })();
   function allOff(){ H.DEV.forEach(function(d){ if(H.LK[d.kind]||d.kind==='heater'||d.kind==='plug') H.set(d.id,false); }); H.refresh(); H.toast('Tudo desligado'); }
   function showHome(){ homeEl.hidden=false; window.__homeOn=true; lastSig=''; drawHome(true); try{ homeEl.querySelector('#h_b').scrollTop=0; }catch(e){} }
   function hideHome(){ homeEl.hidden=true; window.__homeOn=false; editing=false; try{ H.wake(1500); window.dispatchEvent(new Event('resize')); }catch(e){} }
