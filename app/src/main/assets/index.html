@@ -465,6 +465,31 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #home .snav button.wide{grid-column:1/-1;justify-content:center;background:linear-gradient(150deg,#f8c75a,#e9982e);color:var(--amber-ink);border-color:transparent}
 #home .snav button.wide svg{color:var(--amber-ink)}
 @supports not (aspect-ratio:1/1){.camt:not(.nat){height:0;padding-top:56.25%}.camt:not(.nat) video{position:absolute;top:0;left:0}#cambox video{height:auto}}
+
+/* ===== Spotify: estilo "a tocar agora" da TV, capa grande sobre fundo desfocado ===== */
+#spbox.spx{overflow:hidden;position:relative}
+#spbox .spbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.3);opacity:.45;transform:scale(1.1);pointer-events:none;transition:background-image .6s}
+#spbox .spfx{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,14,.35),rgba(10,12,14,.92) 70%);pointer-events:none}
+#spbox>*:not(.spbg):not(.spfx){position:relative}
+.sphero{display:flex;gap:22px;align-items:flex-end;margin:16px 0 6px}
+.sphero img,.sphero .ph{width:min(38vw,220px);height:min(38vw,220px);border-radius:14px;object-fit:cover;background:linear-gradient(145deg,#1db954,#0f5e2c);box-shadow:0 18px 40px -16px rgba(0,0,0,.8);flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.sphero .ph svg{width:64px;height:64px;opacity:.9}
+.sphero .t{min-width:0;flex:1;padding-bottom:6px}
+.sphero .t em{display:block;font-style:normal;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#1ed760;font-weight:700}
+.sphero .t b{display:block;font:700 26px/1.15 var(--font-body);margin-top:6px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sphero .t small{display:block;color:rgba(255,255,255,.7);font-size:15px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sptime{display:flex;justify-content:space-between;color:rgba(255,255,255,.6);font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+#spbox .spbar{height:6px;background:rgba(255,255,255,.18)}
+#spbox .spbar i{background:#fff}
+.spctl{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0 8px}
+.spctl button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .12s ease-out}
+.spctl button svg{width:22px;height:22px}
+.spctl button.big{width:72px;height:72px;background:#fff;color:#111}
+.spctl button.big svg{width:30px;height:30px}
+.spctl button.on{color:#1ed760}
+.spctl button:active{transform:scale(.94)}
+.spnote{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(255,255,255,.75)}
+.spnote summary{cursor:pointer;font-weight:700;color:#fff;list-style:none}
 </style>
 
 <header id="top">
@@ -1085,19 +1110,32 @@ window.__spCb=function(id,st2,text){ var f=spCb[id]; delete spCb[id]; if(!f) ret
 window.__sp=function(ev,v){ if(ev==='ligado'){ toast('Spotify ligado'); if(!SPE.hidden) openSp(); } else if(ev==='erro') toast('Spotify: '+v); };
 function dq(path){ return SPD?(path+(path.indexOf('?')>=0?'&':'?')+'device_id='+SPD):path; }
 function spErr(r){ if(r.status===404) toast('Sem aparelho ativo: abre o Spotify na TV e escolhe-o acima'); else if(r.status===403) toast('O Spotify recusou (precisa de Premium)'); else if(r.status===401||r.status===0) toast('Spotify: '+(r.text||'sem ligação')); else if(r.status>=300) toast('Spotify: erro '+r.status); }
+var SPI={"prev": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M6 5h2v14H6zM20 5v14L9.5 12z\"/></svg>", "next": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M16 5h2v14h-2zM4 5v14l10.5-7z\"/></svg>", "pp": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M7 4.5v15l12-7.5z\"/></svg>", "shuf": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5\"/></svg>", "vdn": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5 6 9H2v6h4l5 4zM16 12h6\"/></svg>", "vup": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5 6 9H2v6h4l5 4zM16 12h6M19 9v6\"/></svg>"};
+function spFmt(ms){ ms=Math.max(0,ms|0); var m=Math.floor(ms/60000), x=Math.floor(ms/1000)%60; return m+':'+(x<10?'0':'')+x; }
 function openSp(){
-  var box=document.getElementById('spbox'); box.className='cfgbox tvd'; clearInterval(SPT);
-  box.innerHTML='<div class="dthead"><div><h2>Spotify</h2><p class="cfgp" style="margin:2px 0 0" id="sp_s"></p></div><button class="xbtn" id="sp_x" type="button" aria-label="Fechar">×</button></div><div id="sp_b"></div>';
+  var box=document.getElementById('spbox'); box.className='cfgbox tvd spx'; clearInterval(SPT);
+  box.innerHTML='<div class="spbg" id="sp_bg"></div><div class="spfx"></div><div class="dthead"><div><h2>Spotify</h2><p class="cfgp" style="margin:2px 0 0" id="sp_s"></p></div><button class="xbtn" id="sp_x" type="button" aria-label="Fechar">×</button></div><div id="sp_b"></div>';
   document.getElementById('sp_x').onclick=closeSp; var b=document.getElementById('sp_b'); SPE.hidden=false;
   if(!SPN){ b.innerHTML='<p class="mut" style="margin-top:14px">O Spotify só funciona na app Android.</p>'; return; }
   if(!SPN.isLinked()){
+    document.getElementById('sp_s').textContent='Na TV da sala';
+    var tvh='<div class="sphero"><div class="ph">'+ICO.spot+'</div><div class="t"><em>Spotify na TV da sala</em><b>Controla a música na televisão</b><small>Abre o Spotify na TV e usa os botões abaixo</small></div></div>'
+      +'<div class="spctl"><button type="button" id="st_vd" aria-label="Baixar volume">'+SPI.vdn+'</button><button type="button" id="st_pv" aria-label="Anterior">'+SPI.prev+'</button><button type="button" class="big" id="st_pp" aria-label="Tocar ou pausar">'+SPI.pp+'</button><button type="button" id="st_nx" aria-label="Seguinte">'+SPI.next+'</button><button type="button" id="st_vu" aria-label="Subir volume">'+SPI.vup+'</button></div>'
+      +'<div class="tch" style="justify-content:center"><button type="button" class="tchip" id="st_open">Abrir o Spotify na TV</button></div>'
+      +'<details class="spnote"><summary>Ver aqui a música que está a tocar</summary><div id="sp_setup"></div></details>';
+    b.innerHTML=tvh;
+    if(TVN){ document.getElementById('st_open').onclick=function(){ tvAct({power:'on',app:'com.spotify.tv.android'}); toast('A abrir o Spotify na TV'); };
+      [['st_pp',85],['st_nx',87],['st_pv',88],['st_vu',24],['st_vd',25]].forEach(function(k){ document.getElementById(k[0]).onclick=function(){ tvKey(k[1]); }; }); }
+    else document.getElementById('st_open').disabled=true;
+    b=document.getElementById('sp_setup');
     b.innerHTML='<p class="cfgp" style="margin-top:12px">Para controlar o Spotify aqui precisas de uma conta <b>Premium</b> e de criar uma "app" gratuita no Spotify:</p><ol class="cfgp" style="padding-left:18px;line-height:1.55"><li>Abre <b>developer.spotify.com/dashboard</b> e entra com a tua conta.</li><li>Create app. Em <b>Redirect URI</b> escreve <b>http://127.0.0.1:8765/callback</b> e toca em Add. Marca <b>Web API</b>.</li><li>Em Settings copia o <b>Client ID</b> e cola aqui.</li></ol><input class="txt" id="sp_cid" placeholder="Client ID" autocomplete="off" autocapitalize="off" value="'+esc(SPN.getClientId())+'"><button class="cfbtn" id="sp_go" type="button">Ligar ao Spotify</button>';
     document.getElementById('sp_go').onclick=function(){ var v=document.getElementById('sp_cid').value.trim(); if(!v){ toast('Cola o Client ID'); return; } SPN.setClientId(v); SPN.login(); };
     return;
   }
   b.innerHTML='<div class="tch" id="sp_dev" style="margin:10px 0 0"></div>'
-   +'<div class="spnp"><img id="sp_img" alt=""><div class="t"><b id="sp_t">Nada a tocar</b><small id="sp_a"></small><div class="spbar" id="sp_bar"><i id="sp_p"></i></div></div></div>'
-   +'<div class="tvk"><button type="button" id="sp_sh" aria-label="Aleatório">🔀</button><button type="button" id="sp_pv" aria-label="Anterior">⏮</button><button type="button" id="sp_pp" aria-label="Tocar ou pausar">⏯</button><button type="button" id="sp_nx" aria-label="Seguinte">⏭</button></div>'
+   +'<div class="sphero"><img id="sp_img" alt=""><div class="t"><em>A tocar agora</em><b id="sp_t">Nada a tocar</b><small id="sp_a"></small></div></div>'
+   +'<div class="spbar" id="sp_bar"><i id="sp_p"></i></div><div class="sptime"><span id="sp_c">0:00</span><span id="sp_d">0:00</span></div>'
+   +'<div class="spctl"><button type="button" id="sp_sh" aria-label="Aleatório">'+SPI.shuf+'</button><button type="button" id="sp_pv" aria-label="Anterior">'+SPI.prev+'</button><button type="button" class="big" id="sp_pp" aria-label="Tocar ou pausar">'+SPI.pp+'</button><button type="button" id="sp_nx" aria-label="Seguinte">'+SPI.next+'</button><button type="button" id="sp_vu0" aria-label="Volume" style="visibility:hidden"></button></div>'
    +'<div class="dsec"><h4><span>Volume</span><span id="sp_vv"></span></h4><input class="sl" id="sp_vol" type="range" min="0" max="100" value="50" aria-label="Volume"></div>'
    +'<div class="dsec"><h4><span>Procurar</span></h4><div class="tch" style="margin:0"><input class="txt" id="sp_q" placeholder="Música, artista ou playlist" style="flex:1;margin:0"><button type="button" class="tchip" id="sp_f">Procurar</button></div><div class="spres" id="sp_r" style="margin-top:10px"></div></div>'
    +'<div class="tch"><button type="button" class="tchip" id="sp_out">Terminar sessão</button></div>';
@@ -1106,7 +1144,7 @@ function openSp(){
   document.getElementById('sp_pp').onclick=function(){ if(SPS.playing) act('PUT','/v1/me/player/pause'); else act('PUT','/v1/me/player/play'); };
   document.getElementById('sp_nx').onclick=function(){ act('POST','/v1/me/player/next'); };
   document.getElementById('sp_pv').onclick=function(){ act('POST','/v1/me/player/previous'); };
-  document.getElementById('sp_sh').onclick=function(){ sh=!sh; this.style.background=sh?'var(--amber)':''; act('PUT','/v1/me/player/shuffle?state='+sh); };
+  document.getElementById('sp_sh').onclick=function(){ sh=!sh; this.classList.toggle('on',sh); act('PUT','/v1/me/player/shuffle?state='+sh); };
   document.getElementById('sp_bar').onclick=function(e){ if(!SPS.dur) return; var r=this.getBoundingClientRect(); act('PUT','/v1/me/player/seek?position_ms='+Math.round(SPS.dur*clamp((e.clientX-r.left)/r.width,0,1))); };
   var vol=document.getElementById('sp_vol'); vol.oninput=function(){ document.getElementById('sp_vv').textContent=vol.value+'%'; clearTimeout(volT); volT=setTimeout(function(){ act('PUT','/v1/me/player/volume?volume_percent='+vol.value); },250); };
   document.getElementById('sp_out').onclick=function(){ SPN.logout(); openSp(); };
@@ -1127,8 +1165,11 @@ function openSp(){
       var j=r.json, it=j.item; SPS={playing:!!j.is_playing,prog:j.progress_ms||0,dur:it.duration_ms||0,at:Date.now()};
       t.textContent=it.name; document.getElementById('sp_a').textContent=(it.artists||[]).map(function(x){return x.name;}).join(', ')||(it.show&&it.show.name)||'';
       var im=it.album&&it.album.images&&it.album.images[0]; document.getElementById('sp_img').src=im?im.url:'';
+      var bg=document.getElementById('sp_bg'); if(bg&&im&&bg._u!==im.url){ bg._u=im.url; bg.style.backgroundImage='url("'+im.url+'")'; }
+      var pb=document.getElementById('sp_pp'); if(pb) pb.innerHTML=j.is_playing?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>':SPI.pp;
+      var ce=document.getElementById('sp_c'), de=document.getElementById('sp_d'); if(ce) ce.textContent=spFmt(j.progress_ms); if(de) de.textContent=spFmt(it.duration_ms);
       if(j.device&&j.device.volume_percent!=null&&document.activeElement!==vol){ vol.value=j.device.volume_percent; document.getElementById('sp_vv').textContent=vol.value+'%'; }
-      if(j.device&&!SPD) SPD=j.device.id; sh=!!j.shuffle_state; document.getElementById('sp_sh').style.background=sh?'var(--amber)':'';
+      if(j.device&&!SPD) SPD=j.device.id; sh=!!j.shuffle_state; document.getElementById('sp_sh').classList.toggle('on',sh);
       document.getElementById('sp_s').textContent=(j.device?j.device.name:'')+(j.is_playing?' · a tocar':' · em pausa');
     });
     if(first) sp('GET','/v1/me/player/devices').then(function(r){ var d=document.getElementById('sp_dev'); if(!d||!r.json) { if(d&&r.status>=300) spErr(r); return; } d.innerHTML=''; var ds=r.json.devices||[];
