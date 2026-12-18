@@ -239,7 +239,14 @@ final class AtvClient {
 
     /** Opens an app (by package) or a link on the TV. */
     void open(String pkgOrLink) {
-        String link = pkgOrLink.contains("://") ? pkgOrLink : "market://launch?id=" + pkgOrLink;
+        // Ligações diretas das apps: "market://launch" em algumas TVs (ex.: TCL com Aptoide) abre a loja em vez da app
+        String link;
+        switch (pkgOrLink) {
+            case "com.spotify.tv.android": link = "spotify://"; break;
+            case "com.netflix.ninja": link = "https://www.netflix.com/browse"; break;
+            case "com.google.android.youtube.tv": link = "https://www.youtube.com/"; break;
+            default: link = pkgOrLink.contains("://") ? pkgOrLink : "market://launch?id=" + pkgOrLink;
+        }
         send(new Pb().msg(90, new Pb().str(1, link)));
     }
 
