@@ -4,7 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Interface limpa: fundo escuro neutro, mosaicos grandes e redondos, âmbar só para o que está ligado. */
 :root{
@@ -555,6 +555,75 @@ body.light #home .row::after{background:#c9cec7}
 body.light #home .swx{background:#fff;border-color:#e3e7e1}
 body.light .hmus[data-m]{background:#20262a;color:#fff}
 body.light #home .hq .off{color:#c0392b}
+
+/* ===== design 2: fundo ambiente, cartões de vidro, mosaicos horizontais tipo Casa da Apple / Mushroom ===== */
+#home{background:radial-gradient(1100px 760px at 8% 0%,#2b2452 0%,rgba(43,36,82,0) 62%),radial-gradient(900px 700px at 100% 100%,#33261a 0%,rgba(51,38,26,0) 60%),radial-gradient(700px 500px at 70% 10%,#14283a 0%,rgba(20,40,58,0) 60%),#0d0f15}
+#home.glow{background:radial-gradient(1100px 760px at 8% 0%,#2b2452 0%,rgba(43,36,82,0) 62%),radial-gradient(1000px 760px at 95% 100%,#4a3212 0%,rgba(74,50,18,0) 62%),radial-gradient(700px 500px at 70% 10%,#14283a 0%,rgba(20,40,58,0) 60%),#0d0f15}
+#home .hh h1,#home h2,#home .tml b{font-family:var(--font-body)!important}
+#home .hh h1{font-weight:800;font-size:28px;letter-spacing:-.02em}
+#home h2{font:700 15px/1.2 var(--font-body);letter-spacing:.01em;color:rgba(244,241,234,.72);margin:26px 0 12px}
+#home .row,#home .room,#home .hq button,#home .hcam,#home .hbtn,#home .htabs button,#home .swx,#home .snav button,.hmus,.wxcard{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+#home .hside{background:none!important;border-right:1px solid rgba(255,255,255,.06)}
+#home .sclock{font:300 88px/0.95 var(--font-body)!important;letter-spacing:-.05em}
+#home .sdate{font:600 15px var(--font-body);color:rgba(244,241,234,.75);margin-top:10px}
+#home .sgreet{font:800 20px var(--font-body)!important;margin-top:18px}
+#home .snl{font:400 15px/1.5 var(--font-body);color:rgba(244,241,234,.72);margin-top:6px}
+#home .snl b{color:#fff;font-weight:700}
+#home .snl em{font-style:normal;color:#f7c45a;font-weight:700}
+/* mosaicos */
+#home .hgrid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))!important;gap:12px}
+#home .row{position:relative;overflow:hidden;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px;min-height:80px!important;padding:14px 16px!important;border-radius:22px;transition:background .25s,transform .12s}
+#home .row:active{transform:scale(.98)}
+#home .row::after{display:none!important}
+#home .row .ico{position:relative;z-index:1;flex:none;width:48px!important;height:48px!important;border-radius:50%!important;background:rgba(255,255,255,.09)!important;color:rgba(244,241,234,.8)}
+#home .row .ico svg{width:23px!important;height:23px!important}
+#home .row .meta{position:relative;z-index:1;min-width:0;flex:1;margin:0!important}
+#home .row .meta b{display:block;font:700 15px/1.25 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .row .meta small{display:block;margin-top:3px;font:600 12.5px var(--font-body);color:rgba(244,241,234,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .row.on{background:#f5f2ea!important;border-color:transparent!important;color:#16171c;box-shadow:0 14px 30px -16px rgba(247,196,90,.55)!important}
+#home .row.on .meta small{color:#7a7468}
+#home .row.on .ico{background:linear-gradient(145deg,#f9cd63,#ee9a2c)!important;color:#fff;box-shadow:0 6px 16px -6px rgba(238,154,44,.9)}
+#home .row.on.k-heater .ico{background:linear-gradient(145deg,#ff9b5e,#f0542f)!important;box-shadow:0 6px 16px -6px rgba(240,84,47,.8)}
+#home .row.on.k-plug .ico{background:linear-gradient(145deg,#6be39a,#22a861)!important;box-shadow:0 6px 16px -6px rgba(34,168,97,.8)}
+#home .row.dead{opacity:.55}
+#home .row .bf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(247,196,90,.38),rgba(247,196,90,.2));z-index:0;pointer-events:none;transition:width .1s}
+#home .row.on .bf{background:linear-gradient(90deg,rgba(247,196,90,.45),rgba(247,196,90,.22))}
+#home .row .pc{position:relative;z-index:1;font:800 13px var(--font-body);font-variant-numeric:tabular-nums;color:#a57414}
+#home .row .tm{position:relative!important;right:auto!important;top:auto!important;z-index:1}
+#home .add{min-height:80px!important;border-radius:22px}
+/* cenas */
+#home .hq{gap:10px}
+#home .hq button{min-height:58px;border-radius:99px;padding:0 20px 0 8px;font:700 14px var(--font-body);gap:10px}
+#home .hq button svg{width:42px!important;height:42px!important;padding:10px;box-sizing:border-box;border-radius:50%;background:rgba(247,196,90,.16);color:#f7c45a}
+#home .hq .off{background:rgba(255,90,80,.1)!important;border-color:rgba(255,90,80,.18)!important;color:#ffb1aa}
+#home .hq .off svg{background:rgba(255,90,80,.18)!important;color:#ff8a82}
+/* divisões */
+#home .hrooms{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:12px}
+#home .room{min-height:118px;border-radius:24px;padding:16px 18px}
+#home .room b{font:800 16px var(--font-body)}
+#home .room.lit{background:radial-gradient(240px 160px at 0% 0%,rgba(247,196,90,.32),rgba(247,196,90,0) 70%),rgba(255,255,255,.07)!important;border-color:rgba(247,196,90,.22)!important}
+/* câmaras e abas */
+#home .hcams{grid-template-columns:repeat(auto-fill,minmax(300px,420px))!important;gap:12px}
+#home[data-tab=cams] .hcams{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))!important}
+#home .hcam{border-radius:24px}
+#home .htabs button{height:42px;font-weight:700}
+#home .htabs button.on{background:#f5f2ea!important;color:#16171c!important;border-color:transparent!important}
+#home .snav button{border-radius:18px}
+.hmus{border-radius:26px!important}
+/* tema claro */
+body.light #home{background:radial-gradient(1000px 700px at 0% 0%,#ffffff 0%,rgba(255,255,255,0) 60%),radial-gradient(900px 700px at 100% 100%,#f6e3c2 0%,rgba(246,227,194,0) 60%),#e9ece6}
+body.light #home .row,body.light #home .room,body.light #home .hq button,body.light #home .hcam,body.light #home .hbtn,body.light #home .htabs button,body.light #home .swx,body.light #home .snav button,body.light .wxcard{background:rgba(255,255,255,.72);border-color:rgba(0,0,0,.05);box-shadow:0 1px 3px rgba(20,30,20,.06)}
+body.light #home .row .meta small,body.light #home h2,body.light #home .sdate,body.light #home .snl{color:#6c756f}
+body.light #home .snl b{color:#1d2420}
+body.light #home .row .ico{background:#eef0ec!important;color:#4a524c}
+body.light #home .row.on{background:linear-gradient(135deg,#fff3d6,#ffe2a6)!important;box-shadow:0 14px 30px -18px rgba(200,140,40,.7)!important}
+body.light #home .row.on .ico{background:linear-gradient(145deg,#f9cd63,#ee9a2c)!important;color:#fff}
+body.light #home .row.on.k-heater{background:linear-gradient(135deg,#ffe6da,#ffc9b3)!important}
+body.light #home .row.on.k-heater .ico{background:linear-gradient(145deg,#ff9b5e,#f0542f)!important}
+body.light #home .row.on.k-plug{background:linear-gradient(135deg,#e2f8ea,#c4efd4)!important}
+body.light #home .row.on.k-plug .ico{background:linear-gradient(145deg,#6be39a,#22a861)!important}
+body.light #home .htabs button.on{background:#1d2420!important;color:#fff!important}
+body.light #home .hside{border-right-color:rgba(0,0,0,.06)}
 </style>
 
 <header id="top">
@@ -1841,7 +1910,7 @@ var LNK=null; try{ LNK=document.createElementNS('http://www.w3.org/2000/svg','sv
 sunTick(); night=sunAuto; nv=night?1:0; dnIco(); setInterval(sunTick,60000);
 resize(); rad=tR; frame(0);
 setTimeout(resize,60);
-window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:function(){ var w=0,n=0; TD.forEach(function(d){ if(d.online===false) return; (d.status||[]).forEach(function(x){ if(x.code==='cur_power'&&typeof x.value==='number'){ w+=x.value/10; n++; } }); }); return {w:Math.round(w),n:n}; },lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
+window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:function(){ var w=0,n=0; TD.forEach(function(d){ if(d.online===false) return; (d.status||[]).forEach(function(x){ if(x.code==='cur_power'&&typeof x.value==='number'){ w+=x.value/10; n++; } }); }); return {w:Math.round(w),n:n}; },lcAttach:lcAttach,CN:CN,briCap:function(id){ var d=dev(id); return d?capsOf(d).then(function(c){ return !!(c&&c.bri&&c.bri!=='sim'); },function(){ return false; }):Promise.resolve(false); },bri:function(id,v){ var d=dev(id); if(!d) return; var s=st[id]; s.bri=v; if(!s.on) toggle(id,false); applyLook(id); save(); capsOf(d).then(function(c){ if(c&&c.bri) pushBri(d,c); }); },openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
   set:function(id,on){ if(st[id]&&!!st[id].on!==!!on) toggle(id,false); }};
 })();
 
@@ -2151,23 +2220,32 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   var IC3='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 3.5 7.5v9L12 21.2l8.5-4.7v-9z"/><path d="M3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/></svg>';
   var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var homeEl=document.createElement('div'); homeEl.id='home'; homeEl.hidden=true;
-  homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div></div><div class="swx" id="hs_w" hidden></div><div class="ssum" id="hs_s"></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
-    +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div id="h_mw"></div><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
+  homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div><div class="snl" id="hs_nl"></div></div><div class="swx" id="hs_w" hidden></div><div class="ssum" id="hs_s"></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
+    +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div id="h_mw"></div><div class="hq" id="h_q"></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
     +'<div id="hroom" hidden></div>';
   document.body.appendChild(homeEl);
   var pick=document.createElement('div'); pick.id='hpick'; pick.hidden=true; pick.innerHTML='<div class="cfgbox"><div class="dthead"><h2>Favoritos</h2><button class="xbtn" type="button" id="hp_x" aria-label="Fechar">×</button></div><p class="cfgp">Escolhe o que aparece no início.</p><div id="hp_l"></div></div>';
   document.body.appendChild(pick); pick.addEventListener('click',function(e){ if(e.target===pick) closePick(); });
   var editing=false, roomOpen=null, lastSig='';
   function greet(){ var h=new Date().getHours(); return h<6?'Boa noite':h<13?'Bom dia':h<20?'Boa tarde':'Boa noite'; }
-  function tile(d,inEdit,idx,list){ var s=H.st[d.id]||{}, el=document.createElement('div'); el.className='row'+(s.on?' on':''); el.tabIndex=0; el.setAttribute('role','switch'); el.setAttribute('aria-checked',!!s.on);
+  function tile(d,inEdit,idx,list){ var s=H.st[d.id]||{}, el=document.createElement('div'); el.className='row k-'+(H.LK[d.kind]?'light':d.kind)+(s.on?' on':'')+(s.off?' dead':''); el.tabIndex=0; el.setAttribute('role','switch'); el.setAttribute('aria-checked',!!s.on);
     var state=d.kind==='heater'?(s.on?'ligado · '+s.temp+'°':'desligado'):d.kind==='plug'?(s.off?'sem ligação':s.on?'ligada':'desligada'):(s.off?'sem ligação':s.on?'acesa':'apagada');
     el.innerHTML='<span class="ico">'+H.kindIco(d)+'</span><div class="meta"><b>'+esc(d.name)+'</b><small>'+esc(H.R[d.room].n)+' · '+state+'</small></div>'+(s.until?'<span class="tm" data-u="'+s.until+'"></span>':'');
     if(inEdit){ var ed=document.createElement('div'); ed.className='ed'; ed.innerHTML='<button type="button" aria-label="Mover para trás">◀</button><button type="button" aria-label="Mover para a frente">▶</button><button type="button" class="x" aria-label="Tirar dos favoritos">✕</button>';
       var bs=ed.querySelectorAll('button'); bs[0].onclick=function(e){ e.stopPropagation(); mv(list,idx,-1); }; bs[1].onclick=function(e){ e.stopPropagation(); mv(list,idx,1); }; bs[2].onclick=function(e){ e.stopPropagation(); list.splice(idx,1); saveHC(); drawHome(true); };
       el.appendChild(ed); }
-    else H.longPress(el,function(){ H.openDetail(d.id); },function(){ H.toggle(d.id,false); drawHome(true); });
+    else { H.longPress(el,function(){ if(el._slid) return; H.openDetail(d.id); },function(){ if(el._slid){ el._slid=false; return; } H.toggle(d.id,false); drawHome(true); }); if(H.LK[d.kind]&&H.bri) briSlide(el,d,s); }
     el.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); H.toggle(d.id,false); drawHome(true); } };
     return el; }
+
+  /* arrastar o mosaico para o lado muda o brilho, como no Bubble Card */
+  function briSlide(el,d,s){ H.briCap(d.id).then(function(ok){ if(!ok) return; var bf=document.createElement('i'), pc=document.createElement('span'); bf.className='bf'; pc.className='pc'; el.insertBefore(bf,el.firstChild); el.appendChild(pc);
+      function show(){ var v=s.on?(s.bri==null?100:s.bri):0; bf.style.width=v+'%'; pc.textContent=s.on?v+'%':''; } show();
+      var x0=0,y0=0,act=false,v0=0;
+      el.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; act=false; v0=s.on?(s.bri==null?100:s.bri):0; },{passive:true});
+      el.addEventListener('touchmove',function(e){ var dx=e.touches[0].clientX-x0, dy=e.touches[0].clientY-y0; if(!act&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.4){ act=true; el._slid=true; }
+        if(!act) return; e.preventDefault(); var w=el.getBoundingClientRect().width, v=Math.max(1,Math.min(100,Math.round(v0+dx/w*100))); s.bri=v; bf.style.width=v+'%'; pc.textContent=v+'%'; },{passive:false});
+      el.addEventListener('touchend',function(){ if(!act) return; H.bri(d.id,s.bri); setTimeout(function(){ el._slid=false; },400); if(!el.classList.contains('on')){ el.classList.add('on'); } }); }); }
   function mv(list,i,dir){ var j=i+dir; if(j<0||j>=list.length) return; var t=list[i]; list[i]=list[j]; list[j]=t; saveHC(); drawHome(true); }
   function quick(){ var q=$('h_q'); q.innerHTML='';
     function b(ic,t,f,cls){ var e=document.createElement('button'); e.type='button'; if(cls) e.className=cls; e.innerHTML=ic+'<span>'+esc(t)+'</span>'; e.onclick=function(){ f(); drawHome(true); }; q.appendChild(e); }
@@ -2270,7 +2348,16 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   function drawSide(d0){ $('hs_c').textContent=p2(d0.getHours())+':'+p2(d0.getMinutes()); var dn=DIAS[d0.getDay()]; $('hs_d').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]; $('hs_g').textContent=greet();
     var w=$('hs_w'); if(WX&&WX.current){ var c=WX.current, k=wmo(c.weather_code,c.is_day), dd=WX.daily, mm=(dd&&dd.temperature_2m_max)?' · '+Math.round(dd.temperature_2m_min[0])+'° a '+Math.round(dd.temperature_2m_max[0])+'°':'', sig2=k[1]+c.temperature_2m+mm;
       if(w._s!==sig2){ w._s=sig2; w.innerHTML=k[0]+'<div><b>'+Math.round(c.temperature_2m)+'°</b><small>'+esc(k[1])+mm+'</small></div>'; } w.hidden=false; } else w.hidden=true; }
-  function drawSum(){ var lt=H.DEV.filter(function(d){ return H.LK[d.kind]; }), on=lt.filter(function(d){ return H.st[d.id].on; }).length,
+
+  function nlList(a){ return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]; }
+  function drawNl(){ var e=$('hs_nl'); if(!e) return; var lt=H.DEV.filter(function(d){ return H.LK[d.kind]&&H.st[d.id].on; }), ht=H.DEV.filter(function(d){ return d.kind==='heater'&&H.st[d.id].on; }), out=[];
+    function nm(d){ var n=d.name.charAt(0).toLowerCase()+d.name.slice(1); return /^(luz|luzes|leds?|candeeiro)/i.test(d.name)?n+(H.R[d.room]&&n.indexOf(H.R[d.room].n.toLowerCase())<0&&/teto/i.test(n)?' do '+H.R[d.room].n.toLowerCase():''):n; }
+    if(!lt.length) out.push('Está tudo apagado.'); else if(lt.length<=3) out.push((lt.length===1?'Está acesa ':'Estão acesas ')+'<b>'+esc(nlList(lt.map(nm)))+'</b>.'); else out.push('Estão acesas <em>'+lt.length+' luzes</em>, entre elas <b>'+esc(nlList(lt.slice(0,2).map(nm)))+'</b>.');
+    if(ht.length) out.push('O aquecimento está <b>ligado</b>'+(ht[0]&&H.st[ht[0].id].temp?' a '+H.st[ht[0].id].temp+'°':'')+'.');
+    if(WX&&WX.current){ var k=wmo(WX.current.weather_code,WX.current.is_day); out.push('Lá fora estão '+Math.round(WX.current.temperature_2m)+'° e '+k[1].toLowerCase()+'.'); }
+    if(MUS&&MUS.ok&&MUS.play) out.push('A tocar <b>'+esc(MUS.t)+'</b>.');
+    e.innerHTML=out.join(' '); homeEl.classList.toggle('glow',lt.length>0); }
+  function drawSum(){ drawNl(); var lt=H.DEV.filter(function(d){ return H.LK[d.kind]; }), on=lt.filter(function(d){ return H.st[d.id].on; }).length,
       ht=H.DEV.filter(function(d){ return d.kind==='heater'&&H.st[d.id].on; }), pl=H.DEV.filter(function(d){ return d.kind==='plug'&&H.st[d.id].on; }).length, cam=H.DEV.filter(function(d){ return d.kind==='cam'; }).length,
       cd=H.cloud?H.cloud().down:false, pw=H.power?H.power():{w:0,n:0};
     $('hs_s').innerHTML='<div>Luzes acesas<b class="'+(on?'amb':'')+'">'+on+' de '+lt.length+'</b></div>'
