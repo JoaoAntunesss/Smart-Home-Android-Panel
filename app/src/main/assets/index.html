@@ -352,7 +352,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #home .tml b{font:600 22px 'Fraunces',Georgia,serif;font-variant-numeric:tabular-nums;min-width:86px}
 #home .tml span{flex:1;color:var(--mute)}
 #home .tml button{border:0;border-radius:99px;height:40px;padding:0 14px;background:#3a1f22;color:#ffb1aa;font-weight:700}
-#hroom{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;animation:hrin .22s ease-out}
+#hroom{position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;animation:hrin .22s ease-out}
 #hroom[hidden]{display:none}
 @keyframes hrin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #hpick{position:fixed;inset:0;z-index:66;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center}
@@ -377,6 +377,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #amb .ph.kb:not(.port){animation:kb 16s ease-out both}
 @keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
 #home .snav .wide{grid-column:1/-1}
+#cf_phf{display:none!important}
 #amb.hasph{background:#000}
 #amb.hasph::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.2) 100%),linear-gradient(0deg,rgba(0,0,0,.6),transparent 40%);pointer-events:none}
 #amb>.in,#amb>.acts,#amb>.hint,#amb>.tma{position:relative;z-index:1}
@@ -2014,6 +2015,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   function ttsOn(){ return lsg('casa3d-tts','1')==='1'; }
   function setVc(stTxt,you,rep){ vc.hidden=false; if(stTxt!=null) $('vc_s').textContent=stTxt; if(you!=null) $('vc_y').textContent=you; if(rep!=null) $('vc_r').textContent=rep; clearTimeout(vcT); }
   function hush(){ try{ if(VOI&&VOI.shutUp) VOI.shutUp(); else if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+  window.__closeVc=function(){ closeVc(); };
   function closeVc(){ vc.hidden=true; vc.classList.remove('on'); listening=false; hush(); try{ if(VOI) VOI.stop(); else if(wsr) wsr.stop(); }catch(e){} }
   /* fala só uma resposta curta: uma lista longa ou várias respostas seguidas não ficam a falar sem parar */
   var lastSaid='', lastSaidAt=0;
@@ -2281,10 +2283,19 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   function drawTabBodies(){
     if(TAB==='luzes'){ var l=$('h_tl'); l.innerHTML=''; H.DEV.filter(function(d){ return H.LK[d.kind]; }).forEach(function(d,i){ l.appendChild(tile(d,false,i,[])); }); }
     if(TAB==='clima'){ var c=$('h_tc'), pw=H.power?H.power():{w:0,n:0}, hs=H.DEV.filter(function(d){ return d.kind==='heater'; });
-      var w='<h2>Tempo</h2>'+(WX&&WX.current?wxHtml():'<p class="cfgp">Sem dados do tempo.</p>')+'<h2>Aquecimento</h2><div class="hgrid" id="h_th"></div>'+(pw.n?'<h2>Consumo</h2><div class="wxcard"><div class="t"><em style="color:var(--amber)">Agora</em><b>'+pw.w+' W</b><small>'+pw.n+' tomada'+(pw.n===1?'':'s')+' a medir</small></div></div>':'');
+      var w='<h2>Tempo</h2>'+(WX&&WX.current?wxHtml():'<p class="cfgp">Sem dados do tempo.</p>')+'<h2>Aquecimento</h2><div class="hgrid" id="h_th"></div>'+(pw.n?'<h2>Consumo · agora '+pw.w+' W</h2>'+pwChart():'');
       c.innerHTML=w; var g=$('h_th'); hs.forEach(function(d,i){ g.appendChild(tile(d,false,i,[])); }); }
     if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var g=document.createElement('div'); g.className='hgrid'; var br=btRow(); if(br) g.appendChild(br); var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); tm.appendChild(g); musPoll(); }
   }
+  /* ---------- gráfico do consumo das últimas 24 horas (tomadas com medição) ---------- */
+  function pwLoad(){ try{ return JSON.parse(lsg('casa3d-pw','[]')); }catch(e){ return []; } }
+  function pwSample(){ if(!H.power) return; var p=H.power(); if(!p.n) return; var a=pwLoad(), now=Date.now(); a.push([Math.round(now/60000),p.w]); a=a.filter(function(x){ return now/60000-x[0]<=1440; }); lss('casa3d-pw',JSON.stringify(a)); }
+  setTimeout(pwSample,20000); setInterval(pwSample,300000);
+  function pwChart(){ var a=pwLoad(); if(a.length<3) return '<p class="cfgp">O gráfico aparece depois de a app medir o consumo durante algum tempo.</p>';
+    var W=600,Hh=120,t0=a[0][0],t1=a[a.length-1][0],mx=Math.max.apply(null,a.map(function(x){ return x[1]; }))||1, sum=0;
+    var pts=a.map(function(x){ return ((x[0]-t0)/((t1-t0)||1)*W).toFixed(1)+','+(Hh-x[1]/mx*(Hh-10)).toFixed(1); }).join(' ');
+    for(var i=1;i<a.length;i++) sum+=(a[i][1]+a[i-1][1])/2*(a[i][0]-a[i-1][0])/60;
+    return '<div class="wxcard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Consumo nas últimas horas</b><small style="color:var(--mute)">máx. '+mx+' W · cerca de '+(sum/1000).toFixed(1)+' kWh</small></div><svg viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="none" style="width:100%;height:120px;margin-top:10px;display:block"><defs><linearGradient id="pwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c45a" stop-opacity=".45"/><stop offset="1" stop-color="#f7c45a" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#pwg)" points="0,'+Hh+' '+pts+' '+W+','+Hh+'"/><polyline fill="none" stroke="#f7c45a" stroke-width="2.5" stroke-linejoin="round" points="'+pts+'"/></svg></div>'; }
   /* ---------- tempo hora a hora ---------- */
   function wxHtml(){ var c=WX.current, k=wmo(c.weather_code,c.is_day), h=WX.hourly, now=Date.now(), hr='';
     if(h&&h.time){ var n=0; for(var i=0;i<h.time.length&&n<12;i++){ var t=new Date(h.time[i]).getTime(); if(t<now-3600000) continue; n++; hr+='<div>'+(n===1?'Agora':p2(new Date(t).getHours())+'h')+wmo(h.weather_code[i],1)[0]+'<b>'+Math.round(h.temperature_2m[i])+'°</b></div>'; } }
@@ -2366,7 +2377,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     function mk(ic,t,sub,f){ var e=document.createElement('div'); e.className='row'; e.tabIndex=0; e.setAttribute('role','button'); e.innerHTML='<span class="ico">'+ic+'</span><div class="meta"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></div>'; e.onclick=f; e.onkeydown=function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); f(); } }; m.appendChild(e); }
     mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW);
     if(H.DEV.some(function(d){ return d.kind==='cam'; })) mk(H.ICO.cam,'Câmaras','Ver em direto',H.openCams);
-    if(roomOpen) drawRoom(); }
+    drawRoom(); }
   function drawSide(d0){ $('hs_c').textContent=p2(d0.getHours())+':'+p2(d0.getMinutes()); var dn=DIAS[d0.getDay()]; $('hs_d').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]; $('hs_g').textContent=greet();
     var w=$('hs_w'); if(WX&&WX.current){ var c=WX.current, k=wmo(c.weather_code,c.is_day), dd=WX.daily, mm=(dd&&dd.temperature_2m_max)?' · '+Math.round(dd.temperature_2m_min[0])+'° a '+Math.round(dd.temperature_2m_max[0])+'°':'', sig2=k[1]+c.temperature_2m+mm;
       if(w._s!==sig2){ w._s=sig2; w.innerHTML=k[0]+'<div><b>'+Math.round(c.temperature_2m)+'°</b><small>'+esc(k[1])+mm+'</small></div>'; } w.hidden=false; } else w.hidden=true; }
@@ -2411,6 +2422,23 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
       if(d.getHours()===+h&&d.getMinutes()<5){ var last=''; try{ last=localStorage.getItem('casa3d-autooff-last')||''; }catch(e){} if(last!==k){ try{ localStorage.setItem('casa3d-autooff-last',k); }catch(e){} allOff(); } } },30000); })();
   function allOff(){ H.DEV.forEach(function(d){ if(H.LK[d.kind]||d.kind==='heater'||d.kind==='plug') H.set(d.id,false); }); H.refresh(); H.toast('Tudo desligado'); }
   function showHome(){ homeEl.hidden=false; window.__homeOn=true; lastSig=''; drawHome(true); musInit(); try{ homeEl.querySelector('#h_b').scrollTop=0; }catch(e){} }
+
+  /* ---------- botão "voltar" do tablet: fecha sempre o que está por cima ---------- */
+  function shown(e){ if(!e||e.hidden) return false; var c=e; while(c&&c!==document.body){ if(c.hidden) return false; var st=getComputedStyle(c); if(st.display==='none'||st.visibility==='hidden') return false; c=c.parentElement; } return true; }
+  var tvBack=window.__back;
+  window.__back=function(){
+    var wp=document.querySelector('.wxpop'); if(wp){ wp.remove(); return true; }
+    var rg=document.getElementById('ring'); if(shown(rg)){ var s0=document.getElementById('rg_s'); if(s0) s0.click(); else rg.hidden=true; return true; }
+    var v=document.getElementById('vc'); if(shown(v)){ if(window.__closeVc) window.__closeVc(); else v.hidden=true; return true; }
+    var ov=[]; document.querySelectorAll('.cfgbox').forEach(function(b){ var o=b.parentElement; if(o&&o!==document.body&&shown(b)) ov.push(o); });
+    if(ov.length){ ov.sort(function(a,b){ return (+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0); }); var t=ov[ov.length-1], x=t.querySelector('.xbtn'); if(x) x.click(); else t.hidden=true; return true; }
+    if(tvBack&&tvBack()) return true;
+    if(roomOpen){ roomOpen=null; drawHome(true); return true; }
+    if(editing){ editing=false; drawHome(true); return true; }
+    var am=document.getElementById('amb'); if(shown(am)){ am.click(); return true; }
+    if(homeEl.hidden&&lsg('casa3d-start',defStart())==='fav'){ showHome(); return true; }
+    if(TAB!=='geral'){ TAB='geral'; lss('casa3d-tab',TAB); homeEl.dataset.tab=TAB; drawHome(true); return true; }
+    return false; };
   function hideHome(){ homeEl.hidden=true; window.__homeOn=false; editing=false; try{ H.wake(1500); window.dispatchEvent(new Event('resize')); }catch(e){} }
   $('h_3d').onclick=hideHome; $('h_mic').onclick=listen; $('h_ed').onclick=function(){ editing=!editing; drawHome(true); };
   setInterval(function(){ drawHome(false); },1000);
