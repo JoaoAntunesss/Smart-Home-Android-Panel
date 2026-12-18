@@ -985,7 +985,7 @@ function mkList(){
   items.forEach(function(d){
     var s=st[d.id], row=document.createElement('div'); row.className='row'+(s.on?' on':'');
     row.tabIndex=0; row.setAttribute('role','switch'); row.setAttribute('aria-checked',s.on); row.setAttribute('aria-label',d.name+', '+R[d.room].n);
-    var state=d.kind==='cam'?'toca para ver':d.kind==='heater'?(s.on?'ligado · '+s.temp+'°':'desligado'):d.kind==='plug'?(s.on?'ligada':'desligada'):(s.on?'acesa':'apagada');
+    var state=d.kind==='cam'?'toca para ver':d.kind==='heater'?(s.on?'ligado · '+s.temp+'°':'desligado'):d.kind==='plug'?(s.off?'sem ligação':s.on?'ligada':'desligada'):(s.off?'sem ligação':s.on?'acesa':'apagada');
     row.innerHTML='<span class="ico">'+kindIco(d)+'</span><div class="meta"><b>'+esc(d.name)+'</b><small>'+(sel==='all'?esc(R[d.room].n)+' · ':'')+state+'</small></div>';
     if(d.kind!=='cam'){ var mb=document.createElement('button'); mb.type='button'; mb.className='more'; mb.setAttribute('aria-label','Controlos de '+d.name); mb.innerHTML=ICO.sliders; mb.onclick=function(e){ e.stopPropagation(); openDetail(d.id); }; mb.addEventListener('pointerdown',function(e){ e.stopPropagation(); }); row.appendChild(mb); }
     longPress(row,function(){ if(d.kind==='cam') openCam(d.id); else openDetail(d.id); },function(){ if(d.kind==='cam') openCam(d.id); else toggle(d.id,false); });
@@ -1250,7 +1250,10 @@ function loadDevices(){
 function syncFromTuya(){
   if(!linked) return; var changed=false, now=Date.now();
   DEV.forEach(function(d){ var m=MAP[d.id]; if(!m||(lastCmd[d.id]&&now-lastCmd[d.id]<5000)) return; var td=tdev(m), c=swCode(td); if(td&&LIGHT_KINDS[d.kind]) readLook(d,td); if(td&&d.kind==='heater') readHeat(d,td); if(!c) return;
-    var v=td.status.filter(function(x){return x.code===c;})[0].value; if(st[d.id].on!==v){ st[d.id].on=v; changed=true; } });
+    var v=td.status.filter(function(x){return x.code===c;})[0].value, off=td.online===false;
+    /* sem ligação à Tuya (normalmente o interruptor da parede está desligado): não conta como acesa */
+    if(off) v=false; if(!!st[d.id].off!==off){ st[d.id].off=off; changed=true; }
+    if(st[d.id].on!==v){ st[d.id].on=v; changed=true; } });
   if(changed){ save(); refresh(); }
 }
 function sendSwitch(id,on){
@@ -1260,7 +1263,11 @@ function sendSwitch(id,on){
   localSend(id,[{code:c,value:!!on}]).then(function(ok){
     if(ok){ td.status.forEach(function(x){ if(x.code===c) x.value=!!on; }); return; }
     tcall('POST','/v1.0/devices/'+m+'/commands',{commands:[{code:c,value:!!on}]}).then(function(r){
-      if(!r.success){ noteCloud(r); st[id].on=!on; save(); refresh(); toast(cloudDown?'Sem resposta do aparelho na rede de casa':'Erro Tuya: '+(r.msg||'falhou')); }
+      if(!r.success){ noteCloud(r); st[id].on=!on; save(); refresh();
+        var why=String(r.code)==='2001'||td.online===false?'"'+(td.name||'Aparelho')+'" está sem ligação. Confirma se o interruptor da parede está ligado.'
+          :String(r.code)==='60001001'?'"'+(td.name||'Aparelho')+'" não respondeu na rede de casa, e a conta Tuya grátis não deixa controlá-lo pela nuvem.'
+          :cloudDown?'Sem resposta do aparelho na rede de casa':'Erro Tuya: '+(r.msg||'falhou');
+        toast(why); }
       else{ td.status.forEach(function(x){ if(x.code===c) x.value=!!on; }); }
     });
   });
@@ -2024,7 +2031,7 @@ window.HUB={lcAttach:lcAttach,CN:CN,openCam:openCam,kindIco:kindIco,longPress:lo
   var editing=false, roomOpen=null, lastSig='';
   function greet(){ var h=new Date().getHours(); return h<6?'Boa noite':h<13?'Bom dia':h<20?'Boa tarde':'Boa noite'; }
   function tile(d,inEdit,idx,list){ var s=H.st[d.id]||{}, el=document.createElement('div'); el.className='row'+(s.on?' on':''); el.tabIndex=0; el.setAttribute('role','switch'); el.setAttribute('aria-checked',!!s.on);
-    var state=d.kind==='heater'?(s.on?'ligado · '+s.temp+'°':'desligado'):d.kind==='plug'?(s.on?'ligada':'desligada'):(s.on?'acesa':'apagada');
+    var state=d.kind==='heater'?(s.on?'ligado · '+s.temp+'°':'desligado'):d.kind==='plug'?(s.off?'sem ligação':s.on?'ligada':'desligada'):(s.off?'sem ligação':s.on?'acesa':'apagada');
     el.innerHTML='<span class="ico">'+H.kindIco(d)+'</span><div class="meta"><b>'+esc(d.name)+'</b><small>'+esc(H.R[d.room].n)+' · '+state+'</small></div>'+(s.until?'<span class="tm" data-u="'+s.until+'"></span>':'');
     if(inEdit){ var ed=document.createElement('div'); ed.className='ed'; ed.innerHTML='<button type="button" aria-label="Mover para trás">◀</button><button type="button" aria-label="Mover para a frente">▶</button><button type="button" class="x" aria-label="Tirar dos favoritos">✕</button>';
       var bs=ed.querySelectorAll('button'); bs[0].onclick=function(e){ e.stopPropagation(); mv(list,idx,-1); }; bs[1].onclick=function(e){ e.stopPropagation(); mv(list,idx,1); }; bs[2].onclick=function(e){ e.stopPropagation(); list.splice(idx,1); saveHC(); drawHome(true); };
