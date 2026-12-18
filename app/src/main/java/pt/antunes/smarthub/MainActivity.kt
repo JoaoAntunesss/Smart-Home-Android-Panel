@@ -109,6 +109,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         intent?.getStringExtra("cfg")?.let { c -> web.postDelayed({ importCfg(c) }, 2500) }
         fs = getSharedPreferences("hub", MODE_PRIVATE).getBoolean("fs", true)
         web.addJavascriptInterface(HubBridge(), "HubNative")
+        web.addJavascriptInterface(BtBridge(this, web), "BtNative")
         applyFs()
         intent?.data?.let { if (it.scheme == "smarthub") spotify.handleRedirect(it) }
     }

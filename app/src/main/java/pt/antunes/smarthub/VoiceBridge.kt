@@ -94,6 +94,9 @@ class VoiceBridge(private val act: Activity, private val web: WebView) : TextToS
 
     @JavascriptInterface fun canSpeak(): Boolean = ttsOk
 
+    /** Cala a voz já (botão ✕, tocar no microfone outra vez). */
+    @JavascriptInterface fun shutUp() { try { tts.stop() } catch (e: Exception) {} }
+
     fun destroy() { try { sr?.destroy(); tts.shutdown() } catch (e: Exception) {} }
 
     companion object { const val REQ_MIC = 77 }
