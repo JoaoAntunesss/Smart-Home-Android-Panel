@@ -574,8 +574,7 @@ var DEV = [
   {id:'sa_mov',  room:'sala',      name:'LEDs do móvel da TV',  kind:'led',  x:9.5, z:2.2, ax:'z', len:2.3, y:0.46, col:'#ffbe7a', po:[-0.7,0], bo:[0,0.55]},
   {id:'sa_heat', room:'sala',      name:'Aquecedor',            kind:'heater',x:9.85,z:4.05},
   {id:'k_led',   room:'cozinha',   name:'LEDs da banca',        kind:'led',  x:13.95,z:2.35,ax:'z', len:1.9, y:0.93, col:'#ffe9b0', po:[-0.9,0]},
-  {id:'k_cam1',  room:'cozinha',   name:'Câmara do balcão',     kind:'cam',  x:14.15,z:1.7},
-  {id:'d_cam2',  room:'marquise',  name:'Câmara da marquise',   kind:'cam',  x:12.2,z:0.5}
+  {id:'k_cam1',  room:'cozinha',   name:'Câmara do balcão',     kind:'cam',  x:14.15,z:1.7}
 ];
 var XKEY='casa3d-extra-v1', XDEF={ceil:{n:'Luz de teto'},lamp:{n:'Candeeiro'},led:{n:'Fita LED',ax:'x',len:1.0,y:0.5,col:'#ffd9a0',po:[0,0.5]},plug:{n:'Tomada',ax:'x',y:0.4},heater:{n:'Aquecedor',po:[-0.5,0]},cam:{n:'Câmara'}};
 function loadExtra(){ try{ return JSON.parse(localStorage.getItem(XKEY)||'[]')||[]; }catch(e){ return []; } }
@@ -585,7 +584,7 @@ var LIGHT_KINDS={ceil:1,lamp:1,led:1};
 var SCENES = [
   {id:'cinema',n:'Cinema', ico:'film', f:function(s){ lights(s,false); s.sa_tv.on=true; s.sa_mov.on=true; }},
   {id:'noite', n:'Noite',  ico:'moon', f:function(s){ lights(s,false); s.q_cab_e.on=true; s.q_cab_d.on=true; s.c_2.on=true; s.c_3.on=true; }},
-  {id:'sair',  n:'Sair de casa',ico:'door',f:function(s){ lights(s,false); s.sa_heat.on=false; s.k_cam1.on=true; s.d_cam2.on=true; }},
+  {id:'sair',  n:'Sair de casa',ico:'door',f:function(s){ lights(s,false); s.sa_heat.on=false; s.k_cam1.on=true; }},
   {id:'tudo',  n:'Tudo aceso',ico:'bulb',f:function(s){ lights(s,true); }}
 ];
 function lights(s,v){ DEV.forEach(function(d){ if(LIGHT_KINDS[d.kind]) s[d.id].on=v; }); }
@@ -594,7 +593,7 @@ function lights(s,v){ DEV.forEach(function(d){ if(LIGHT_KINDS[d.kind]) s[d.id].o
 var KEY='casa3d-estado-v2';
 var st={};
 DEV.forEach(function(d){ st[d.id]={on:false,temp:21}; });
-['sa_tv','sa_mov','c_2','c_3','k_led','q_cab_e','d_cam2'].forEach(function(id){ st[id].on=true; });
+['sa_tv','sa_mov','c_2','c_3','k_led','q_cab_e'].forEach(function(id){ st[id].on=true; });
 try{ var saved=JSON.parse(localStorage.getItem(KEY)||'null'); if(saved){ DEV.forEach(function(d){ if(saved[d.id]) st[d.id]=saved[d.id]; }); } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
 var sel='all';
@@ -1530,7 +1529,7 @@ function aOf(allOn,on,extra){ var a={}; DEV.forEach(function(d){ if(LIGHT_KINDS[
 function defScenes(){ return [
   {id:'cinema',n:'Cinema',ico:'film',a:aOf(false,['sa_tv','sa_mov'])},
   {id:'noite',n:'Noite',ico:'moon',a:aOf(false,['q_cab_e','q_cab_d','c_2','c_3'])},
-  {id:'sair',n:'Sair de casa',ico:'door',a:aOf(false,[],{sa_heat:'off',k_cam1:'on',d_cam2:'on'})},
+  {id:'sair',n:'Sair de casa',ico:'door',a:aOf(false,[],{sa_heat:'off',k_cam1:'on'})},
   {id:'musica',n:'Música',ico:'music',a:aOf(false,['sa_mov','sa_tv']),tv:{power:'on',app:'com.spotify.tv.android'}},
   {id:'tudo',n:'Tudo aceso',ico:'bulb',a:aOf(true)} ]; }
 try{ SCN=JSON.parse(localStorage.getItem(SCK)||'null'); }catch(e){}
@@ -2020,6 +2019,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   var HK='casa3d-home', HC=null; try{ HC=JSON.parse(lsg(HK,'null')); }catch(e){}
   if(!HC||!HC.fav){ var fv=[], seen={}; ['sala','cozinha','quarto','escritorio','visitas','entrada','corredor2','corredor'].forEach(function(k){ H.DEV.forEach(function(d){ if(!seen[k]&&d.room===k&&H.LK[d.kind]){ seen[k]=1; fv.push(d.id); } }); });
     H.DEV.forEach(function(d){ if(d.kind==='heater'&&fv.length<8) fv.push(d.id); }); HC={fav:fv.slice(0,8),rooms:[],hid:[]}; }
+  HC.fav=(HC.fav||[]).filter(function(id){ return H.DEV.some(function(d){ return d.id===id; }); });
   function saveHC(){ lss(HK,JSON.stringify(HC)); }
   function roomOrder(){ var all=Object.keys(H.R).filter(function(k){ return H.DEV.some(function(d){ return (d.room===k||d.room2===k)&&d.kind!=='cam'; }); });
     var o=(HC.rooms||[]).filter(function(k){ return all.indexOf(k)>=0; }); all.forEach(function(k){ if(o.indexOf(k)<0) o.push(k); }); return o; }
