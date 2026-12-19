@@ -684,6 +684,22 @@ body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee
 #home .nlist .n b{font:700 24px/1.05 'Caveat',cursive!important;color:#3a2f00}
 #home .nlist .n small{font:700 18px 'Caveat',cursive!important;color:#7a5a00!important}
 #home .nlist .n button{position:absolute;top:6px;right:6px;width:28px!important;height:28px!important;font-size:13px!important;background:rgba(0,0,0,.08)!important;color:#3a2f00!important}
+
+/* ===== a tocar no ecrã de descanso ===== */
+#amb .anp{position:absolute;right:36px;left:auto;top:36px;width:min(500px,42vw);display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:24px;background:rgba(20,22,28,.55);border:1px solid rgba(255,255,255,.16);overflow:hidden;z-index:3}
+#amb .anp[hidden]{display:none}
+#amb .anp .ab{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) saturate(1.4);opacity:.45}
+#amb .anp>*:not(.ab){position:relative}
+#amb .anp img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none;box-shadow:0 10px 20px -8px rgba(0,0,0,.7)}
+#amb .anp .at{flex:1;min-width:0}
+#amb .anp em{font-style:normal;font:800 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#1ed760}
+#amb .anp b{display:block;margin-top:3px;font:800 20px var(--font-body);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#amb .anp small{display:block;font:600 14px var(--font-body);color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#amb .anp .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:10px}#amb .anp .bar i{display:block;height:100%;background:#fff;border-radius:2px}
+#amb .anp .ac{display:flex;gap:8px;flex:none}
+#amb .anp button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center}
+#amb .anp button.big{width:60px;height:60px;background:#fff;color:#111}
+#amb .anp svg{width:22px;height:22px}
 </style>
 
 <header id="top">
@@ -2158,7 +2174,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
 
   /* ---------- ecrã de descanso ---------- */
   var amb=document.createElement('div'); amb.id='amb'; amb.hidden=true; amb.setAttribute('role','dialog'); amb.setAttribute('aria-label','Ecrã de descanso');
-  amb.innerHTML='<div class="ph" id="am_p0"></div><div class="ph" id="am_p1"></div><div class="in"><div class="clk" id="am_c"></div><div class="dte" id="am_d"></div><div class="wxr" id="am_w"></div><div class="st" id="am_s"></div><div class="tma" id="am_t"></div><div class="nts" id="am_n"></div></div><div class="acts" id="am_a"></div><div class="hint">Toca para voltar à casa</div>';
+  amb.innerHTML='<div class="ph" id="am_p0"></div><div class="ph" id="am_p1"></div><div class="in"><div class="clk" id="am_c"></div><div class="dte" id="am_d"></div><div class="wxr" id="am_w"></div><div class="st" id="am_s"></div><div class="tma" id="am_t"></div><div class="nts" id="am_n"></div><div class="anp" id="am_np" hidden><div class="ab"></div><img alt=""><div class="at"><em></em><b></b><small></small><div class="bar"><i></i></div></div><div class="ac"><button type="button" data-a="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button type="button" data-a="pp" class="big" aria-label="Tocar ou pausar"></button><button type="button" data-a="next" aria-label="Seguinte"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div><div class="acts" id="am_a"></div><div class="hint">Toca para voltar à casa</div>';
   document.body.appendChild(amb);
   var last=Date.now(), shift=0;
   function poke(){ last=Date.now(); if(!amb.hidden) hideAmb(); }
@@ -2174,7 +2190,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     $('am_s').innerHTML=(n?'<b>'+n+'</b> '+(n===1?'luz acesa':'luzes acesas'):'Luzes apagadas')+(ht?(ht.on?' · aquecedor a '+ht.temp+'°':' · aquecedor desligado'):'');
     amb.classList.toggle('nt',nightNow());
     var ta=$('am_t'); if(ta) ta.innerHTML=TM.map(function(x){ return '<span>'+(x.k==='a'?'Alarme '+hm(x.at):'Temporizador '+left(x.at-Date.now()))+'</span>'; }).join('');
-    photoTick(); var an=$('am_n'); if(an){ var L=notes(); an.innerHTML=L.map(function(x){ return '<div><b>'+esc(x.t)+'</b>'+(x.d?'<small>'+esc(noteWhen(x.d))+'</small>':'')+'</div>'; }).join(''); }
+    photoTick(); try{ npAmb(); }catch(e){} var an=$('am_n'); if(an){ var L=notes(); an.innerHTML=L.map(function(x){ return '<div><b>'+esc(x.t)+'</b>'+(x.d?'<small>'+esc(noteWhen(x.d))+'</small>':'')+'</div>'; }).join(''); }
   }
   /* ---------- avisos da casa: o que nós escrevemos aparece em destaque no ecrã de descanso e no início ---------- */
   function notes(){ var a=[]; try{ a=JSON.parse(lsg('casa3d-notes','[]')); }catch(e){} var now=new Date(); now.setHours(0,0,0,0); a=a.filter(function(x){ return !x.d||new Date(x.d+'T23:59')>=now; }); return a.sort(function(a,b){ return (a.d||'9')<(b.d||'9')?-1:1; }); }
@@ -2190,7 +2206,13 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   function showAmb(){ if(!amb.hidden) return; mkActs(); drawAmb(); amb.hidden=false; window.__ambOn=true;
     try{ if(NAT&&NAT.setBrightness) NAT.setBrightness(nightNow()?(PH.length?0.12:0.02):-1); }catch(e){} }
   function hideAmb(){ amb.hidden=true; window.__ambOn=false; if(lsg('casa3d-start',defStart())==='fav'&&typeof showHome==='function') showHome(); last=Date.now(); try{ if(NAT&&NAT.setBrightness) NAT.setBrightness(-1); }catch(e){} try{ H.wake(1500); }catch(e){} }
-  amb.addEventListener('click',function(){ hideAmb(); });
+  amb.addEventListener('click',function(e){ var bt=e.target.closest&&e.target.closest('#am_np button'); if(bt){ e.stopPropagation(); var M=window.__mus; if(M&&M[bt.dataset.a]) M[bt.dataset.a](); setTimeout(npAmb,700); return; } if(e.target.closest&&e.target.closest('#am_np')) return; hideAmb(); });
+  function npAmb(){ var w=$('am_np'), M=window.__mus&&window.__mus.get(); if(!w) return; if(!M||!M.ok){ w.hidden=true; return; } w.hidden=false;
+    var im=w.querySelector('img'); if(M.img&&im.getAttribute('src')!==M.img){ im.src=M.img; w.querySelector('.ab').style.backgroundImage='url("'+M.img+'")'; } im.style.visibility=M.img?'visible':'hidden';
+    w.querySelector('em').textContent=(M.play?'A tocar':'Em pausa')+(M.dev?' · '+M.dev:''); w.querySelector('b').textContent=M.t; w.querySelector('small').textContent=M.a;
+    w.querySelector('.bar i').style.width=M.d?Math.min(100,M.p/M.d*100)+'%':'0';
+    w.querySelector('.big').innerHTML=M.play?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>'; }
+  setInterval(function(){ if(window.__ambOn){ if(window.__mus) window.__mus.poll(); setTimeout(npAmb,800); } },5000);
   function busy(){ if(!vc.hidden) return true; if(typeof ring!=='undefined'&&!ring.hidden) return true; if(typeof pick!=='undefined'&&!pick.hidden) return true; if(typeof editing!=='undefined'&&editing) return true; var o=document.querySelectorAll('.cfgbox'); for(var i=0;i<o.length;i++){ var p=o[i].parentElement; if(p&&p!==document.body&&!p.hidden&&o[i].offsetWidth) return true; } return false; }
   setInterval(function(){
     var m=+lsg('casa3d-amb','3');
@@ -2402,7 +2424,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   var MED=window.MediaNative||null, musSrc='sp';
   function medPoll(){ if(!MED) return false; var m={}; try{ m=JSON.parse(MED.now()); }catch(e){} if(!m.t) return false;
     MUS={ok:true,t:m.t,a:m.a,img:m.img||'',p:m.p||0,d:m.d||0,play:!!m.play,dev:m.pkg==='com.dd3boh.outertune'?'YouTube Music':m.pkg==='com.antunes.player'?'AWplayer':'neste tablet'}; musSrc='med'; musPaint(); return true; }
-  function musPoll(){ if(homeEl.hidden) return; var local=MED&&(function(){ try{ var m=JSON.parse(MED.now()); return m.t&&m.play; }catch(e){ return false; } })();
+  function musPoll(){ if(homeEl.hidden&&!window.__ambOn) return; var local=MED&&(function(){ try{ var m=JSON.parse(MED.now()); return m.t&&m.play; }catch(e){ return false; } })();
     if(local||!H.SPN||!H.SPN.isLinked()){ if(!medPoll()){ MUS.ok=false; musPaint(); } return; }
     H.sp('GET','/v1/me/player').then(function(r){ musSrc='sp';
       if(!r.json||!r.json.item){ if(medPoll()) return; MUS.ok=false; } else { var j=r.json, it=j.item, im=it.album&&it.album.images&&it.album.images[0]; MUS={ok:true,t:it.name,a:(it.artists||[]).map(function(x){ return x.name; }).join(', '),img:im?im.url:'',p:j.progress_ms||0,d:it.duration_ms||0,play:!!j.is_playing,dev:j.device?j.device.name:''}; }
@@ -2419,6 +2441,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
       e.querySelector('em').textContent=MUS.ok?(MUS.play?'A tocar':'Em pausa')+(MUS.dev?' · '+MUS.dev:''):'Música';
       e.querySelector('b').textContent=MUS.ok?MUS.t:'Nada a tocar'; e.querySelector('small').textContent=MUS.ok?MUS.a:'Toca para escolher: Spotify ou YouTube Music';
       e.querySelector('.bar i').style.width=MUS.d?Math.min(100,MUS.p/MUS.d*100)+'%':'0'; e.querySelector('.c .big').innerHTML=MUS.play?SVS:SVP; }); }
+  window.__mus={get:function(){ return MUS; },poll:function(){ musPoll(); },prev:function(){ musAct('POST','/v1/me/player/previous'); },next:function(){ musAct('POST','/v1/me/player/next'); },pp:function(){ musAct('PUT',MUS.play?'/v1/me/player/pause':'/v1/me/player/play'); }};
   function musInit(){ var w=$('h_mw'); if(!w) return; var show=(H.SPN&&H.SPN.isLinked())||(MED&&MED.hasAccess()); if(show&&!w.children.length) w.appendChild(musCard(false)); if(!show) w.innerHTML=''; clearInterval(musT); if(show){ musPoll(); musT=setInterval(musPoll,5000); } }
 
   /* ---------- coluna Bluetooth ---------- */
