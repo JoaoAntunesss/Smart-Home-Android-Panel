@@ -116,6 +116,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         web.addJavascriptInterface(HubBridge(), "HubNative")
         web.addJavascriptInterface(BtBridge(this, web), "BtNative")
         if (Build.VERSION.SDK_INT >= 21) web.addJavascriptInterface(MediaBridge(this), "MediaNative")
+        web.addJavascriptInterface(KdeBridge(this, web), "KdeNative")
         applyFs()
         intent?.data?.let { if (it.scheme == "smarthub") spotify.handleRedirect(it) }
     }

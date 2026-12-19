@@ -729,6 +729,21 @@ body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee
 #dtbox .wpre button i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 #dtbox .wpre button.on{border-color:#f7c45a;background:rgba(247,196,90,.14)}
 #dtbox .tch .tchip{border-radius:14px;height:42px}
+
+/* ===== telemóveis e PCs ===== */
+#home .kdev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:6px}
+#home .kd{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+#home .kd.off{opacity:.55}
+#home .kd .ico{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex:none}
+#home .kd .ico svg{width:22px;height:22px}
+#home .kd .meta{flex:1;min-width:0}#home .kd b{display:block;font:700 15px var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#home .kd small{display:block;font:600 12.5px var(--font-body);color:rgba(244,241,234,.6);margin-top:2px}
+#home .kd .bat{height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:7px;overflow:hidden}#home .kd .bat i{display:block;height:100%;border-radius:3px}
+#home .kd .ka button{height:38px;padding:0 14px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:inherit;font:700 13px var(--font-body)}
+.kpop{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:200;min-width:320px;max-width:min(620px,92vw);padding:16px 20px;border-radius:22px;background:rgba(24,26,32,.96);border:1px solid rgba(255,255,255,.16);color:#fff;box-shadow:0 24px 50px -16px rgba(0,0,0,.8);transition:opacity .35s,transform .35s}
+.kpop b{display:block;font:800 16px var(--font-body)}.kpop span{display:block;margin-top:4px;font:500 14px/1.4 var(--font-body);color:rgba(255,255,255,.8)}
+.kpop.call{background:linear-gradient(135deg,#1f7a4a,#15502f);border-color:rgba(255,255,255,.25)}.kpop.call b{font-size:20px}
+.kpop.out{opacity:0;transform:translate(-50%,-12px)}
+body.light #home .kd{background:rgba(255,255,255,.75);border-color:rgba(0,0,0,.06)}body.light #home .kd small{color:#6c756f}
 </style>
 
 <header id="top">
@@ -2382,7 +2397,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var homeEl=document.createElement('div'); homeEl.id='home'; homeEl.hidden=true;
   homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div><div class="snl" id="hs_nl"></div></div><div class="swx" id="hs_w" hidden></div><div class="ssum" id="hs_s"></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
-    +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div id="h_mw"></div><div id="h_nw"><h2>Avisos da casa</h2><div class="nlist" id="h_nl"></div><div class="nadd"><input id="h_nt" placeholder="Escreve um aviso (ex.: pagar a luz até dia 5)" maxlength="90"><input id="h_nd" type="date" aria-label="Dia (opcional)"><button type="button" id="h_na">Adicionar</button></div></div><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
+    +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div id="h_mw"></div><div id="h_kw" hidden><h2>Telemóveis e PCs</h2><div class="kdev" id="h_kd"></div></div><div id="h_nw"><h2>Avisos da casa</h2><div class="nlist" id="h_nl"></div><div class="nadd"><input id="h_nt" placeholder="Escreve um aviso (ex.: pagar a luz até dia 5)" maxlength="90"><input id="h_nd" type="date" aria-label="Dia (opcional)"><button type="button" id="h_na">Adicionar</button></div></div><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
     +'<div id="hroom" hidden></div>';
   document.body.appendChild(homeEl);
   var pick=document.createElement('div'); pick.id='hpick'; pick.hidden=true; pick.innerHTML='<div class="cfgbox"><div class="dthead"><h2>Favoritos</h2><button class="xbtn" type="button" id="hp_x" aria-label="Fechar">×</button></div><p class="cfgp">Escolhe o que aparece no início.</p><div id="hp_l"></div></div>';
@@ -2521,6 +2536,26 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   setTimeout(awHook,2000);
   (function(){ var b=document.getElementById('cf_st'); if(b) b.onclick=function(){ var c=document.getElementById('cfg'); if(c) c.hidden=true; openST(); }; })();
   (function(){ var b=document.getElementById('cf_apps'); if(!b) return; b.onclick=function(){ var N=window.HubNative; if(N&&N.openApp&&(N.openApp('com.asus.launcher')||N.openApp('com.android.launcher3'))) return; H.toast('Não encontrei o ecrã de apps do tablet'); }; })();
+
+  /* ---------- telemóveis e PCs com o KDE Connect ---------- */
+  var KDE=window.KdeNative||null, KP={};
+  var ICPH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>', ICPC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+  function kdeDraw(){ var w=$('h_kw'), l=$('h_kd'); if(!w||!KDE) return; var L=[]; try{ L=JSON.parse(KDE.list()); }catch(e){} L=L.filter(function(d){ return d.paired||d.online; }); w.hidden=!L.length; l.innerHTML='';
+    L.forEach(function(d){ var c=document.createElement('div'); c.className='kd'+(d.online?'':' off'); var b=d.battery;
+      c.innerHTML='<span class="ico">'+(/desktop|laptop/.test(d.type)?ICPC:ICPH)+'</span><div class="meta"><b></b><small></small>'+(b>=0?'<div class="bat"><i style="width:'+b+'%;background:'+(b<=20?'#ef5350':b<=40?'#f7c45a':'#4fd68a')+'"></i></div>':'')+'</div><div class="ka"></div>';
+      c.querySelector('b').textContent=d.name; c.querySelector('small').textContent=!d.online?'Fora de casa ou desligado':!d.paired?'Por emparelhar':(b>=0?b+'%'+(d.charging?' · a carregar':''):'Ligado');
+      var ka=c.querySelector('.ka');
+      if(d.online&&!d.paired){ var p=document.createElement('button'); p.type='button'; p.textContent=KP[d.id]?'Aceitar':'Emparelhar'; p.onclick=function(){ if(KP[d.id]) KDE.accept(d.id); else { KDE.pair(d.id); H.toast('Aceita o pedido no '+d.name); } }; ka.appendChild(p); }
+      if(d.online&&d.paired&&!/desktop|laptop/.test(d.type)){ var r=document.createElement('button'); r.type='button'; r.textContent='Encontrar'; r.onclick=function(){ KDE.ring(d.id); H.toast('A tocar o '+d.name); }; ka.appendChild(r); }
+      l.appendChild(c); }); }
+  function kdePop(title,text,kind){ var o=document.createElement('div'); o.className='kpop '+(kind||''); o.innerHTML='<b></b><span></span>'; o.querySelector('b').textContent=title; o.querySelector('span').textContent=text; document.body.appendChild(o); o.onclick=function(){ o.remove(); }; setTimeout(function(){ o.classList.add('out'); setTimeout(function(){ o.remove(); },400); },kind==='call'?25000:8000); }
+  window.__kde=function(m){ if(!m) return; if(m.type==='pairReq'){ KP[m.id]=1; kdePop(m.name+' quer ligar-se','Toca em Aceitar no início para mostrar a bateria, as chamadas e as mensagens.'); }
+    if(m.type==='paired'){ delete KP[m.id]; H.toast('Emparelhado'); }
+    if(m.type==='call'&&(m.event==='ringing'||m.event==='talking'&&false)) kdePop('Chamada no '+m.name,(m.who||'Número desconhecido')+' está a ligar','call');
+    if(m.type==='call'&&m.event==='sms') kdePop('Mensagem de '+(m.who||'alguém'),m.text||'','');
+    if(m.type==='note'&&m.n){ kdePop((m.n.app||'Notificação')+' · '+m.name,(m.n.title?m.n.title+': ':'')+(m.n.text||''),''); }
+    kdeDraw(); };
+  if(KDE){ try{ KDE.start(); }catch(e){} setTimeout(kdeDraw,3000); setInterval(function(){ try{ KDE.refresh(); }catch(e){} kdeDraw(); },120000); }
   /* ---------- tema claro ---------- */
   /* tema vidro: uma das fotos, muito desfocada, por trás de cartões translúcidos.
      O desfoque é feito uma vez numa imagem pequena (sem backdrop-filter, que o GPU do tablet desenha mal). */
