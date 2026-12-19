@@ -51,6 +51,7 @@ class BtBridge(private val act: Activity, private val web: WebView) {
             f.addCategory(BluetoothHeadset.VENDOR_SPECIFIC_HEADSET_EVENT_COMPANY_ID_CATEGORY + "." + BluetoothAssignedNumbers.APPLE)
             f.addCategory(BluetoothHeadset.VENDOR_SPECIFIC_HEADSET_EVENT_COMPANY_ID_CATEGORY + "." + BluetoothAssignedNumbers.PLANTRONICS)
             f.addAction("android.bluetooth.device.action.BATTERY_LEVEL_CHANGED")
+            act.registerReceiver(object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { hfpGuard(i) } }, IntentFilter(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED))
             act.registerReceiver(object : BroadcastReceiver() {
                 override fun onReceive(c: Context, i: Intent) {
                     var lvl = -1
@@ -69,6 +70,14 @@ class BtBridge(private val act: Activity, private val web: WebView) {
                 }
             }, f)
         } catch (e: Exception) {}
+    }
+
+    /** A coluna ligou-se sozinha também como mãos-livres: tira-lhe o microfone, para o assistente ouvir pelo tablet. */
+    private fun hfpGuard(i: Intent) {
+        val st = i.getIntExtra(BluetoothProfile.EXTRA_STATE, -1)
+        val dv = i.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE) ?: return
+        if (st != BluetoothProfile.STATE_CONNECTED || checking) return
+        web.postDelayed({ try { if (!checking) hfp?.let { it.javaClass.getMethod("disconnect", BluetoothDevice::class.java).invoke(it, dv) } } catch (e: Exception) {} }, 2500)
     }
 
     @Volatile private var batt = -1
