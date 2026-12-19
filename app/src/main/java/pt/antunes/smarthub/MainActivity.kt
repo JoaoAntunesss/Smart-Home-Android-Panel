@@ -200,7 +200,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         /** Outras apps do tablet (ex.: AWplayer). */
         /** Abre o AWplayer dentro do Smart Hub (só o site do player). */
         @JavascriptInterface fun openAw(url: String) {
-            if (!url.startsWith("https://player.awdigital.pt")) return
+            if (!url.startsWith("https://player.awdigital.pt") && !url.startsWith("https://www.speedtest.net")) return
             runOnUiThread { aw.open(url) }
         }
         @JavascriptInterface fun closeAw() { runOnUiThread { aw.close() } }

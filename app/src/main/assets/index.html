@@ -712,6 +712,7 @@ body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee
   <label style="margin-top:14px">Ecrã de descanso (relógio e meteorologia)<select id="cf_amb"><option value="0">Desligado</option><option value="1">Ao fim de 1 minuto</option><option value="3">Ao fim de 3 minutos</option><option value="5">Ao fim de 5 minutos</option><option value="10">Ao fim de 10 minutos</option></select></label>
   <label style="margin-top:14px" id="cf_bootl" hidden>Abrir o Smart Hub quando o tablet liga<select id="cf_boot"><option value="0">Não</option><option value="1">Sim</option></select></label>
   <label style="margin-top:14px">O assistente responde em voz alta<select id="cf_tts"><option value="1">Sim</option><option value="0">Não</option></select></label>
+ <button type="button" class="tchip" id="cf_st" style="margin-top:14px;width:100%;height:46px">Testar a velocidade da internet</button>
   <button type="button" class="tchip" id="cf_apps" style="margin-top:14px;width:100%;height:46px">Abrir as outras apps do tablet</button>
   <label style="margin-top:14px">Coluna Bluetooth para a música<select id="cf_bt"><option value="">Nenhuma</option></select></label>
   <label style="margin-top:8px;display:flex;align-items:center;gap:10px"><input type="checkbox" id="cf_bta" style="width:auto"> Ligar a coluna quando a app abre</label>
@@ -2111,6 +2112,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     var tr=timerIntent(t); if(tr) return tr;
     if(/\b(coluna|colunas|bluetooth)\b/.test(t)&&(on||off)){ if(!BT) return 'Este tablet não tem Bluetooth.'; if(off){ BT.disconnect(); return 'A desligar a coluna.'; } var a=lsg('casa3d-bt',''); if(!a) return 'Escolhe primeiro a coluna nas definições.'; BT.connect(a); return 'A ligar a coluna.'; }
     var nm=t.match(/^(?:lembra me de|lembra-me de|adiciona (?:um )?aviso|novo aviso|aviso)\s+(.+)$/); if(nm&&window.__notes){ var tx=nm[1], dd=''; if(/\bamanha\b/.test(tx)){ var dt=new Date(Date.now()+864e5); dd=dt.toISOString().slice(0,10); tx=tx.replace(/\s*amanha\s*/,' ').trim(); } window.__notes.add(tx.charAt(0).toUpperCase()+tx.slice(1),dd); return 'Aviso adicionado: '+tx+'.'; }
+    if(/\b(speedtest|velocidade da internet|teste de velocidade)\b/.test(t)){ setTimeout(function(){ closeVc(); openST(); },900); return 'A abrir o teste de velocidade.'; }
     if(/\b(youtube music|outer ?tune)\b/.test(t)){ setTimeout(function(){ closeVc(); openOT(); },900); return 'A abrir o YouTube Music.'; }
     if(/\b(aw ?player|a w player|awflix|os meus canais|meus favoritos)\b/.test(t)){ setTimeout(function(){ closeVc(); openAW(); },900); return 'A abrir o AWplayer.'; }
     var sr=spotIntent(t); if(sr) return sr;
@@ -2421,9 +2423,12 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     H.toast('A descarregar o AWplayer…'); U.installApp(AWURL); }
   var OTP='com.dd3boh.outertune', ICYT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M11 10.3v3.4l2.8-1.7z" fill="currentColor"/></svg>';
   function openOT(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp(OTP)){ if(!N.openApp(OTP)) H.toast('Não deu para abrir o OuterTune'); return; } H.toast('Instala o OuterTune neste tablet para ouvir o YouTube Music'); }
+  var ICSP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/></svg>';
+  function openST(){ var N=window.HubNative; if(N&&N.openAw){ if(N.isAwOpen&&N.isAwOpen()) N.closeAw(); setTimeout(function(){ N.openAw('https://www.speedtest.net/'); },N.isAwOpen&&N.isAwOpen()?400:0); } else H.toast('Disponível na app do tablet'); }
   var updPrev=null;
   function awHook(){ if(window.__upd&&!window.__upd._aw){ updPrev=window.__upd; var f=function(m){ if(m&&m.type==='app_prog'){ if(m.p%25===0) H.toast('AWplayer: '+m.p+'%'); return; } if(m&&m.type==='app_done'){ H.toast('A instalar o AWplayer…'); return; } if(m&&m.type==='app_err'){ H.toast('Falhou o download do AWplayer'); return; } return updPrev(m); }; f._aw=1; window.__upd=f; } }
   setTimeout(awHook,2000);
+  (function(){ var b=document.getElementById('cf_st'); if(b) b.onclick=function(){ var c=document.getElementById('cfg'); if(c) c.hidden=true; openST(); }; })();
   (function(){ var b=document.getElementById('cf_apps'); if(!b) return; b.onclick=function(){ var N=window.HubNative; if(N&&N.openApp&&(N.openApp('com.asus.launcher')||N.openApp('com.android.launcher3'))) return; H.toast('Não encontrei o ecrã de apps do tablet'); }; })();
   /* ---------- tema claro ---------- */
   /* tema vidro: uma das fotos, muito desfocada, por trás de cartões translúcidos.
@@ -2467,7 +2472,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
       r.appendChild(b); });
     var m=$('h_m'); m.innerHTML='';
     function mk(ic,t,sub,f){ var e=document.createElement('div'); e.className='row'; e.tabIndex=0; e.setAttribute('role','button'); e.innerHTML='<span class="ico">'+ic+'</span><div class="meta"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></div>'; e.onclick=f; e.onkeydown=function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); f(); } }; m.appendChild(e); }
-    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW); mk(ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT);
+    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW); mk(ICSP,'Velocidade da internet','Speedtest da Ookla',openST); mk(ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT);
     if(H.DEV.some(function(d){ return d.kind==='cam'; })) mk(H.ICO.cam,'Câmaras','Ver em direto',H.openCams);
     drawRoom(); }
   function drawSide(d0){ $('hs_c').textContent=p2(d0.getHours())+':'+p2(d0.getMinutes()); var dn=DIAS[d0.getDay()]; $('hs_d').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]; $('hs_g').textContent=greet();

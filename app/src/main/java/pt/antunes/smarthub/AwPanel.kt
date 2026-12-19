@@ -22,10 +22,12 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
 
     val isOpen get() = box != null
     private var sideMode = false
+    private var proxyOn = true
 
     @SuppressLint("SetJavaScriptEnabled")
     fun open(url: String) {
         if (box != null) return
+        proxyOn = url.contains("awdigital.pt")   // o teste de velocidade vai direto à rede, para medir bem
         onOpen()                            // as câmaras param enquanto se vê televisão
         // no tablet deitado, o AWplayer ocupa só a parte da direita: o painel da casa (relógio, tempo, botões) continua à vista
         val dm = act.resources.displayMetrics
@@ -62,7 +64,7 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
             }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val h = r.url.host ?: return false
-                return !(h.endsWith("awdigital.pt") || h.endsWith("firebaseapp.com") || h.endsWith("googleapis.com") || h.endsWith("google.com"))
+                return !(h.endsWith("awdigital.pt") || h.endsWith("speedtest.net") || h.endsWith("ookla.com") || h.endsWith("firebaseapp.com") || h.endsWith("googleapis.com") || h.endsWith("google.com"))
             }
         }
         val cc = object : WebChromeClient() {
@@ -105,6 +107,7 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
     }
 
     private fun proxy(r: WebResourceRequest): WebResourceResponse? {
+        if (!proxyOn) return null
         val u = r.url; val h = u.host ?: return null
         if (r.method != "GET" || !(u.scheme == "http" || u.scheme == "https")) return null
         if (h.endsWith("awdigital.pt") || h.contains("google") || h.contains("gstatic") || h.contains("firebase") || h.contains("jsdelivr") || h.contains("cloudflare")) return null
