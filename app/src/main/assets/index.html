@@ -556,8 +556,8 @@ body.light #home .nadd input{background:#fff;border-color:#dfe3dc}
 .vbar b{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:800 18px var(--font-body);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 body.light .vbar{background:#e6e9e3}
 .hmus .ph[hidden],.hmus img[hidden]{display:none}
-.wxin .hr{display:flex;gap:6px;overflow-x:auto;margin:14px 0 10px;padding-bottom:4px}
-.wxin .hr div{flex:none;width:58px;text-align:center;padding:10px 0;border-radius:14px;background:rgba(127,127,127,.08);font-size:12px;color:var(--mute)}
+.wxin .hr{display:flex;gap:4px;margin:14px 0 10px;padding-bottom:4px}
+.wxin .hr div{flex:1 1 0;min-width:0;text-align:center;padding:10px 0;border-radius:14px;font-size:12.5px;color:var(--fg);opacity:.85}.wxin .hr div:first-child{background:rgba(255,255,255,.12);opacity:1}.wxin .dy small{color:var(--fg)!important;opacity:.8}
 .wxin .hr div svg{width:24px;height:24px;color:var(--amber);display:block;margin:6px auto}
 .wxin .hr div b{display:block;color:var(--fg);font-size:15px}
 .wxin .dy{display:grid;grid-template-columns:80px 30px 1fr;gap:6px 10px;align-items:center;font-size:13.5px}
@@ -746,7 +746,6 @@ body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee
 body.light #home .kd{background:rgba(255,255,255,.75);border-color:rgba(0,0,0,.06)}body.light #home .kd small{color:#6c756f}
 
 /* ===== assistente em modo HUD (original do Smart Hub) ===== */
-body.hudon #vc{top:0;align-items:flex-end;background:radial-gradient(900px 600px at 50% 40%,rgba(14,34,40,.99),rgba(5,7,10,1));pointer-events:auto;flex-direction:column;justify-content:center}
 /* cartão da coluna */
 body.glass .spk{background:rgba(255,255,255,.065)!important;border-color:rgba(255,255,255,.12)!important}body.glass .spk-on,body.glass .spk-c button,body.glass .vrow{background:rgba(255,255,255,.07)}
 .spk{border-radius:20px;background:var(--tile);padding:14px;border:1px solid rgba(255,255,255,.06)}
@@ -826,23 +825,8 @@ body.light .enseg{background:#eef0ec}body.light .enseg button.on{background:#fff
 
 
 #vc .hud{display:none}
-body.hudon #vc .hud{display:flex;flex-direction:column;align-items:center;gap:14px;margin:auto auto 0}
-body.hudon #vc .hud svg{width:min(340px,42vh);height:min(340px,42vh)}
-body.hudon #vc .hud .hl{font:800 13px var(--font-body);letter-spacing:.42em;color:#7ff0dc}
-body.hudon #vc .hud .r1{transform-origin:200px 200px;animation:hspin 40s linear infinite}
-body.hudon #vc .hud .r2{transform-origin:200px 200px;animation:hspin 9s linear infinite}
-body.hudon #vc .hud .r3{transform-origin:200px 200px;animation:hspin 22s linear infinite reverse}
-body.hudon #vc .hud .r4{transform-origin:200px 200px;animation:hspin 6s linear infinite reverse}
-body.hudon #vc .hud .core{transform-origin:200px 200px;animation:hpulse 2.4s ease-in-out infinite}
-body.hudon #vc.on .hud .core{animation-duration:.9s}
-body.hudon #vc.on .hud .r2{animation-duration:3s}
 @keyframes hspin{to{transform:rotate(360deg)}}
 @keyframes hpulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.06);opacity:1}}
-body.hudon #vc .vb{margin:18px auto auto;background:rgba(10,22,26,.85);border:1px solid rgba(62,224,197,.35);width:min(680px,92vw)}
-body.hudon #vc .vt small{color:#7ff0dc;letter-spacing:.08em;text-transform:uppercase}
-body.hudon #vc .vt p{font-size:19px;color:#e9fffb}
-body.hudon #vc .orb{background:radial-gradient(circle at 35% 30%,#a6fff0,#3ee0c5 55%,#138a78);color:#03201b}
-@media (prefers-reduced-motion:reduce){body.hudon #vc .hud g,body.hudon #vc .hud .core{animation:none}}
 </style>
 
 <header id="top">
@@ -897,7 +881,6 @@ body.hudon #vc .orb{background:radial-gradient(circle at 35% 30%,#a6fff0,#3ee0c5
   <label style="margin-top:14px">Preço da eletricidade (€ por kWh, vem na fatura)<input id="cf_kwh" type="number" step="0.001" min="0" placeholder="0.17"></label>
   <label style="margin-top:14px">Chave da IA para perguntas livres (Groq, começa por gsk_)<input id="cf_groq" type="password" autocomplete="off" placeholder="cola aqui a chave"></label>
   <label style="margin-top:14px">Voz do assistente<select id="cf_voz"><option value="calma">Grave e calma</option><option value="normal">Normal</option><option value="rapida">Mais rápida</option></select></label>
-  <label style="margin-top:14px">Aspeto do assistente de voz<select id="cf_hud"><option value="hud">Ecrã inteiro futurista</option><option value="bar">Barra simples em baixo</option></select></label>
   <label style="margin-top:14px">Tema do início<select id="cf_theme"><option value="glass">Vidro (fotos desfocadas)</option><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático (claro de dia)</option></select></label>
   <label style="margin-top:14px">Desligar tudo automaticamente<select id="cf_off"><option value="">Nunca</option><option value="23">Às 23:00</option><option value="0">À meia-noite</option><option value="1">À 1:00</option><option value="2">Às 2:00</option></select></label>
   <label style="margin-top:14px">Qualidade do 3D<select id="cf_q"><option value="high">Alta</option><option value="low">Leve (tablets antigos)</option></select></label>
@@ -2210,7 +2193,7 @@ window.HUB={powers:function(){ var out=[], skip=[]; try{ skip=JSON.parse(localSt
     moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
     part:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5v1.2M3.8 8.6H2.6M4.9 5.4l.9.9M12.2 8a4.2 4.2 0 0 0-7.4 3"/><path d="M7.5 19h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 7.5 19z"/></svg>',
     cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7 18.5z"/></svg>',
-    fog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></svg>',
+    fog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13a4 4 0 0 1-.6-7.96A5 5 0 0 1 16 5.6 3.5 3.5 0 0 1 17.5 13z"/><path d="M4 17h12M8 20.5h12"/></svg>',
     rain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',
     storm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7 14z"/><path d="m12.5 15-2 3.5h3L11.5 22"/></svg>',
     snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>',
@@ -2730,7 +2713,6 @@ window.HUB={powers:function(){ var out=[], skip=[]; try{ skip=JSON.parse(localSt
   (function(){ var b=document.getElementById('cf_st'); if(b) b.onclick=function(){ var c=document.getElementById('cfg'); if(c) c.hidden=true; openST(); }; })();
   (function(){ var k=document.getElementById('cf_groq'); if(k){ k.value=lsg('casa3d-groq',''); k.onchange=function(){ lss('casa3d-groq',k.value.trim()); H.toast(k.value.trim()?'Chave guardada neste tablet':'Chave apagada'); }; }
     var v=document.getElementById('cf_voz'); function apv(){ var m=lsg('casa3d-voz','calma'), N=window.VoiceNative; if(N&&N.setStyle){ if(m==='calma') N.setStyle(0.82,0.95); else if(m==='rapida') N.setStyle(1.0,1.2); else N.setStyle(1.0,1.0); } } apv(); if(v){ v.value=lsg('casa3d-voz','calma'); v.onchange=function(){ lss('casa3d-voz',v.value); apv(); var N=window.VoiceNative; if(N&&N.speak) N.speak('Olá. Esta é a minha voz.'); }; } })();
-  (function(){ var sel=document.getElementById('cf_hud'); function ap(){ document.body.classList.toggle('hudon',lsg('casa3d-hud','hud')==='hud'); } ap(); if(sel){ sel.value=lsg('casa3d-hud','hud'); sel.onchange=function(){ lss('casa3d-hud',sel.value); ap(); }; } })();
   (function(){ var b=document.getElementById('cf_apps'); if(!b) return; b.onclick=function(){ var N=window.HubNative; if(N&&N.openApp&&(N.openApp('com.asus.launcher')||N.openApp('com.android.launcher3'))) return; H.toast('Não encontrei o ecrã de apps do tablet'); }; })();
 
   /* ---------- telemóveis e PCs com o KDE Connect ---------- */
