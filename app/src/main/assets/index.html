@@ -744,6 +744,27 @@ body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee
 .kpop.call{background:linear-gradient(135deg,#1f7a4a,#15502f);border-color:rgba(255,255,255,.25)}.kpop.call b{font-size:20px}
 .kpop.out{opacity:0;transform:translate(-50%,-12px)}
 body.light #home .kd{background:rgba(255,255,255,.75);border-color:rgba(0,0,0,.06)}body.light #home .kd small{color:#6c756f}
+
+/* ===== assistente em modo HUD (original do Smart Hub) ===== */
+body.hudon #vc{top:0;align-items:flex-end;background:radial-gradient(900px 600px at 50% 40%,rgba(14,34,40,.99),rgba(5,7,10,1));pointer-events:auto;flex-direction:column;justify-content:center}
+#vc .hud{display:none}
+body.hudon #vc .hud{display:flex;flex-direction:column;align-items:center;gap:14px;margin:auto auto 0}
+body.hudon #vc .hud svg{width:min(340px,42vh);height:min(340px,42vh)}
+body.hudon #vc .hud .hl{font:800 13px var(--font-body);letter-spacing:.42em;color:#7ff0dc}
+body.hudon #vc .hud .r1{transform-origin:200px 200px;animation:hspin 40s linear infinite}
+body.hudon #vc .hud .r2{transform-origin:200px 200px;animation:hspin 9s linear infinite}
+body.hudon #vc .hud .r3{transform-origin:200px 200px;animation:hspin 22s linear infinite reverse}
+body.hudon #vc .hud .r4{transform-origin:200px 200px;animation:hspin 6s linear infinite reverse}
+body.hudon #vc .hud .core{transform-origin:200px 200px;animation:hpulse 2.4s ease-in-out infinite}
+body.hudon #vc.on .hud .core{animation-duration:.9s}
+body.hudon #vc.on .hud .r2{animation-duration:3s}
+@keyframes hspin{to{transform:rotate(360deg)}}
+@keyframes hpulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+body.hudon #vc .vb{margin:18px auto auto;background:rgba(10,22,26,.85);border:1px solid rgba(62,224,197,.35);width:min(680px,92vw)}
+body.hudon #vc .vt small{color:#7ff0dc;letter-spacing:.08em;text-transform:uppercase}
+body.hudon #vc .vt p{font-size:19px;color:#e9fffb}
+body.hudon #vc .orb{background:radial-gradient(circle at 35% 30%,#a6fff0,#3ee0c5 55%,#138a78);color:#03201b}
+@media (prefers-reduced-motion:reduce){body.hudon #vc .hud g,body.hudon #vc .hud .core{animation:none}}
 </style>
 
 <header id="top">
@@ -796,6 +817,7 @@ body.light #home .kd{background:rgba(255,255,255,.75);border-color:rgba(0,0,0,.0
   <label style="margin-top:8px;display:flex;align-items:center;gap:10px"><input type="checkbox" id="cf_bta" style="width:auto"> Ligar a coluna quando a app abre</label>
   <p class="cfgp" style="margin-top:4px">Emparelha a coluna uma vez nas definições de Bluetooth do Android. A app liga-a só como coluna, por isso o microfone continua a ser o do tablet.</p>
   <label style="margin-top:14px">Preço da eletricidade (€ por kWh, vem na fatura)<input id="cf_kwh" type="number" step="0.001" min="0" placeholder="0.17"></label>
+  <label style="margin-top:14px">Aspeto do assistente de voz<select id="cf_hud"><option value="hud">Ecrã inteiro futurista</option><option value="bar">Barra simples em baixo</option></select></label>
   <label style="margin-top:14px">Tema do início<select id="cf_theme"><option value="glass">Vidro (fotos desfocadas)</option><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático (claro de dia)</option></select></label>
   <label style="margin-top:14px">Desligar tudo automaticamente<select id="cf_off"><option value="">Nunca</option><option value="23">Às 23:00</option><option value="0">À meia-noite</option><option value="1">À 1:00</option><option value="2">Às 2:00</option></select></label>
   <label style="margin-top:14px">Qualidade do 3D<select id="cf_q"><option value="high">Alta</option><option value="low">Leve (tablets antigos)</option></select></label>
@@ -2155,7 +2177,13 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
 
   /* ---------- voz ---------- */
   var vc=document.createElement('div'); vc.id='vc'; vc.hidden=true;
-  vc.innerHTML='<div class="vb" role="dialog" aria-label="Assistente"><button class="orb" type="button" aria-label="Falar outra vez">'+I.mic+'</button><div class="vt" aria-live="polite"><small id="vc_s">A ouvir…</small><p class="you" id="vc_y"></p><p id="vc_r">Diz, por exemplo: «acende a luz da sala», «modo cinema» ou «como está o tempo?»</p></div><button class="vx" type="button" aria-label="Fechar">×</button></div>';
+  vc.innerHTML='<div class="hud" aria-hidden="true"><svg viewBox="0 0 400 400"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee0c5"/><stop offset="1" stop-color="#f7c45a"/></linearGradient></defs>'
+    +'<g class="r1"><circle cx="200" cy="200" r="176" fill="none" stroke="url(#hg)" stroke-width="2" stroke-dasharray="4 10" opacity=".55"/></g>'
+    +'<g class="r2"><path d="M200 52a148 148 0 0 1 128 74" fill="none" stroke="#3ee0c5" stroke-width="6" stroke-linecap="round"/><path d="M328 274a148 148 0 0 1-128 74" fill="none" stroke="#3ee0c5" stroke-width="6" stroke-linecap="round" opacity=".7"/><path d="M72 274a148 148 0 0 1 0-148" fill="none" stroke="#f7c45a" stroke-width="6" stroke-linecap="round" opacity=".8"/></g>'
+    +'<g class="r3"><polygon points="200,92 293,146 293,254 200,308 107,254 107,146" fill="none" stroke="url(#hg)" stroke-width="2.5" opacity=".9"/></g>'
+    +'<g class="r4"><circle cx="200" cy="200" r="78" fill="none" stroke="#3ee0c5" stroke-width="1.5" stroke-dasharray="60 18" opacity=".8"/></g>'
+    +'<circle class="core" cx="200" cy="200" r="46" fill="url(#hg)" opacity=".92"/></svg><div class="hl">ASSISTENTE DA CASA</div></div>'
+    +'<div class="vb" role="dialog" aria-label="Assistente"><button class="orb" type="button" aria-label="Falar outra vez">'+I.mic+'</button><div class="vt" aria-live="polite"><small id="vc_s">A ouvir…</small><p class="you" id="vc_y"></p><p id="vc_r">Diz, por exemplo: «acende a luz da sala», «modo cinema» ou «como está o tempo?»</p></div><button class="vx" type="button" aria-label="Fechar">×</button></div>';
   document.body.appendChild(vc);
   var listening=false, vcT=0, WSR=window.SpeechRecognition||window.webkitSpeechRecognition, wsr=null;
   var canVoice=!!(VOI&&VOI.available&&VOI.available())||!!WSR;
@@ -2535,6 +2563,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   function awHook(){ if(window.__upd&&!window.__upd._aw){ updPrev=window.__upd; var f=function(m){ if(m&&m.type==='app_prog'){ if(m.p%25===0) H.toast('AWplayer: '+m.p+'%'); return; } if(m&&m.type==='app_done'){ H.toast('A instalar o AWplayer…'); return; } if(m&&m.type==='app_err'){ H.toast('Falhou o download do AWplayer'); return; } return updPrev(m); }; f._aw=1; window.__upd=f; } }
   setTimeout(awHook,2000);
   (function(){ var b=document.getElementById('cf_st'); if(b) b.onclick=function(){ var c=document.getElementById('cfg'); if(c) c.hidden=true; openST(); }; })();
+  (function(){ var sel=document.getElementById('cf_hud'); function ap(){ document.body.classList.toggle('hudon',lsg('casa3d-hud','hud')==='hud'); } ap(); if(sel){ sel.value=lsg('casa3d-hud','hud'); sel.onchange=function(){ lss('casa3d-hud',sel.value); ap(); }; } })();
   (function(){ var b=document.getElementById('cf_apps'); if(!b) return; b.onclick=function(){ var N=window.HubNative; if(N&&N.openApp&&(N.openApp('com.asus.launcher')||N.openApp('com.android.launcher3'))) return; H.toast('Não encontrei o ecrã de apps do tablet'); }; })();
 
   /* ---------- telemóveis e PCs com o KDE Connect ---------- */
