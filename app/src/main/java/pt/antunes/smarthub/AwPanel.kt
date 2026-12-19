@@ -42,34 +42,16 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
             loadWithOverviewMode = true; useWideViewPort = true
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)
+        // o site do AWplayer usa um service worker: os pedidos dele também passam pelo Android
+        if (android.os.Build.VERSION.SDK_INT >= 24) try {
+            ServiceWorkerController.getInstance().setServiceWorkerClient(object : ServiceWorkerClient() {
+                override fun shouldInterceptRequest(r: WebResourceRequest): WebResourceResponse? = proxy(r)
+            })
+        } catch (e: Exception) {}
         w.webViewClient = object : WebViewClient() {
             /* As listas de TV (Xtream/M3U) não deixam páginas web lê-las (CORS). Aqui o pedido é feito pelo Android
                e a resposta volta à página com autorização, como na app AWplayer. */
-            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
-                val u = r.url; val h = u.host ?: return null
-                if (r.method != "GET" || !(u.scheme == "http" || u.scheme == "https")) return null
-                if (h.endsWith("awdigital.pt") || h.contains("google") || h.contains("gstatic") || h.contains("firebase") || h.contains("jsdelivr") || h.contains("cloudflare")) return null
-                return try {
-                    var url = java.net.URL(u.toString()); var c: java.net.HttpURLConnection; var n = 0
-                    while (true) {
-                        c = url.openConnection() as java.net.HttpURLConnection
-                        c.connectTimeout = 15000; c.readTimeout = 30000; c.instanceFollowRedirects = false
-                        for ((k, value) in r.requestHeaders) if (!k.equals("Origin", true) && !k.equals("Referer", true)) c.setRequestProperty(k, value)
-                        val code = c.responseCode
-                        if (code in 300..399 && n++ < 5) { val loc = c.getHeaderField("Location") ?: break; url = java.net.URL(url, loc); c.disconnect(); continue }
-                        break
-                    }
-                    val code = c.responseCode
-                    val ct = c.contentType ?: "application/octet-stream"
-                    val mime = ct.substringBefore(';').trim()
-                    val cs = Regex("charset=([^;]+)").find(ct)?.groupValues?.get(1)?.trim()
-                    val hd = HashMap<String, String>()
-                    c.headerFields.forEach { (k, vs) -> if (k != null && vs.isNotEmpty() && !k.startsWith("Access-Control", true)) hd[k] = vs.joinToString(",") }
-                    hd["Access-Control-Allow-Origin"] = "*"
-                    val body = try { c.inputStream } catch (e: Exception) { c.errorStream ?: java.io.ByteArrayInputStream(ByteArray(0)) }
-                    WebResourceResponse(mime, cs, code, c.responseMessage?.ifBlank { "OK" } ?: "OK", hd, body)
-                } catch (e: Exception) { null }
-            }
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = proxy(r)
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val h = r.url.host ?: return false
                 return !(h.endsWith("awdigital.pt") || h.endsWith("firebaseapp.com") || h.endsWith("googleapis.com") || h.endsWith("google.com"))
@@ -112,6 +94,32 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
         root.removeView(b); box = null; wv = null; full = null; fullCb = null
         if (!sideMode) home.onResume(); onClose(); chrome = null
         home.evaluateJavascript("window.__awClosed&&window.__awClosed()", null)
+    }
+
+    private fun proxy(r: WebResourceRequest): WebResourceResponse? {
+        val u = r.url; val h = u.host ?: return null
+        if (r.method != "GET" || !(u.scheme == "http" || u.scheme == "https")) return null
+        if (h.endsWith("awdigital.pt") || h.contains("google") || h.contains("gstatic") || h.contains("firebase") || h.contains("jsdelivr") || h.contains("cloudflare")) return null
+        return try {
+            var url = java.net.URL(u.toString()); var c: java.net.HttpURLConnection; var n = 0
+            while (true) {
+                c = url.openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 15000; c.readTimeout = 30000; c.instanceFollowRedirects = false
+                for ((k, value) in r.requestHeaders) if (!k.equals("Origin", true) && !k.equals("Referer", true)) c.setRequestProperty(k, value)
+                val code = c.responseCode
+                if (code in 300..399 && n++ < 5) { val loc = c.getHeaderField("Location") ?: break; url = java.net.URL(url, loc); c.disconnect(); continue }
+                break
+            }
+            val code = c.responseCode
+            val ct = c.contentType ?: "application/octet-stream"
+            val mime = ct.substringBefore(';').trim()
+            val cs = Regex("charset=([^;]+)").find(ct)?.groupValues?.get(1)?.trim()
+            val hd = HashMap<String, String>()
+            c.headerFields.forEach { (k, vs) -> if (k != null && vs.isNotEmpty() && !k.startsWith("Access-Control", true)) hd[k] = vs.joinToString(",") }
+            hd["Access-Control-Allow-Origin"] = "*"
+            val body = try { c.inputStream } catch (e: Exception) { c.errorStream ?: java.io.ByteArrayInputStream(ByteArray(0)) }
+            WebResourceResponse(mime, cs, code, c.responseMessage?.ifBlank { "OK" } ?: "OK", hd, body)
+        } catch (e: Exception) { null }
     }
 
     fun pause() { wv?.onPause() }
