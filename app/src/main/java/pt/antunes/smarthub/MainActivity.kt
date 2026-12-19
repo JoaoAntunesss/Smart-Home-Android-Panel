@@ -16,6 +16,8 @@ import java.io.FileOutputStream
 import android.app.Activity
 import android.os.Bundle
 import android.view.View
+import android.view.KeyEvent
+import android.media.AudioManager
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -165,7 +167,27 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
 
     private fun photoDir(): File = File(getExternalFilesDir(null) ?: filesDir, "fotos").apply { mkdirs() }
 
+    private fun am(): AudioManager = getSystemService(AUDIO_SERVICE) as AudioManager
+    private fun volPct(): Int { val a = am(); val m = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1); return Math.round(a.getStreamVolume(AudioManager.STREAM_MUSIC) * 100f / m) }
+    private fun tellVol() { val p = volPct(); web.post { web.evaluateJavascript("window.__vol&&window.__vol($p)", null) } }
+
+    /** Botões físicos do volume: muda o volume do tablet e mostra a barra da própria app. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val k = event.keyCode
+        if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                try { am().adjustStreamVolume(AudioManager.STREAM_MUSIC, if (k == KeyEvent.KEYCODE_VOLUME_UP) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0) } catch (e: Exception) {}
+                tellVol()
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     inner class HubBridge {
+        /** volume do tablet (e da coluna Bluetooth ligada), em percentagem */
+        @JavascriptInterface fun getVol(): Int = try { volPct() } catch (e: Exception) { -1 }
+        @JavascriptInterface fun setVol(pct: Int) { try { val a = am(); val m = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC); a.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(pct.coerceIn(0, 100) * m / 100f), 0) } catch (e: Exception) {} }
         /** Fotografa a zona do ecrã onde está o vídeo (x, y, largura, altura em pixels CSS). */
         @JavascriptInterface fun snapshot(x: Int, y: Int, w: Int, h: Int) {
             runOnUiThread {

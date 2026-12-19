@@ -814,6 +814,20 @@ body.hmvc #vc .vb{pointer-events:auto}
 #hudm.boot .hm-l .pn:nth-child(1){animation-delay:.7s}#hudm.boot .hm-l .pn:nth-child(2){animation-delay:.82s}#hudm.boot .hm-l .pn:nth-child(3){animation-delay:.94s}#hudm.boot .hm-r .pn:nth-child(1){animation-delay:.76s}#hudm.boot .hm-r .pn:nth-child(2){animation-delay:.88s}#hudm.boot .hm-r .pn:nth-child(3){animation-delay:1s}
 @keyframes hmpn{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
 @keyframes hmfade{0%{opacity:0}100%{opacity:1}}
+/* volume do tablet */
+#volb{position:fixed;right:18px;top:50%;z-index:90;width:64px;height:280px;margin-top:-140px;border-radius:32px;background:rgba(18,20,26,.92);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:10px;opacity:0;transform:translateX(30px);transition:opacity .2s,transform .2s;pointer-events:none;color:#fff;font:700 13px system-ui}
+#volb.on{opacity:1;transform:none;pointer-events:auto}
+#volb .tr{position:relative;flex:1;width:14px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden;touch-action:none}
+#volb .tr i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#e9982e,#f8c75a);border-radius:7px}
+#volb svg{width:22px;height:22px;opacity:.85}
+body.hudview #volb{background:rgba(6,24,38,.95);border-color:rgba(90,210,255,.45);color:#cdf3ff}
+body.hudview #volb .tr i{background:linear-gradient(0deg,#29b6f6,#7ef0ff)}
+.vrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--tile);margin-top:8px}
+.vrow svg{width:20px;height:20px;flex:none;color:var(--amber)}
+.vrow input{flex:1;accent-color:#f2b134;height:28px}
+.vrow b{min-width:38px;text-align:right;font:700 13px system-ui}
+#hudm .vrow{background:rgba(10,40,60,.6);border:1px solid rgba(90,210,255,.3);border-radius:8px;padding:6px 10px}
+#hudm .vrow svg{color:#7ef0ff}#hudm .vrow input{accent-color:#3cc8ff}#hudm .vrow b{color:#cdf3ff}
 #vc .hud{display:none}
 body.hudon #vc .hud{display:flex;flex-direction:column;align-items:center;gap:14px;margin:auto auto 0}
 body.hudon #vc .hud svg{width:min(340px,42vh);height:min(340px,42vh)}
@@ -2461,6 +2475,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(pause){ H.sp('PUT',H.dq('/v1/me/player/pause')).then(function(r){ done(r,'Música em pausa.'); }); return 'A pausar…'; }
     if(next){ H.sp('POST',H.dq('/v1/me/player/next')).then(function(r){ done(r,'A passar à seguinte.'); }); return 'Seguinte…'; }
     if(prev){ H.sp('POST',H.dq('/v1/me/player/previous')).then(function(r){ done(r,'A voltar à anterior.'); }); return 'Anterior…'; }
+    if(vol&&/\b(tablet|coluna|aqui)\b/.test(t)&&window.HubNative&&HubNative.getVol){ var n0=words2num(t).match(/(\d{1,3})/), c0=HubNative.getVol(), v0=n0?+n0[1]:(/\b(sobe|aumenta|mais alto)\b/.test(t)?c0+15:/\b(baixa|diminui|mais baixo)\b/.test(t)?c0-15:c0); v0=volSet(v0); return 'Volume do tablet a '+v0+'%.'; }
     if(vol){ var n=words2num(t).match(/(\d{1,3})/); H.sp('GET','/v1/me/player').then(function(r){ var cur=(r.json&&r.json.device&&r.json.device.volume_percent!=null)?r.json.device.volume_percent:50,
         v=n?Math.min(100,+n[1]):(/\b(baixo|baixa|menos|desce)\b/.test(t)?cur-15:cur+15); v=Math.max(0,Math.min(100,v));
         H.sp('PUT',H.dq('/v1/me/player/volume?volume_percent='+v)).then(function(r2){ done(r2,'Volume a '+v+'%.'); }); }); return 'A mudar o volume…'; }
@@ -2574,7 +2589,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(TAB==='clima'){ var c=$('h_tc'), pw=H.power?H.power():{w:0,n:0}, hs=H.DEV.filter(function(d){ return d.kind==='heater'; });
       var w='<h2>Tempo</h2>'+(WX&&WX.current?wxHtml():'<p class="cfgp">Sem dados do tempo.</p>')+'<h2>Aquecimento</h2><div class="hgrid" id="h_th"></div>'+(pw.n?'<h2>Consumo · agora '+pw.w+' W</h2>'+pwChart():'');
       c.innerHTML=w; var g=$('h_th'); hs.forEach(function(d,i){ g.appendChild(tile(d,false,i,[])); }); }
-    if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var g=document.createElement('div'); g.className='hgrid'; var br=btRow(); if(br) g.appendChild(br); var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); var ot=document.createElement('div'); ot.className='row'; ot.tabIndex=0; ot.setAttribute('role','button'); ot.innerHTML='<span class="ico">'+ICYT+'</span><div class="meta"><b>YouTube Music</b><small>Abre no OuterTune, sem anúncios</small></div>'; ot.onclick=openOT; g.appendChild(ot); tm.appendChild(g); musPoll(); }
+    if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var vr=volRow(); if(vr) tm.insertAdjacentHTML('beforeend',vr); var g=document.createElement('div'); g.className='hgrid'; var br=btRow(); if(br) g.appendChild(br); var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); var ot=document.createElement('div'); ot.className='row'; ot.tabIndex=0; ot.setAttribute('role','button'); ot.innerHTML='<span class="ico">'+ICYT+'</span><div class="meta"><b>YouTube Music</b><small>Abre no OuterTune, sem anúncios</small></div>'; ot.onclick=openOT; g.appendChild(ot); tm.appendChild(g); musPoll(); }
   }
   /* ---------- gráfico do consumo das últimas 24 horas (tomadas com medição) ---------- */
   function kwhP(){ var v=parseFloat(lsg('casa3d-kwh','0.17')); return isFinite(v)&&v>0?v:0.17; }
@@ -2642,6 +2657,20 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   var OTP='com.dd3boh.outertune', ICYT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M11 10.3v3.4l2.8-1.7z" fill="currentColor"/></svg>';
   function openOT(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp(OTP)){ if(!N.openApp(OTP)) H.toast('Não deu para abrir o OuterTune'); return; } H.toast('Instala o OuterTune neste tablet para ouvir o YouTube Music'); }
   var ICSP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/></svg>';
+  /* ---------- volume do tablet: barra própria (botões físicos) e controlo na app ---------- */
+  var ICVOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var volEl=null, volHide=0;
+  function volGet(){ var N=window.HubNative; return N&&N.getVol?N.getVol():-1; }
+  function volSet(p){ p=Math.max(0,Math.min(100,Math.round(p))); var N=window.HubNative; if(N&&N.setVol) N.setVol(p); volShow(p,true); syncVolRows(p); return p; }
+  function syncVolRows(p){ document.querySelectorAll('.vrow').forEach(function(r){ var i=r.querySelector('input'); if(document.activeElement!==i) i.value=p; r.querySelector('b').textContent=p+'%'; }); }
+  function volShow(p,quiet){ if(!volEl){ volEl=document.createElement('div'); volEl.id='volb'; volEl.innerHTML='<b></b><div class="tr"><i></i></div>'+ICVOL; document.body.appendChild(volEl);
+      var tr=volEl.querySelector('.tr'); function at(e){ var r=tr.getBoundingClientRect(), y=(e.touches?e.touches[0]:e).clientY; volSet((r.bottom-y)/r.height*100); }
+      tr.addEventListener('pointerdown',function(e){ tr.setPointerCapture(e.pointerId); at(e); tr.onpointermove=at; }); tr.addEventListener('pointerup',function(){ tr.onpointermove=null; }); }
+    document.body.classList.toggle('hudview',!!(window.__hud&&window.__hud.isOn()));
+    volEl.querySelector('b').textContent=p; volEl.querySelector('.tr i').style.height=p+'%'; volEl.classList.add('on'); clearTimeout(volHide); volHide=setTimeout(function(){ volEl.classList.remove('on'); },2200); }
+  window.__vol=function(p){ volShow(p); syncVolRows(p); };
+  function volRow(){ var v=volGet(); if(v<0) return ''; return '<div class="vrow">'+ICVOL+'<input type="range" min="0" max="100" value="'+v+'" aria-label="Volume do tablet"><b>'+v+'%</b></div>'; }
+  document.addEventListener('input',function(e){ var r=e.target.closest&&e.target.closest('.vrow'); if(r) volSet(+e.target.value); });
   /* ---------- Modo HUD: vista alternativa, com anéis animados e painéis ao vivo ---------- */
   var hudEl=null, hudT=0, hudBt=0, hudPrev={}, hudLv=0;
   function countUp(root){ root.querySelectorAll('[data-cu]').forEach(function(el){ var k=el.dataset.cu, v=+el.dataset.v, from=hudPrev[k]; hudPrev[k]=v; if(from===undefined) from=0; if(from===v){ el.textContent=v; return; }
@@ -2683,7 +2712,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(WX&&WX.hourly){ var i0=WX.hourly.time.findIndex(function(t){ return new Date(t)>d; }); if(i0>=0) for(var i=i0;i<i0+5&&i<WX.hourly.time.length;i+=1) hr+='<div class="li"><span>'+new Date(WX.hourly.time[i]).getHours()+'h</span><span>'+Math.round(WX.hourly.temperature_2m[i])+'°</span></div>'; }
     var m=window.__mus&&window.__mus.get?window.__mus.get():null, N=window.__notes?window.__notes.list():[];
     var R='<div class="pn"><h4>Exterior</h4><div class="big">'+(W?'<span data-cu="t" data-v="'+Math.round(W.temperature_2m)+'">'+(hudPrev.t!=null?hudPrev.t:0)+'</span>°':'--')+'</div>'+hr+'</div>'
-      +'<div class="pn"><h4>A tocar</h4>'+(m&&m.title?'<div style="color:#e6fbff;font-weight:700">'+esc(m.title)+'</div><div class="sm">'+esc(m.artist||'')+'</div>':'<div class="sm">Nada a tocar.</div>')+'<div class="np"><button data-m="prev">⏮</button><button data-m="pp">'+(m&&m.playing?'⏸':'▶')+'</button><button data-m="next">⏭</button></div></div>'
+      +'<div class="pn"><h4>A tocar</h4>'+(m&&m.title?'<div style="color:#e6fbff;font-weight:700">'+esc(m.title)+'</div><div class="sm">'+esc(m.artist||'')+'</div>':'<div class="sm">Nada a tocar.</div>')+'<div class="np"><button data-m="prev">⏮</button><button data-m="pp">'+(m&&m.playing?'⏸':'▶')+'</button><button data-m="next">⏭</button></div>'+volRow()+'</div>'
       +'<div class="pn"><h4>Avisos da casa</h4>'+(N.slice(0,3).map(function(x){ return '<div class="li"><span>'+esc(x.t)+'</span><span>'+esc(x.d||'')+'</span></div>'; }).join('')||'<div class="sm">Sem avisos.</div>')+'</div>';
     hudEl.querySelector('.hm-r').innerHTML=R; countUp(hudEl);
     hudEl.querySelector('.hm-bot b').textContent=off?(off+(off>1?' DISPOSITIVOS SEM LIGAÇÃO':' DISPOSITIVO SEM LIGAÇÃO')):'CASA EM ORDEM · '+on.length+' LIGADOS';
@@ -2796,7 +2825,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
       n.addEventListener('click',function(e){ var bt=e.target.closest('button'); if(bt&&!bt.classList.contains('wide')&&window.HubNative&&HubNative.isAwOpen&&HubNative.isAwOpen()) HubNative.closeAw(); },true);
       nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',H.openSp);
       nb(ICYT,'YouTube Music',openOT); nb(ICAW,'AWplayer · filmes e séries',openAW,'wide');
-      nb(I.mic,'Falar com a casa',listen,'wide'); } }
+      nb(I.mic,'Falar com a casa',listen,'wide'); var vr=volRow(); if(vr) n.insertAdjacentHTML('beforebegin',vr); } }
   function openRoom(k){ roomOpen=k; drawRoom(); }
   function drawRoom(){ var k=roomOpen, el=$('hroom'); if(!k){ el.hidden=true; return; } el.hidden=false;
     var ds=H.DEV.filter(function(d){ return (d.room===k||d.room2===k)&&d.kind!=='cam'; });
