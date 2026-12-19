@@ -21,11 +21,17 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
     private var fullCb: WebChromeClient.CustomViewCallback? = null
 
     val isOpen get() = box != null
+    private var sideMode = false
 
     @SuppressLint("SetJavaScriptEnabled")
     fun open(url: String) {
         if (box != null) return
-        home.onPause(); onOpen()            // a casa e as câmaras ficam paradas enquanto se vê televisão
+        onOpen()                            // as câmaras param enquanto se vê televisão
+        // no tablet deitado, o AWplayer ocupa só a parte da direita: o painel da casa (relógio, tempo, botões) continua à vista
+        val dm = act.resources.displayMetrics
+        val side = if (dm.widthPixels / dm.density >= 880 && dm.widthPixels > dm.heightPixels) (300 * dm.density).toInt() else 0
+        if (side == 0) home.onPause()
+        sideMode = side > 0
         val b = FrameLayout(act); b.setBackgroundColor(Color.BLACK)
         val w = WebView(act)
         w.setBackgroundColor(Color.BLACK)
@@ -59,7 +65,7 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
             contentDescription = "Fechar o AWplayer"
         }
         b.addView(x)
-        root.addView(b, FrameLayout.LayoutParams(-1, -1))
+        root.addView(b, FrameLayout.LayoutParams(-1, -1).apply { leftMargin = side })
         box = b; wv = w
         w.loadUrl(url)
     }
@@ -77,7 +83,7 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
         val b = box ?: return
         try { wv?.let { it.stopLoading(); it.loadUrl("about:blank"); b.removeView(it); it.destroy() } } catch (e: Exception) {}
         root.removeView(b); box = null; wv = null; full = null; fullCb = null
-        home.onResume(); onClose(); chrome = null
+        if (!sideMode) home.onResume(); onClose(); chrome = null
         home.evaluateJavascript("window.__awClosed&&window.__awClosed()", null)
     }
 

@@ -200,6 +200,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             if (!url.startsWith("https://player.awdigital.pt")) return
             runOnUiThread { aw.open(url) }
         }
+        @JavascriptInterface fun closeAw() { runOnUiThread { aw.close() } }
+        @JavascriptInterface fun isAwOpen(): Boolean = aw.isOpen
         @JavascriptInterface fun hasApp(pkg: String): Boolean = try { packageManager.getPackageInfo(pkg, 0); true } catch (e: Exception) { false }
         @JavascriptInterface fun openApp(pkg: String): Boolean = try {
             val i = packageManager.getLaunchIntentForPackage(pkg) ?: packageManager.getLeanbackLaunchIntentForPackage(pkg)

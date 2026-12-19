@@ -2390,7 +2390,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   /* ---------- AWplayer (app de filmes, séries e TV do João) ---------- */
   var AWP='com.antunes.player', AWURL='https://github.com/JoaoAntunesss/AntunesPlayer/releases/download/latest/AntunesPlayer.apk';
   var ICAW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M10 9.2v4.6l4-2.3z" fill="currentColor"/><path d="M8 21h8"/></svg>';
-  function openAW(){ var N=window.HubNative; if(N&&N.openAw){ N.openAw('https://player.awdigital.pt/'); return; } if(N&&N.hasApp&&N.hasApp(AWP)){ if(!N.openApp(AWP)) H.toast('Não deu para abrir o AWplayer'); return; }
+  function openAW(){ var N=window.HubNative; if(N&&N.openAw){ if(N.isAwOpen&&N.isAwOpen()){ N.closeAw(); return; } N.openAw('https://player.awdigital.pt/'); return; } if(N&&N.hasApp&&N.hasApp(AWP)){ if(!N.openApp(AWP)) H.toast('Não deu para abrir o AWplayer'); return; }
     var U=window.UpdNative; if(!U||!U.installApp){ H.toast('O AWplayer não está instalado neste tablet'); return; }
     H.toast('A descarregar o AWplayer…'); U.installApp(AWURL); }
   var OTP='com.dd3boh.outertune', ICYT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M11 10.3v3.4l2.8-1.7z" fill="currentColor"/></svg>';
@@ -2463,6 +2463,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
       +(pl?'<div>Tomadas ligadas<b>'+pl+'</b></div>':'')+(pw.n?'<div>Consumo agora<b class="'+(pw.w>1500?'amb':'')+'">'+pw.w+' W'+(pw.w>0?' · '+(pw.w/1000*kwhP()).toFixed(2).replace('.',',')+' €/h':'')+'</b></div>':'')+(cam?'<div>Câmaras<b>'+cam+'</b></div>':'')
       +(window.TuyaNative?(function(){ var tc={}; try{ tc=JSON.parse(TuyaNative.getConfig()); }catch(e){} var ok=tc.id&&tc.hasSecret&&tc.uid; return '<div>Ligação<b><i class="'+(!ok?'w':cd?'w':'')+'"></i>'+(!ok?'Tuya por configurar':cd?'rede de casa':'nuvem Tuya')+'</b></div>'; })():'');
     var n=$('hs_n'); if(!n.children.length){ function nb(ic,t,f,cls){ var b=document.createElement('button'); b.type='button'; if(cls) b.className=cls; b.innerHTML=ic+'<span>'+esc(t)+'</span>'; b.onclick=f; n.appendChild(b); }
+      n.addEventListener('click',function(e){ var bt=e.target.closest('button'); if(bt&&!bt.classList.contains('wide')&&window.HubNative&&HubNative.isAwOpen&&HubNative.isAwOpen()) HubNative.closeAw(); },true);
       nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',H.openSp);
       nb(ICYT,'YouTube Music',openOT); nb(ICAW,'AWplayer · filmes e séries',openAW,'wide');
       nb(I.mic,'Falar com a casa',listen,'wide'); } }
