@@ -188,11 +188,11 @@ final class AtvClient {
                 while (running) {
                     Pb.Msg m = Pb.parse(Pb.read(in));
                     if (m.has(1)) {
-                        Pb.send(remoteOut, new Pb().msg(1, new Pb().num(1, 622).msg(2, new Pb()
+                        Pb.send(remoteOut, new Pb().msg(1, new Pb().num(1, 614).msg(2, new Pb()
                                 .str(1, Build.MODEL).str(2, Build.MANUFACTURER).num(3, 1).str(4, "1")
                                 .str(5, "atvremote").str(6, "1.0.0"))));
                     } else if (m.has(2)) {
-                        Pb.send(remoteOut, new Pb().msg(2, new Pb().num(1, 622)));
+                        Pb.send(remoteOut, new Pb().msg(2, new Pb().num(1, 614)));
                         listener.onState("Ligado", true);
                     } else if (m.has(8)) {
                         Pb.Msg p = m.sub(8);
