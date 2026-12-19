@@ -701,6 +701,34 @@ body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee
 #amb .anp button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center}
 #amb .anp button.big{width:60px;height:60px;background:#fff;color:#111}
 #amb .anp svg{width:22px;height:22px}
+
+/* ===== painel de uma luz, estilo Casa da Apple ===== */
+@media (min-width:880px) and (orientation:landscape){
+  #dtbox.cfgbox:not(.tvd){width:min(860px,92vw);max-width:none;padding:24px 26px 22px;border-radius:30px}
+  #dtbox:not(.tvd) #dt_b{display:grid;grid-template-columns:190px 1fr;column-gap:28px;align-items:start}
+  #dtbox:not(.tvd) #dt_b>.vsec{grid-column:1;grid-row:1 / span 8;align-items:center!important}
+  #dtbox:not(.tvd) #dt_b>.vsec h4{justify-content:center;gap:8px}
+  #dtbox:not(.tvd) #dt_b>*:not(.vsec){grid-column:2}
+  #dtbox .vbar{width:150px;height:330px;border-radius:40px}
+  #dtbox .vbar b{font-size:22px}
+}
+#dtbox .dthead h2{font:800 22px var(--font-body);letter-spacing:-.01em}
+#dtbox .dtp{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:22px;background:rgba(255,255,255,.06);margin:14px 0 6px}
+#dtbox .dtp .pwr{width:52px;height:52px;border-radius:50%}
+#dtbox .dtp .pwr.on{background:linear-gradient(145deg,#f9cd63,#ee9a2c);color:#fff;box-shadow:0 8px 18px -8px rgba(238,154,44,.9)}
+#dtbox .dsec{margin-top:18px}
+#dtbox .dsec h4{font:700 13px var(--font-body);letter-spacing:.02em;text-transform:none;color:rgba(244,241,234,.7)}
+#dtbox .sl{height:34px}
+#dtbox .sl::-webkit-slider-runnable-track{height:18px;border-radius:9px}
+#dtbox .sl::-webkit-slider-thumb{width:26px;height:26px;margin-top:-4px;border:3px solid #fff;background:transparent}
+#dtbox .sw8{display:grid;grid-template-columns:repeat(8,minmax(0,46px));justify-content:space-between;gap:10px;margin-top:12px}
+#dtbox .sw8 button{width:100%;aspect-ratio:1;height:auto;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+#dtbox .sw8 button:active{transform:scale(.92)}
+#dtbox .wpre{display:flex;gap:10px;margin-top:12px}
+#dtbox .wpre button{flex:1;display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:inherit;font:700 14px var(--font-body)}
+#dtbox .wpre button i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+#dtbox .wpre button.on{border-color:#f7c45a;background:rgba(247,196,90,.14)}
+#dtbox .tch .tchip{border-radius:14px;height:42px}
 </style>
 
 <header id="top">
@@ -1730,10 +1758,11 @@ function renderDetail(){
   capsOf(d).then(function(c){
     if(dtId!==d.id) return; var b=document.getElementById('dt_b'), any=false;
     if(c.bri){ any=true; b.appendChild(secSlider('Brilho','r_b',1,100,s.bri==null?100:s.bri,'linear-gradient(90deg,#3a3d48,#f2b134)','%',function(v){ s.bri=v; applyLook(d.id); save(); },function(){ pushBri(d,c); })); }
-    if(c.kel){ any=true; b.appendChild(secSlider('Branco · quente ↔ frio','r_k',0,100,s.kel==null?30:s.kel,'linear-gradient(90deg,#ffb35a,#fff4e0,#cfe4ff)','',function(v){ s.mode='white'; s.kel=v; applyLook(d.id); save(); },function(){ pushKel(d,c); })); }
-    if(c.col){ any=true; var sc=secSlider('Cor','r_h',0,360,s.hue==null?30:s.hue,'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)','',function(v){ s.mode='colour'; s.sat=1; s.hue=v; applyLook(d.id); save(); },function(){ pushHue(d,c); });
+    if(c.kel){ any=true; var sk=secSlider('Luz branca','r_k',0,100,s.kel==null?30:s.kel,'linear-gradient(90deg,#ffb35a,#fff4e0,#cfe4ff)','',function(v){ s.mode='white'; s.kel=v; applyLook(d.id); save(); dtTint(s); },function(){ pushKel(d,c); });
+      var wp=document.createElement('div'); wp.className='wpre'; [['Quente',0,'#ffc27a'],['Natural',45,'#fff1d6'],['Fria',100,'#d6e8ff']].forEach(function(w){ var bt=document.createElement('button'); bt.type='button'; bt.className=(s.mode!=='colour'&&Math.abs((s.kel==null?30:s.kel)-w[1])<15)?'on':''; bt.innerHTML='<i style="background:'+w[2]+'"></i>'+w[0]; bt.onclick=function(){ s.mode='white'; s.kel=w[1]; var r=document.getElementById('r_k'); if(r) r.value=w[1]; applyLook(d.id); save(); pushKel(d,c); dtTint(s); [].forEach.call(wp.children,function(x){ x.className=''; }); bt.className='on'; }; wp.appendChild(bt); }); sk.appendChild(wp); b.appendChild(sk); }
+    if(c.col){ any=true; var sc=secSlider('Cor','r_h',0,360,s.hue==null?30:s.hue,'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)','',function(v){ s.mode='colour'; s.sat=1; s.hue=v; applyLook(d.id); save(); dtTint(s); },function(){ pushHue(d,c); });
       var sw=document.createElement('div'); sw.className='sw8';
-      [0,30,60,130,175,215,275,325].forEach(function(h){ var bt=document.createElement('button'); bt.type='button'; bt.setAttribute('aria-label','Cor '+h); bt.style.background='hsl('+h+',100%,50%)'; bt.onclick=function(){ s.mode='colour'; s.sat=1; s.hue=h; applyLook(d.id); save(); var r=document.getElementById('r_h'); if(r) r.value=h; pushHue(d,c); }; sw.appendChild(bt); });
+      [0,30,60,130,175,215,275,325].forEach(function(h){ var bt=document.createElement('button'); bt.type='button'; bt.setAttribute('aria-label','Cor '+h); bt.style.background='hsl('+h+',100%,50%)'; bt.onclick=function(){ s.mode='colour'; s.sat=1; s.hue=h; applyLook(d.id); save(); dtTint(s); [].forEach.call(sw.children,function(x){ x.style.borderColor='transparent'; }); bt.style.borderColor='#fff'; var r=document.getElementById('r_h'); if(r) r.value=h; pushHue(d,c); }; sw.appendChild(bt); });
       sc.appendChild(sw); b.appendChild(sc); }
     if(c.tset){ any=true; b.appendChild(secHeat(d,c)); }
     if(c.mode&&c.mode.length){ any=true; var sm=document.createElement('div'); sm.className='dsec'; sm.innerHTML='<h4><span>Modo</span></h4>'; var tc=document.createElement('div'); tc.className='tch';
@@ -1741,10 +1770,15 @@ function renderDetail(){
       c.mode.forEach(function(mv){ var bt=document.createElement('button'); bt.type='button'; bt.className='tchip'+(cur===mv?' on':''); bt.textContent=MODEN[mv]||mv; bt.onclick=function(){ s.hmode=mv; save(); tsend(d.id,[{code:'mode',value:mv}]); renderDetail(); }; tc.appendChild(bt); }); sm.appendChild(tc); b.appendChild(sm); }
     if(c.cd||c.cds){ any=true; b.appendChild(secTimer(d,c)); }
     if(!any){ var n=document.createElement('p'); n.className='mut'; n.style.marginTop='16px'; n.textContent='Este aparelho só tem interruptor.'; b.appendChild(n); }
-    removeBtn(d,b);
+    removeBtn(d,b); dtTint(s);
     tickTimers();
   });
 }
+/* a barra de brilho fica da cor da luz */
+function dtTint(s){ var i=document.querySelector('#dtbox .vbar i'); if(!i) return; var c;
+  if(s.mode==='colour'&&s.hue!=null) c='linear-gradient(0deg,hsl('+s.hue+',90%,42%),hsl('+s.hue+',100%,68%))';
+  else { var k=s.kel==null?30:s.kel; c='linear-gradient(0deg,'+(k<35?'#e89a3c,#ffd08a':k<70?'#e6c38f,#fff3dc':'#9fbfe6,#e8f2ff')+')'; }
+  i.style.background=c; }
 function secSlider(title,id,mn,mx,val,trk,unit,onInput,onChange){
   var sec=document.createElement('div'); sec.className='dsec';
   sec.innerHTML='<h4><span>'+title+'</span><span id="'+id+'_v">'+(unit?val+unit:'')+'</span></h4><input class="sl" id="'+id+'" type="range" min="'+mn+'" max="'+mx+'" value="'+val+'" aria-label="'+title+'">';
