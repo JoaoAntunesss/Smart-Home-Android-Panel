@@ -97,6 +97,9 @@ class VoiceBridge(private val act: Activity, private val web: WebView) : TextToS
     /** Cala a voz já (botão ✕, tocar no microfone outra vez). */
     @JavascriptInterface fun shutUp() { try { tts.stop() } catch (e: Exception) {} }
 
+    /** tom e velocidade da voz (definições: grave e calma, normal, mais rápida) */
+    @JavascriptInterface fun setStyle(pitch: Float, rate: Float) { try { tts.setPitch(pitch.coerceIn(0.5f, 2f)); tts.setSpeechRate(rate.coerceIn(0.5f, 2f)) } catch (e: Exception) {} }
+
     fun destroy() { try { sr?.destroy(); tts.shutdown() } catch (e: Exception) {} }
 
     companion object { const val REQ_MIC = 77 }

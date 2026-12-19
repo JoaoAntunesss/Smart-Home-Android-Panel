@@ -817,6 +817,8 @@ body.hudon #vc .orb{background:radial-gradient(circle at 35% 30%,#a6fff0,#3ee0c5
   <label style="margin-top:8px;display:flex;align-items:center;gap:10px"><input type="checkbox" id="cf_bta" style="width:auto"> Ligar a coluna quando a app abre</label>
   <p class="cfgp" style="margin-top:4px">Emparelha a coluna uma vez nas definições de Bluetooth do Android. A app liga-a só como coluna, por isso o microfone continua a ser o do tablet.</p>
   <label style="margin-top:14px">Preço da eletricidade (€ por kWh, vem na fatura)<input id="cf_kwh" type="number" step="0.001" min="0" placeholder="0.17"></label>
+  <label style="margin-top:14px">Chave da IA para perguntas livres (Groq, começa por gsk_)<input id="cf_groq" type="password" autocomplete="off" placeholder="cola aqui a chave"></label>
+  <label style="margin-top:14px">Voz do assistente<select id="cf_voz"><option value="calma">Grave e calma</option><option value="normal">Normal</option><option value="rapida">Mais rápida</option></select></label>
   <label style="margin-top:14px">Aspeto do assistente de voz<select id="cf_hud"><option value="hud">Ecrã inteiro futurista</option><option value="bar">Barra simples em baixo</option></select></label>
   <label style="margin-top:14px">Tema do início<select id="cf_theme"><option value="glass">Vidro (fotos desfocadas)</option><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático (claro de dia)</option></select></label>
   <label style="margin-top:14px">Desligar tudo automaticamente<select id="cf_off"><option value="">Nunca</option><option value="23">Às 23:00</option><option value="0">À meia-noite</option><option value="1">À 1:00</option><option value="2">Às 2:00</option></select></label>
@@ -2230,8 +2232,23 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     var n=on.slice(0,5).map(function(d){ return d.name.toLowerCase()+' ('+H.R[d.room].n.toLowerCase()+')'; }); return (on.length===1?'Está ligado: ':'Estão ligados '+on.length+' aparelhos: ')+n.join(', ')+(on.length>5?' e mais '+(on.length-5):'')+'.'; }
   function handle(alts){
     for(var i=0;i<alts.length;i++){ var r=intent(nrm(alts[i])); if(r){ reply(r); return; } }
+    if(aiKey()){ setVc('A pensar…',null,null); askAI(alts[0]).then(function(r){ reply(r); },function(e){ reply(e&&e.message?e.message:'Não consegui falar com a IA agora.'); }); return; }
     reply('Não percebi «'+alts[0]+'». Experimenta «apaga as luzes da sala» ou «modo noite».');
   }
+  /* ---------- perguntas livres: IA (Groq), com o estado da casa, e pode mandar comandos da casa ---------- */
+  function aiKey(){ return (lsg('casa3d-groq','')||'').trim(); }
+  var aiModel='', aiHist=[];
+  function aiPick(){ if(aiModel) return Promise.resolve(aiModel); return fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+aiKey()}}).then(function(r){ return r.json(); }).then(function(j){ var ids=(j.data||[]).map(function(m){ return m.id; }); aiModel=['llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b','llama-3.1-8b-instant'].filter(function(m){ return ids.indexOf(m)>=0; })[0]||ids.filter(function(m){ return !/whisper|guard|tts|vision/.test(m); })[0]||'llama-3.1-8b-instant'; return aiModel; }); }
+  function houseState(){ try{ var H2=window.HUB, on=H2.DEV.filter(function(d){ return H2.st[d.id]&&H2.st[d.id].on; }).map(function(d){ return d.name+' ('+H2.R[d.room].n+')'; }); var pw=H2.power?H2.power():{w:0};
+      var w=WX&&WX.current?Math.round(WX.current.temperature_2m)+' graus lá fora':''; var N=window.__notes?window.__notes.list().map(function(x){ return x.t+(x.d?' ('+x.d+')':''); }):[];
+      return 'Agora: '+new Date().toLocaleString('pt-PT')+'. Ligados: '+(on.join(', ')||'nada')+'. Consumo das tomadas: '+pw.w+' W. '+w+'. Avisos da casa: '+(N.join('; ')||'nenhum')+'.'; }catch(e){ return ''; } }
+  function askAI(q){ return aiPick().then(function(model){ var sys='És o assistente de voz de uma casa em Portugal, num tablet. Responde SEMPRE em português de Portugal, em uma ou duas frases curtas, sem listas nem emojis, porque a resposta é lida em voz alta. '+houseState()+' Se o pedido for uma ação na casa, responde só com JSON {"cmd":"comando simples em português, como acende a luz da sala, apaga tudo, modo cinema, liga o aquecedor a 21, põe música","say":"frase curta"}. Caso contrário responde só com texto.';
+      aiHist.push({role:'user',content:q}); aiHist=aiHist.slice(-6);
+      return fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+aiKey()},body:JSON.stringify({model:model,temperature:0.4,max_tokens:220,messages:[{role:'system',content:sys}].concat(aiHist)})}); })
+    .then(function(r){ if(r.status===401||r.status===403) throw new Error('A chave da IA não é válida. Vê nas definições.'); if(r.status===429) throw new Error('Muitas perguntas seguidas. Espera um minuto.'); return r.json(); })
+    .then(function(j){ var t=((j.choices||[])[0]||{}).message; t=t&&t.content?String(t.content).trim():''; aiHist.push({role:'assistant',content:t}); var m=t.match(/\{[\s\S]*"cmd"[\s\S]*\}/);
+      if(m){ try{ var o=JSON.parse(m[0]), r2=intent(nrm(o.cmd||'')); return r2?(o.say||r2):(o.say||'Não consegui fazer isso.'); }catch(e){} }
+      return t.replace(/[*#_`]/g,'')||'Não tenho resposta para isso.'; }); }
   function intent(t){
     if(!t) return null; poke();
     var on=/\b(acende|acender|acenda|liga|ligar|ligue|ativa|ativar|abre)\b/.test(t), off=/\b(apaga|apagar|apague|desliga|desligar|desligue|desativa|fecha)\b/.test(t);
@@ -2563,6 +2580,8 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   function awHook(){ if(window.__upd&&!window.__upd._aw){ updPrev=window.__upd; var f=function(m){ if(m&&m.type==='app_prog'){ if(m.p%25===0) H.toast('AWplayer: '+m.p+'%'); return; } if(m&&m.type==='app_done'){ H.toast('A instalar o AWplayer…'); return; } if(m&&m.type==='app_err'){ H.toast('Falhou o download do AWplayer'); return; } return updPrev(m); }; f._aw=1; window.__upd=f; } }
   setTimeout(awHook,2000);
   (function(){ var b=document.getElementById('cf_st'); if(b) b.onclick=function(){ var c=document.getElementById('cfg'); if(c) c.hidden=true; openST(); }; })();
+  (function(){ var k=document.getElementById('cf_groq'); if(k){ k.value=lsg('casa3d-groq',''); k.onchange=function(){ lss('casa3d-groq',k.value.trim()); H.toast(k.value.trim()?'Chave guardada neste tablet':'Chave apagada'); }; }
+    var v=document.getElementById('cf_voz'); function apv(){ var m=lsg('casa3d-voz','calma'), N=window.VoiceNative; if(N&&N.setStyle){ if(m==='calma') N.setStyle(0.82,0.95); else if(m==='rapida') N.setStyle(1.0,1.2); else N.setStyle(1.0,1.0); } } apv(); if(v){ v.value=lsg('casa3d-voz','calma'); v.onchange=function(){ lss('casa3d-voz',v.value); apv(); var N=window.VoiceNative; if(N&&N.speak) N.speak('Olá. Esta é a minha voz.'); }; } })();
   (function(){ var sel=document.getElementById('cf_hud'); function ap(){ document.body.classList.toggle('hudon',lsg('casa3d-hud','hud')==='hud'); } ap(); if(sel){ sel.value=lsg('casa3d-hud','hud'); sel.onchange=function(){ lss('casa3d-hud',sel.value); ap(); }; } })();
   (function(){ var b=document.getElementById('cf_apps'); if(!b) return; b.onclick=function(){ var N=window.HubNative; if(N&&N.openApp&&(N.openApp('com.asus.launcher')||N.openApp('com.android.launcher3'))) return; H.toast('Não encontrei o ecrã de apps do tablet'); }; })();
 
