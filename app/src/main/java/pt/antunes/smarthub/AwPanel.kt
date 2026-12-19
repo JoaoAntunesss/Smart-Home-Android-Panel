@@ -51,7 +51,15 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
         w.webViewClient = object : WebViewClient() {
             /* As listas de TV (Xtream/M3U) não deixam páginas web lê-las (CORS). Aqui o pedido é feito pelo Android
                e a resposta volta à página com autorização, como na app AWplayer. */
-            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = proxy(r)
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
+                // sem service worker: dentro dele o Android bloqueia as listas em http
+                if ((r.url.host ?: "").endsWith("awdigital.pt") && (r.url.path ?: "").endsWith("/sw.js"))
+                    return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", HashMap(), java.io.ByteArrayInputStream(ByteArray(0)))
+                return proxy(r)
+            }
+            override fun onPageFinished(v: WebView, url: String) {
+                v.evaluateJavascript("(function(){ if(!navigator.serviceWorker) return; navigator.serviceWorker.getRegistrations().then(function(rs){ var had=!!navigator.serviceWorker.controller; Promise.all(rs.map(function(r){ return r.unregister(); })).then(function(){ if(had&&!sessionStorage.getItem('swgone')){ sessionStorage.setItem('swgone','1'); location.reload(); } }); }); })()", null)
+            }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val h = r.url.host ?: return false
                 return !(h.endsWith("awdigital.pt") || h.endsWith("firebaseapp.com") || h.endsWith("googleapis.com") || h.endsWith("google.com"))
