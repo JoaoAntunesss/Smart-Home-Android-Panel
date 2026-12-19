@@ -517,7 +517,7 @@ body.light #home .nadd input{background:#fff;border-color:#dfe3dc}
 #home .tg{display:none}
 #home[data-tab=geral] .tg[data-t=geral],#home[data-tab=luzes] .tg[data-t=luzes],#home[data-tab=clima] .tg[data-t=clima],#home[data-tab=musica] .tg[data-t=musica]{display:block}
 #home[data-tab=cams] .tg[data-t=geral]{display:block}
-#home[data-tab=cams] .tg[data-t=geral]>:not(#h_cw){display:none}
+#home[data-tab=cams] .tg[data-t=geral]>:not(.htop2){display:none}#home[data-tab=cams] .htop2{display:block!important}#home[data-tab=cams] .htop2 .hl{display:none}
 #home[data-tab=cams] #h_cw{display:block!important}
 #home[data-tab=cams] .hcams{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
 .hmus{display:flex;gap:18px;align-items:center;padding:16px;border-radius:22px;background:#1b1d22;border:1px solid rgba(255,255,255,.05);position:relative;overflow:hidden;margin-bottom:14px}
@@ -767,6 +767,49 @@ body.light .spk-on,body.light .spk-c button{border-color:#dfe3dd;background:#fff
 .hmus[data-src=aw] .ph,.hmus[data-src=aw] img{background:linear-gradient(145deg,#f8c75a,#b9780f)}
 .hmus[data-src=loc] .t em,.hmus[data-src=none] .t em,#amb .anp[data-src=loc] em{color:var(--mute)}
 .hmus[data-src=loc] .ph,.hmus[data-src=none] .ph{background:linear-gradient(145deg,#4a4f5c,#262a33)}
+/* ecrã inicial reorganizado: etiquetas de estado, música e cenas ao lado da câmara */
+#home .hchips{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 16px}
+#home .chip{display:inline-flex;align-items:center;gap:9px;height:48px;padding:0 18px 0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.07);color:var(--fg);font:700 15px var(--font-body)}
+#home .chip svg{width:20px;height:20px;color:var(--mute)}
+#home .chip.amb{background:rgba(242,177,52,.16);border-color:rgba(242,177,52,.35)}#home .chip.amb svg{color:#f8c75a}
+#home .chip.hot{background:rgba(255,128,60,.16);border-color:rgba(255,128,60,.38)}#home .chip.hot svg{color:#ff9a5c}
+#home .chip.note{background:rgba(255,230,120,.12);border-color:rgba(255,230,120,.3)}#home .chip.note svg{color:#ffe27a}
+#home .chip.warn{background:rgba(255,107,91,.14);border-color:rgba(255,107,91,.35)}#home .chip.warn svg{color:#ff8a7a}
+#home .chip:active{transform:scale(.97)}
+body.light #home .chip{background:#fff;border-color:#e3e7e1}
+#home .htop2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:6px}
+#home .htop2:has(#h_cw[hidden]){grid-template-columns:1fr}
+#home .htop2 .hl{display:flex;flex-direction:column;gap:14px;min-width:0}
+#home .htop2 #h_cw .hcams{grid-template-columns:1fr!important}
+#home .htop2 .hq{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible!important}
+#home .htop2 .hq button>*:first-child{flex:none}#home .htop2 .hq button{min-width:0;justify-content:flex-start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){#home .htop2{grid-template-columns:1fr}#home .htop2 .hq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#home .nhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#home .nplus{height:38px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--fg);font:700 13px var(--font-body)}
+#home .nlist:empty::after{content:"Sem avisos. Carrega em «+ Novo aviso» para pôr um no ecrã de descanso.";color:var(--mute);font-size:13.5px}
+/* painel lateral mais leve: atalhos em grelha de 3 com ícone por cima */
+#home .snav{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+#home .snav button{height:76px!important;flex-direction:column;justify-content:center!important;gap:6px!important;padding:6px 4px!important;font-size:12px!important;text-align:center;line-height:1.15}
+#home .snav button svg{width:24px!important;height:24px!important}
+#home .snav button.wide{grid-column:auto!important;height:76px!important}
+#home .snav button.wide:last-child{grid-column:1/-1!important;height:54px!important;flex-direction:row;gap:10px!important;font-size:14px!important}
+/* consumos */
+.en .enh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.en .enh b{font-size:14px;color:var(--mute);font-weight:600}
+.en .enbig{font:800 28px/1.15 system-ui;margin-top:2px}.en .enbig small{font-size:14px;color:var(--mute);font-weight:600}
+.enseg{display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:3px}
+.enseg button{border:0;background:none;color:var(--mute);font:700 13px system-ui;padding:8px 14px;border-radius:10px}
+.enseg button.on{background:rgba(255,255,255,.14);color:var(--fg)}
+.enbars{display:flex;gap:6px;align-items:flex-end;height:150px;margin:14px 0 6px}
+.enb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;border:0;background:none;color:var(--mute);padding:0;font:600 11px system-ui}
+.enb i{display:block;width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:rgba(242,177,52,.35)}
+.enb.on i{background:linear-gradient(0deg,#e9982e,#f8c75a)}.enb.on span{color:var(--fg);font-weight:800}
+.enb small{font-size:9.5px;opacity:.7;min-height:11px}
+.en h4{margin:12px 0 6px;font:700 12px system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.enr{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.enr i{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.enr i b{display:block;height:100%;background:#f2b134;border-radius:4px}
+.enr em{font-style:normal;color:var(--mute);font-size:12.5px;white-space:nowrap}
+body.light .enseg{background:#eef0ec}body.light .enseg button.on{background:#fff}
 /* volume do tablet */
 #volb{position:fixed;right:18px;top:50%;z-index:90;width:64px;height:280px;margin-top:-140px;border-radius:32px;background:rgba(18,20,26,.92);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:10px;opacity:0;transform:translateX(30px);transition:opacity .2s,transform .2s;pointer-events:none;color:#fff;font:700 13px system-ui}
 #volb.on{opacity:1;transform:none;pointer-events:auto}
@@ -907,7 +950,8 @@ var DEV = [
   {id:'v_teto',  room:'visitas',   name:'Luz do teto',          kind:'ceil', x:2.2, z:7.0},
   {id:'c_1',     room:'corredor',  name:'Perto da suite',       kind:'ceil', x:5.1, z:5.0},
   {id:'c_2',     room:'corredor',  name:'Perto das visitas',    kind:'ceil', x:5.1, z:6.6},
-  {id:'c_3',     room:'corredor2', room2:'entrada', name:'Corredor e entrada (2 candeeiros)', kind:'ceil', x:9.2, z:6.5, fx:[[12.9,8.5]]},
+  {id:'c_3',     room:'entrada',   name:'Luz da porta de entrada', kind:'ceil', x:12.9, z:8.5},
+  {id:'c_4',     room:'corredor2', name:'Luz à porta do escritório', kind:'ceil', x:10.2, z:6.4},
   {id:'e_led',   room:'entrada',  name:'LEDs do móvel da entrada', kind:'led', x:13.99,z:8.6, ax:'z', len:1.1, y:0.72, col:'#ffbe7a', po:[-0.45,0], pr:0.9},
   {id:'w_teto',  room:'wcserv',    name:'Luz do teto',          kind:'ceil', x:6.1, z:8.5},
   {id:'o_teto',  room:'escritorio',name:'Luz do teto',          kind:'ceil', x:10.4,z:8.2},
@@ -2106,7 +2150,7 @@ var LNK=null; try{ LNK=document.createElementNS('http://www.w3.org/2000/svg','sv
 sunTick(); night=sunAuto; nv=night?1:0; dnIco(); setInterval(sunTick,60000);
 resize(); rad=tR; frame(0);
 setTimeout(resize,60);
-window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.online===false) return null; var x=(td.status||[]).filter(function(q){ return q.code==='cur_power'&&typeof q.value==='number'; })[0]; return x?Math.round(x.value/10):null; },cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:function(){ var w=0,n=0, skip=[]; try{ skip=JSON.parse(localStorage.getItem('casa3d-pw-skip')||'["ficha azul","luz da arca","jardim"]'); }catch(e){} TD.forEach(function(d){ if(d.online===false) return; if(skip.indexOf(String(d.name||'').trim().toLowerCase())>=0) return; (d.status||[]).forEach(function(x){ if(x.code==='cur_power'&&typeof x.value==='number'){ w+=x.value/10; n++; } }); }); return {w:Math.round(w),n:n}; },lcAttach:lcAttach,CN:CN,briCap:function(id){ var d=dev(id); return d?capsOf(d).then(function(c){ return !!(c&&c.bri&&c.bri!=='sim'); },function(){ return false; }):Promise.resolve(false); },bri:function(id,v){ var d=dev(id); if(!d) return; var s=st[id]; s.bri=v; if(!s.on) toggle(id,false); applyLook(id); save(); capsOf(d).then(function(c){ if(c&&c.bri) pushBri(d,c); }); },openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
+window.HUB={powers:function(){ var out=[], skip=[]; try{ skip=JSON.parse(localStorage.getItem('casa3d-pw-skip')||'["ficha azul","luz da arca","jardim"]'); }catch(e){} TD.forEach(function(d){ if(d.online===false) return; (d.status||[]).forEach(function(x){ if(x.code==='cur_power'&&typeof x.value==='number') out.push({id:d.id,name:String(d.name||'').trim(),w:x.value/10,skip:skip.indexOf(String(d.name||'').trim().toLowerCase())>=0}); }); }); return out; },devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.online===false) return null; var x=(td.status||[]).filter(function(q){ return q.code==='cur_power'&&typeof q.value==='number'; })[0]; return x?Math.round(x.value/10):null; },cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:function(){ var w=0,n=0, skip=[]; try{ skip=JSON.parse(localStorage.getItem('casa3d-pw-skip')||'["ficha azul","luz da arca","jardim"]'); }catch(e){} TD.forEach(function(d){ if(d.online===false) return; if(skip.indexOf(String(d.name||'').trim().toLowerCase())>=0) return; (d.status||[]).forEach(function(x){ if(x.code==='cur_power'&&typeof x.value==='number'){ w+=x.value/10; n++; } }); }); return {w:Math.round(w),n:n}; },lcAttach:lcAttach,CN:CN,briCap:function(id){ var d=dev(id); return d?capsOf(d).then(function(c){ return !!(c&&c.bri&&c.bri!=='sim'); },function(){ return false; }):Promise.resolve(false); },bri:function(id,v){ var d=dev(id); if(!d) return; var s=st[id]; s.bri=v; if(!s.on) toggle(id,false); applyLook(id); save(); capsOf(d).then(function(c){ if(c&&c.bri) pushBri(d,c); }); },openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
   set:function(id,on){ if(st[id]&&!!st[id].on!==!!on) toggle(id,false); }};
 })();
 
@@ -2287,6 +2331,12 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(!t) return null; poke();
     var on=/\b(acende|acender|acenda|liga|ligar|ligue|ativa|ativar|abre)\b/.test(t), off=/\b(apaga|apagar|apague|desliga|desligar|desligue|desativa|fecha)\b/.test(t);
     var tr=timerIntent(t); if(tr) return tr;
+    if(/\b(consumo|consumi|consumimos|gastei|gastamos|gasto|gastou|eletricidade|luz gasta)\b/.test(t)&&/\b(hoje|ontem|mes|semana)\b/.test(t)){ var E=enLoad(), now=new Date(), v=0, lab='';
+      if(/\bontem\b/.test(t)){ var y=E.d[dkey(now.getTime()-86400000)]; v=y?y.t:0; lab='Ontem'; }
+      else if(/\bsemana\b/.test(t)){ for(var i=0;i<7;i++){ var d=E.d[dkey(now.getTime()-i*86400000)]; if(d) v+=d.t; } lab='Nos últimos 7 dias'; }
+      else if(/\bmes\b/.test(t)){ var pre=now.getFullYear()+'-'+p2(now.getMonth()+1); Object.keys(E.d).forEach(function(k){ if(k.indexOf(pre)===0) v+=E.d[k].t; }); lab='Este mês'; }
+      else { var h=E.d[dkey(now.getTime())]; v=h?h.t:0; lab='Hoje'; }
+      return lab+' gastaram-se '+kwhTxt(v).replace('kWh','quilowatts-hora')+', cerca de '+eurTxt(v).replace(' €',' euros')+'.'; }
     if(/\b(coluna|colunas|bluetooth)\b/.test(t)&&(on||off)){ if(!BT) return 'Este tablet não tem Bluetooth.'; if(off){ BT.disconnect(); return 'A desligar a coluna.'; } var a=lsg('casa3d-bt',''); if(!a) return 'Escolhe primeiro a coluna nas definições.'; BT.connect(a); return 'A ligar a coluna.'; }
     var nm=t.match(/^(?:lembra me de|lembra-me de|adiciona (?:um )?aviso|novo aviso|aviso)\s+(.+)$/); if(nm&&window.__notes){ var tx=nm[1], dd=''; if(/\bamanha\b/.test(tx)){ var dt=new Date(Date.now()+864e5); dd=dt.toISOString().slice(0,10); tx=tx.replace(/\s*amanha\s*/,' ').trim(); } window.__notes.add(tx.charAt(0).toUpperCase()+tx.slice(1),dd); return 'Aviso adicionado: '+tx+'.'; }
     if(/\b(speedtest|velocidade da internet|teste de velocidade)\b/.test(t)){ setTimeout(function(){ closeVc(); openST(); },900); return 'A abrir o teste de velocidade.'; }
@@ -2476,8 +2526,8 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   var IC3='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 3.5 7.5v9L12 21.2l8.5-4.7v-9z"/><path d="M3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/></svg>';
   var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var homeEl=document.createElement('div'); homeEl.id='home'; homeEl.hidden=true;
-  homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div><div class="snl" id="hs_nl"></div></div><div class="swx" id="hs_w" hidden></div><div class="ssum" id="hs_s"></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
-    +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div id="h_mw"></div><div id="h_kw" hidden><h2>Telemóveis e PCs</h2><div class="kdev" id="h_kd"></div></div><div id="h_nw"><h2>Avisos da casa</h2><div class="nlist" id="h_nl"></div><div class="nadd"><input id="h_nt" placeholder="Escreve um aviso (ex.: pagar a luz até dia 5)" maxlength="90"><input id="h_nd" type="date" aria-label="Dia (opcional)"><button type="button" id="h_na">Adicionar</button></div></div><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
+  homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div><div class="snl" id="hs_nl"></div></div><div class="swx" id="hs_w" hidden></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
+    +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div class="hchips" id="h_chips"></div><div class="htop2"><div class="hl"><div id="h_mw"></div><div class="hq" id="h_q"></div></div><div id="h_cw" hidden><div class="hcams" id="h_c"></div></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><div id="h_nw"><div class="nhead"><h2>Avisos da casa</h2><button type="button" class="nplus" id="h_np">+ Novo aviso</button></div><div class="nadd" id="h_nf" hidden><input id="h_nt" placeholder="Escreve um aviso (ex.: pagar a luz até dia 5)" maxlength="90"><input id="h_nd" type="date" aria-label="Dia (opcional)"><button type="button" id="h_na">Adicionar</button></div><div class="nlist" id="h_nl"></div></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><div id="h_kw" hidden><h2>Telemóveis e PCs</h2><div class="kdev" id="h_kd"></div></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
     +'<div id="hroom" hidden></div>';
   document.body.appendChild(homeEl);
   var pick=document.createElement('div'); pick.id='hpick'; pick.hidden=true; pick.innerHTML='<div class="cfgbox"><div class="dthead"><h2>Favoritos</h2><button class="xbtn" type="button" id="hp_x" aria-label="Fechar">×</button></div><p class="cfgp">Escolhe o que aparece no início.</p><div id="hp_l"></div></div>';
@@ -2536,11 +2586,12 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
       b.onclick=function(){ TAB=x[0]; lss('casa3d-tab',TAB); homeEl.dataset.tab=TAB; drawHome(true); $('h_b').scrollTop=0; }; t.appendChild(b); }); }
   function drawNotes(){ var l=$('h_nl'); if(!l||!window.__notes) return; var L=window.__notes.list(), sig=JSON.stringify(L); if(l._s===sig) return; l._s=sig; l.innerHTML='';
     L.forEach(function(x){ var r=document.createElement('div'); r.className='n'; r.innerHTML='<div><b></b><small></small></div><button type="button" aria-label="Apagar aviso">✕</button>'; r.querySelector('b').textContent=x.t; r.querySelector('small').textContent=x.d?(function(){ var d=new Date(x.d+'T12:00'); return d.getDate()+'/'+(d.getMonth()+1); })():''; r.querySelector('button').onclick=function(){ window.__notes.del(x.id); }; l.appendChild(r); });
-    var b=$('h_na'); if(b&&!b._w){ b._w=1; b.onclick=function(){ var t=$('h_nt').value.trim(); if(!t) return; window.__notes.add(t,$('h_nd').value); $('h_nt').value=''; $('h_nd').value=''; H.toast('Aviso adicionado'); }; $('h_nt').onkeydown=function(e){ if(e.key==='Enter') b.onclick(); }; } }
+    var pl=$('h_np'); if(pl&&!pl._w){ pl._w=1; pl.onclick=function(){ var f=$('h_nf'); f.hidden=!f.hidden; pl.textContent=f.hidden?'+ Novo aviso':'Cancelar'; if(!f.hidden) $('h_nt').focus(); }; }
+    var b=$('h_na'); if(b&&!b._w){ b._w=1; b.onclick=function(){ var t=$('h_nt').value.trim(); if(!t) return; window.__notes.add(t,$('h_nd').value); $('h_nt').value=''; $('h_nd').value=''; $('h_nf').hidden=true; $('h_np').textContent='+ Novo aviso'; H.toast('Aviso adicionado'); }; $('h_nt').onkeydown=function(e){ if(e.key==='Enter') b.onclick(); }; } }
   function drawTabBodies(){
     if(TAB==='luzes'){ var l=$('h_tl'); l.innerHTML=''; H.DEV.filter(function(d){ return H.LK[d.kind]; }).forEach(function(d,i){ l.appendChild(tile(d,false,i,[])); }); }
     if(TAB==='clima'){ var c=$('h_tc'), pw=H.power?H.power():{w:0,n:0}, hs=H.DEV.filter(function(d){ return d.kind==='heater'; });
-      var w='<h2>Tempo</h2>'+(WX&&WX.current?wxHtml():'<p class="cfgp">Sem dados do tempo.</p>')+'<h2>Aquecimento</h2><div class="hgrid" id="h_th"></div>'+(pw.n?'<h2>Consumo · agora '+pw.w+' W</h2>'+pwChart():'');
+      var w='<h2>Tempo</h2>'+(WX&&WX.current?wxHtml():'<p class="cfgp">Sem dados do tempo.</p>')+'<h2>Aquecimento</h2><div class="hgrid" id="h_th"></div>'+(pw.n||Object.keys(enLoad().d).length?'<h2>Consumos</h2><div id="h_en">'+enHtml()+'</div>':'')+(pw.n?'<h2>Agora · '+pw.w+' W</h2>'+pwChart():'');
       c.innerHTML=w; var g=$('h_th'); hs.forEach(function(d,i){ g.appendChild(tile(d,false,i,[])); }); }
     if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); if(spkHtml()) tm.insertAdjacentHTML('beforeend','<div class="spkw" style="margin-top:10px">'+spkHtml()+'</div>'); else { var vr=volRow(); if(vr) tm.insertAdjacentHTML('beforeend',vr); } var g=document.createElement('div'); g.className='hgrid';  var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); var ot=document.createElement('div'); ot.className='row'; ot.tabIndex=0; ot.setAttribute('role','button'); ot.innerHTML='<span class="ico">'+ICYT+'</span><div class="meta"><b>YouTube Music</b><small>Abre no OuterTune, sem anúncios</small></div>'; ot.onclick=openOT; g.appendChild(ot); tm.appendChild(g); musPoll(); }
   }
@@ -2550,6 +2601,33 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   function pwLoad(){ try{ return JSON.parse(lsg('casa3d-pw','[]')); }catch(e){ return []; } }
   function pwSample(){ if(!H.power) return; var p=H.power(); if(!p.n) return; var a=pwLoad(), now=Date.now(); a.push([Math.round(now/60000),p.w]); a=a.filter(function(x){ return now/60000-x[0]<=1440; }); lss('casa3d-pw',JSON.stringify(a)); }
   setTimeout(pwSample,20000); setInterval(pwSample,300000);
+  /* ---------- consumos por dia e por mês (contados pela app a partir da potência de cada tomada) ---------- */
+  var ENK='casa3d-energy-v1';
+  function enLoad(){ try{ return JSON.parse(lsg(ENK,'')||'null')||{d:{},last:0,since:0}; }catch(e){ return {d:{},last:0,since:0}; } }
+  function dkey(t){ var d=new Date(t); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+  function enTick(){ if(!H.powers) return; var L=H.powers(); if(!L.length) return; var E=enLoad(), now=Date.now();
+    if(E.last&&now-E.last<=600000){ var hrs=(now-E.last)/3600000, k=dkey(now), D=E.d[k]||(E.d[k]={t:0,x:{}});
+      L.forEach(function(p){ var kwh=p.w/1000*hrs; if(kwh<=0) return; D.x[p.name]=(D.x[p.name]||0)+kwh; if(!p.skip) D.t+=kwh; }); }
+    if(!E.since) E.since=now; E.last=now; var ks=Object.keys(E.d).sort(); while(ks.length>420) delete E.d[ks.shift()]; lss(ENK,JSON.stringify(E)); }
+  setTimeout(enTick,30000); setInterval(enTick,60000);
+  var EN_MODE='d', EN_SEL=null;
+  function enLabel(n){ var l=n.toLowerCase(); return l==='tomada aquecedor'?'Aquecedor (tomada)':n.charAt(0).toUpperCase()+n.slice(1); }
+  function kwhTxt(v){ return (v<10?v.toFixed(2):v.toFixed(1)).replace('.',',')+' kWh'; }
+  function eurTxt(v){ return (v*kwhP()).toFixed(2).replace('.',',')+' €'; }
+  function enHtml(){ var E=enLoad(), ks=Object.keys(E.d).sort(); if(!ks.length) return '<p class="cfgp">A app começou agora a contar os consumos. Volta daqui a umas horas para veres o primeiro dia.</p>';
+    var bars=[], now=new Date();
+    if(EN_MODE==='d'){ for(var i=13;i>=0;i--){ var t=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i), k=dkey(t), D=E.d[k]; bars.push({k:k,lab:i===0?'Hoje':t.getDate()+'',sub:['dom','seg','ter','qua','qui','sex','sáb'][t.getDay()],v:D?D.t:0,x:D?D.x:{}}); } }
+    else { for(var j=11;j>=0;j--){ var m=new Date(now.getFullYear(),now.getMonth()-j,1), pre=m.getFullYear()+'-'+p2(m.getMonth()+1), v=0, x={}; ks.forEach(function(k){ if(k.indexOf(pre)===0){ v+=E.d[k].t; Object.keys(E.d[k].x).forEach(function(n){ x[n]=(x[n]||0)+E.d[k].x[n]; }); } }); bars.push({k:pre,lab:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][m.getMonth()],sub:j===0?'este mês':'',v:v,x:x}); } }
+    var sel=bars.filter(function(b){ return b.k===EN_SEL; })[0]||bars[bars.length-1], mx=Math.max.apply(null,bars.map(function(b){ return b.v; }))||1;
+    var bh=bars.map(function(b){ return '<button type="button" class="enb'+(b===sel?' on':'')+'" data-en="'+b.k+'"><i style="height:'+Math.max(2,Math.round(b.v/mx*100))+'%"></i><span>'+b.lab+'</span><small>'+b.sub+'</small></button>'; }).join('');
+    var dv=Object.keys(sel.x).map(function(n){ return [n,sel.x[n]]; }).filter(function(a){ return a[1]>=0.005; }).sort(function(a,b){ return b[1]-a[1]; });
+    var dmx=dv.length?dv[0][1]:1, rows=dv.map(function(a){ var sk=E.d&&false; return '<div class="enr"><span>'+esc(enLabel(a[0]))+'</span><i><b style="width:'+Math.round(a[1]/dmx*100)+'%"></b></i><em>'+kwhTxt(a[1])+' · '+eurTxt(a[1])+'</em></div>'; }).join('');
+    var ttl=EN_MODE==='d'?(sel.lab==='Hoje'?'Hoje':sel.sub+', dia '+sel.lab):(sel.sub||sel.lab);
+    var since=E.since?new Date(E.since).toLocaleDateString('pt-PT',{day:'numeric',month:'long'}):'';
+    return '<div class="wxcard en"><div class="enh"><div><b>'+esc(ttl)+'</b><div class="enbig">'+kwhTxt(sel.v)+' <small>≈ '+eurTxt(sel.v)+'</small></div></div><div class="enseg"><button type="button" data-enm="d" class="'+(EN_MODE==='d'?'on':'')+'">Dias</button><button type="button" data-enm="m" class="'+(EN_MODE==='m'?'on':'')+'">Meses</button></div></div>'
+      +'<div class="enbars">'+bh+'</div>'+(rows?'<h4>Por aparelho</h4>'+rows:'<p class="cfgp">Sem consumos registados neste período.</p>')
+      +'<p class="cfgp" style="margin-top:8px">Contado pela app desde '+since+', a '+String(kwhP()).replace('.',',')+' €/kWh. O total não inclui a ficha azul, a luz da arca e o jardim.</p></div>'; }
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-en],[data-enm]'); if(!b) return; if(b.dataset.enm){ EN_MODE=b.dataset.enm; EN_SEL=null; } else EN_SEL=b.dataset.en; var w=document.getElementById('h_en'); if(w) w.innerHTML=enHtml(); });
   function pwChart(){ var a=pwLoad(); if(a.length<3) return '<p class="cfgp">O gráfico aparece depois de a app medir o consumo durante algum tempo.</p>';
     var W=600,Hh=120,t0=a[0][0],t1=a[a.length-1][0],mx=Math.max.apply(null,a.map(function(x){ return x[1]; }))||1, sum=0;
     var pts=a.map(function(x){ return ((x[0]-t0)/((t1-t0)||1)*W).toFixed(1)+','+(Hh-x[1]/mx*(Hh-10)).toFixed(1); }).join(' ');
@@ -2579,7 +2657,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     var bs=e.querySelectorAll('.c button'); bs[0].onclick=function(){ musAct('POST','/v1/me/player/previous'); }; bs[1].onclick=function(){ musAct('PUT',MUS.play?'/v1/me/player/pause':'/v1/me/player/play'); }; bs[2].onclick=function(){ musAct('POST','/v1/me/player/next'); };
     e.querySelector('.t').onclick=function(){ if(!MUS.ok){ musPick(); return; } if(musSrc==='med'){ var m={}; try{ m=JSON.parse(MED.now()); }catch(x){} if(m.pkg==='com.antunes.player') openAW(); else if(m.pkg&&window.HubNative) HubNative.openApp(m.pkg); } else H.openSp(); }; e._mus=1; setTimeout(musPaint,0); return e; }
   function musPick(){ var o=document.createElement('div'); o.className='wxpop'; o.innerHTML='<div class="bx"><h3>O que queres ouvir?</h3><div class="hgrid" style="margin-top:14px"></div><div class="tch" style="justify-content:flex-end;margin-top:12px"><button type="button" class="tchip">Fechar</button></div></div>';
-    var g=o.querySelector('.hgrid'); [[H.ICO.spot,'Spotify','Na TV ou no tablet',function(){ H.openSp(); }],[ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT]].forEach(function(x){ var r=document.createElement('div'); r.className='row'; r.tabIndex=0; r.setAttribute('role','button'); r.innerHTML='<span class="ico">'+x[0]+'</span><div class="meta"><b>'+x[1]+'</b><small>'+x[2]+'</small></div>'; r.onclick=function(){ o.remove(); x[3](); }; g.appendChild(r); });
+    var g=o.querySelector('.hgrid'); [[H.ICO.spot,'Spotify','Abre a app do Spotify',function(){ openSpApp(); }],[ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT]].forEach(function(x){ var r=document.createElement('div'); r.className='row'; r.tabIndex=0; r.setAttribute('role','button'); r.innerHTML='<span class="ico">'+x[0]+'</span><div class="meta"><b>'+x[1]+'</b><small>'+x[2]+'</small></div>'; r.onclick=function(){ o.remove(); x[3](); }; g.appendChild(r); });
     o.onclick=function(ev){ if(ev.target===o||ev.target.classList.contains('tchip')) o.remove(); }; homeEl.appendChild(o); }
   function musPaint(){ [].forEach.call(document.querySelectorAll('.hmus'),function(e){ if(!e._mus) return; var img=e.querySelector('img'), ph=e.querySelector('.ph'), src=MUS.ok?(MUS.src||'sp'):'none';
       if(e.dataset.src!==src){ e.dataset.src=src; ph.innerHTML=src==='yt'?ICYT:src==='aw'?ICAW:src==='loc'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>':H.ICO.spot; }
@@ -2628,6 +2706,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     var U=window.UpdNative; if(!U||!U.installApp){ H.toast('O AWplayer não está instalado neste tablet'); return; }
     H.toast('A descarregar o AWplayer…'); U.installApp(AWURL); }
   var OTP='com.dd3boh.outertune', ICYT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M11 10.3v3.4l2.8-1.7z" fill="currentColor"/></svg>';
+  function openSpApp(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp('com.spotify.music')){ if(N.isAwOpen&&N.isAwOpen()) N.closeAw(); if(!N.openApp('com.spotify.music')) H.openSp(); return; } H.openSp(); }
   function openOT(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp(OTP)){ if(!N.openApp(OTP)) H.toast('Não deu para abrir o OuterTune'); return; } H.toast('Instala o OuterTune neste tablet para ouvir o YouTube Music'); }
   var ICSP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/></svg>';
   /* ---------- volume do tablet: barra própria (botões físicos) e controlo na app ---------- */
@@ -2714,7 +2793,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
       r.appendChild(b); });
     var m=$('h_m'); m.innerHTML='';
     function mk(ic,t,sub,f){ var e=document.createElement('div'); e.className='row'; e.tabIndex=0; e.setAttribute('role','button'); e.innerHTML='<span class="ico">'+ic+'</span><div class="meta"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></div>'; e.onclick=f; e.onkeydown=function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); f(); } }; m.appendChild(e); }
-    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW); mk(ICSP,'Velocidade da internet','Speedtest da Ookla',openST); mk(ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT);
+    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',openSpApp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW); mk(ICSP,'Velocidade da internet','Speedtest da Ookla',openST); mk(ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT);
     if(H.DEV.some(function(d){ return d.kind==='cam'; })) mk(H.ICO.cam,'Câmaras','Ver em direto',H.openCams);
     drawRoom(); }
   function drawSide(d0){ $('hs_c').textContent=p2(d0.getHours())+':'+p2(d0.getMinutes()); var dn=DIAS[d0.getDay()]; $('hs_d').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]; $('hs_g').textContent=greet();
@@ -2729,17 +2808,29 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(WX&&WX.current){ var k=wmo(WX.current.weather_code,WX.current.is_day); out.push('Lá fora estão '+Math.round(WX.current.temperature_2m)+'° e '+k[1].toLowerCase()+'.'); }
     if(MUS&&MUS.ok&&MUS.play) out.push('A tocar <b>'+esc(MUS.t)+'</b>.');
     e.innerHTML=out.join(' '); homeEl.classList.toggle('glow',lt.length>0); }
+  function chipGo(k){ if(k==='av'){ var n=$('h_nw'); if(n) n.scrollIntoView({behavior:'smooth',block:'start'}); return; } if(k==='off'){ H.scene&&H.scene('tudo'); return; } TAB=k; lss('casa3d-tab',TAB); homeEl.dataset.tab=TAB; drawHome(true); $('h_b').scrollTop=0; }
+  function drawChips(on,nl,ht,pw,cd){ var c=$('h_chips'); if(!c) return; var out=[], E=enLoad(), td=E.d[dkey(Date.now())];
+    function ch(cls,ic,txt,k){ out.push('<button type="button" class="chip '+cls+'" data-chip="'+k+'">'+ic+'<span>'+txt+'</span></button>'); }
+    ch(on?'amb':'',ICL,on?(on===1?'1 luz acesa':on+' luzes acesas'):'Luzes apagadas','luzes');
+    if(ht.length) ch('hot',ICT,'Aquecimento '+ht.map(function(d){ return H.st[d.id].temp+'°'; }).join(' · '),'clima');
+    if(pw.n) ch(pw.w>1500?'hot':'','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',pw.w+' W agora','clima');
+    if(td&&td.t>0.01) ch('','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>','Hoje '+kwhTxt(td.t)+' · '+eurTxt(td.t),'clima');
+    if(BT&&lsg('casa3d-bt','')&&BT.connected()) ch('','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="14.5" r="3"/></svg>','Coluna ligada','musica');
+    var N=window.__notes?window.__notes.list():[]; if(N.length) ch('note','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',N.length===1?'1 aviso':N.length+' avisos','av');
+    var tc={}; try{ tc=window.TuyaNative?JSON.parse(TuyaNative.getConfig()):{}; }catch(e){} if(window.TuyaNative&&!(tc.id&&tc.hasSecret&&tc.uid)) ch('warn',ICT,'Tuya por configurar','geral'); else if(cd) ch('warn','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>','Nuvem em pausa · rede de casa','geral');
+    var h=out.join(''); if(c._h!==h){ c._h=h; c.innerHTML=h; } }
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-chip]'); if(b) chipGo(b.dataset.chip); });
   function drawSum(){ drawNl(); var lt=H.DEV.filter(function(d){ return H.LK[d.kind]; }), on=lt.filter(function(d){ return H.st[d.id].on; }).length,
       ht=H.DEV.filter(function(d){ return d.kind==='heater'&&H.st[d.id].on; }), pl=H.DEV.filter(function(d){ return d.kind==='plug'&&H.st[d.id].on; }).length, cam=H.DEV.filter(function(d){ return d.kind==='cam'; }).length,
       cd=H.cloud?H.cloud().down:false, pw=H.power?H.power():{w:0,n:0};
-    $('hs_s').innerHTML='<div>Luzes acesas<b class="'+(on?'amb':'')+'">'+on+' de '+lt.length+'</b></div>'
+    drawChips(on,lt.length,ht,pw,cd); if(0) $('hs_s').innerHTML='<div>Luzes acesas<b class="'+(on?'amb':'')+'">'+on+' de '+lt.length+'</b></div>'
       +'<div>Aquecimento<b class="'+(ht.length?'amb':'')+'">'+(ht.length?ht.map(function(d){ return H.st[d.id].temp+'°'; }).join(' · '):'desligado')+'</b></div>'
       +(pl?'<div>Tomadas ligadas<b>'+pl+'</b></div>':'')+(pw.n?'<div>Consumo agora<b class="'+(pw.w>1500?'amb':'')+'">'+pw.w+' W'+(pw.w>0?' · '+(pw.w/1000*kwhP()).toFixed(2).replace('.',',')+' €/h':'')+'</b></div>':'')+(cam?'<div>Câmaras<b>'+cam+'</b></div>':'')
       +(window.TuyaNative?(function(){ var tc={}; try{ tc=JSON.parse(TuyaNative.getConfig()); }catch(e){} var ok=tc.id&&tc.hasSecret&&tc.uid; return '<div>Ligação<b><i class="'+(!ok?'w':cd?'w':'')+'"></i>'+(!ok?'Tuya por configurar':cd?'rede de casa':'nuvem Tuya')+'</b></div>'; })():'');
     var n=$('hs_n'); if(!n.children.length){ function nb(ic,t,f,cls){ var b=document.createElement('button'); b.type='button'; if(cls) b.className=cls; b.innerHTML=ic+'<span>'+esc(t)+'</span>'; b.onclick=f; n.appendChild(b); }
-      n.addEventListener('click',function(e){ var bt=e.target.closest('button'); if(bt&&!bt.classList.contains('wide')&&window.HubNative&&HubNative.isAwOpen&&HubNative.isAwOpen()) HubNative.closeAw(); },true);
-      nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',H.openSp);
-      nb(ICYT,'YouTube Music',openOT); nb(ICAW,'AWplayer · filmes e séries',openAW,'wide');
+      n.addEventListener('click',function(e){ var bt=e.target.closest('button'); if(bt&&!bt.classList.contains('wide')&&!bt.classList.contains('aw')&&window.HubNative&&HubNative.isAwOpen&&HubNative.isAwOpen()) HubNative.closeAw(); },true);
+      nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',openSpApp);
+      nb(ICYT,'YouTube Music',openOT); nb(ICAW,'AWplayer',openAW,'aw'); nb('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/></svg>','Câmaras',function(){ chipGo('cams'); });
       nb(I.mic,'Falar com a casa',listen,'wide'); var vr=volRow(); if(vr) n.insertAdjacentHTML('beforebegin',vr); } }
   function openRoom(k){ roomOpen=k; drawRoom(); }
   function drawRoom(){ var k=roomOpen, el=$('hroom'); if(!k){ el.hidden=true; return; } el.hidden=false;
