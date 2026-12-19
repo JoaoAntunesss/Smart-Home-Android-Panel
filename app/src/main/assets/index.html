@@ -791,6 +791,29 @@ body.hudon #vc{top:0;align-items:flex-end;background:radial-gradient(900px 600px
 @keyframes hmscan{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 @media (orientation:portrait){#hudm .hm-col{width:auto;left:18px;right:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}#hudm .hm-l{top:112px;bottom:auto}#hudm .hm-r{top:auto;bottom:74px;align-items:end}#hudm .core{top:50%;width:min(44vh,74vw);height:min(44vh,74vw)}#hudm .seg{width:76px;height:76px;margin:-38px 0 0 -38px}#hudm .pn{padding:10px 12px}#hudm .pn .li:nth-child(n+6){display:none}#hudm .hm-x{top:14px;right:150px}}
 @media (max-width:600px){#hudm .hm-col{display:none}#hudm .core{width:80vw;height:80vw}}
+#hudm .radar{position:absolute;inset:21%;border-radius:50%;background:conic-gradient(from 0deg,rgba(126,240,255,.38),rgba(126,240,255,.08) 50deg,transparent 70deg,transparent);animation:hmspin 4.5s linear infinite;pointer-events:none}
+#hudm .radar:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,rgba(126,240,255,.08) 22px 23px)}
+#hudm .blip{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#bff6ff;box-shadow:0 0 8px #7ef0ff;animation:hmblip 4.5s linear infinite;pointer-events:none}
+@keyframes hmblip{0%,8%{opacity:1}40%,100%{opacity:0}}
+#hudm .lvl{position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;border-radius:50%;background:radial-gradient(circle,rgba(191,246,255,.55),rgba(60,200,255,.18) 45%,transparent 70%);transform:scale(var(--lv,0));opacity:0;transition:transform .1s linear,opacity .3s;pointer-events:none}
+#hudm.talk .lvl{opacity:1}
+#hudm.talk .rg{animation-duration:5s}#hudm.talk .rg.r2{animation-duration:3s}#hudm.talk .rg.r3{animation-duration:1.8s}#hudm.talk .rg.r4{animation-duration:9s}
+#hudm.talk .pulse{animation-duration:.9s}
+#hudm.talk .radar{animation-duration:1.6s}
+#hudm.talk .ctr .d:after{content:" · A OUVIR";color:#ffc24d}
+body.hmvc #vc{top:auto;background:none!important;pointer-events:none}
+body.hmvc #vc .hud{display:none!important}
+body.hmvc #vc .vb{pointer-events:auto}
+/* arranque do HUD */
+#hudm.boot .core{animation:hmboot 1.1s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes hmboot{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-90deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+#hudm.boot .seg{animation:hmin .5s ease-out both}
+#hudm.boot .pn{animation:hmpn .55s ease-out both}
+#hudm.boot .hm-top,#hudm.boot .hm-bot,#hudm.boot .hm-x{animation:hmfade .6s ease-out both}
+@keyframes hmin{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+#hudm.boot .hm-l .pn:nth-child(1){animation-delay:.7s}#hudm.boot .hm-l .pn:nth-child(2){animation-delay:.82s}#hudm.boot .hm-l .pn:nth-child(3){animation-delay:.94s}#hudm.boot .hm-r .pn:nth-child(1){animation-delay:.76s}#hudm.boot .hm-r .pn:nth-child(2){animation-delay:.88s}#hudm.boot .hm-r .pn:nth-child(3){animation-delay:1s}
+@keyframes hmpn{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+@keyframes hmfade{0%{opacity:0}100%{opacity:1}}
 #vc .hud{display:none}
 body.hudon #vc .hud{display:flex;flex-direction:column;align-items:center;gap:14px;margin:auto auto 0}
 body.hudon #vc .hud svg{width:min(340px,42vh);height:min(340px,42vh)}
@@ -2620,7 +2643,11 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   function openOT(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp(OTP)){ if(!N.openApp(OTP)) H.toast('Não deu para abrir o OuterTune'); return; } H.toast('Instala o OuterTune neste tablet para ouvir o YouTube Music'); }
   var ICSP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/></svg>';
   /* ---------- Modo HUD: vista alternativa, com anéis animados e painéis ao vivo ---------- */
-  var hudEl=null, hudT=0;
+  var hudEl=null, hudT=0, hudBt=0, hudPrev={}, hudLv=0;
+  function countUp(root){ root.querySelectorAll('[data-cu]').forEach(function(el){ var k=el.dataset.cu, v=+el.dataset.v, from=hudPrev[k]; hudPrev[k]=v; if(from===undefined) from=0; if(from===v){ el.textContent=v; return; }
+      var t0=performance.now(), dur=hudEl.classList.contains('boot')?1200:700; (function st(t){ var q=Math.min(1,(t-t0)/dur); q=1-Math.pow(1-q,3); el.textContent=Math.round(from+(v-from)*q); if(q<1&&el.isConnected) requestAnimationFrame(st); })(t0); }); }
+  (function(){ var ov=window.__voice; window.__voice=function(m){ if(m&&m.type==='rms'){ if(hudEl&&hudEl.classList.contains('talk')){ var r=Math.max(0,Math.min(1,(parseFloat(m.text)+2)/12)); hudLv=hudLv*0.4+r*0.6; hudEl.style.setProperty('--lv',(0.55+hudLv*0.9).toFixed(2)); } return; } return ov?ov(m):undefined; }; })();
+  (function(){ var v=document.getElementById('vc'); if(!v||!window.MutationObserver) return; function sync(){ var on=!!(hudEl&&hudEl.classList.contains('on')), talk=on&&!v.hidden; document.body.classList.toggle('hmvc',talk); if(hudEl){ hudEl.classList.toggle('talk',talk); if(talk) hudEl.style.setProperty('--lv','0.7'); } } new MutationObserver(sync).observe(v,{attributes:true,attributeFilter:['hidden']}); window.__hudSync=sync; })();
   function hSvg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
   function goTab(k){ closeHud(true); TAB=k; lss('casa3d-tab',TAB); homeEl.dataset.tab=TAB; drawHome(true); try{ $('h_b').scrollTop=0; }catch(e){} }
   var HSEG=[
@@ -2647,27 +2674,30 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     hudEl.querySelector('.ctr .t').textContent=d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
     hudEl.querySelector('.ctr .d').textContent=d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'short'});
     hudEl.querySelector('.hm-top .ck').textContent=d.toLocaleTimeString('pt-PT');
-    var L='<div class="pn"><h4>Luzes acesas</h4><div class="big">'+lon.length+'<span class="sm"> / '+lt.length+'</span></div><div class="bar"><i style="width:'+(lt.length?Math.round(lon.length*100/lt.length):0)+'%"></i></div></div>'
-      +'<div class="pn"><h4>Energia</h4><div class="big">'+pw.w+'<span class="sm"> W</span></div><div class="sm">'+(pw.w/1000*kwh).toFixed(2).replace('.',',')+' €/h · últimas horas</div>'+spark()+'</div>'
+    if(hudEl.classList.contains('boot')&&hudEl.querySelector('.hm-l .pn')) return;
+    var L='<div class="pn"><h4>Luzes acesas</h4><div class="big"><span data-cu="l" data-v="'+lon.length+'">'+(hudPrev.l!=null?hudPrev.l:0)+'</span><span class="sm"> / '+lt.length+'</span></div><div class="bar"><i style="width:'+(lt.length?Math.round(lon.length*100/lt.length):0)+'%"></i></div></div>'
+      +'<div class="pn"><h4>Energia</h4><div class="big"><span data-cu="w" data-v="'+pw.w+'">'+(hudPrev.w!=null?hudPrev.w:0)+'</span><span class="sm"> W</span></div><div class="sm">'+(pw.w/1000*kwh).toFixed(2).replace('.',',')+' €/h · últimas horas</div>'+spark()+'</div>'
       +'<div class="pn"><h4>Ligados agora</h4>'+(on.slice(0,6).map(function(x){ return '<div class="li"><span>'+esc(x.name)+'</span><span>'+esc(H.R[x.room]?H.R[x.room].n:'')+'</span></div>'; }).join('')||'<div class="sm">Nada ligado.</div>')+'</div>';
     hudEl.querySelector('.hm-l').innerHTML=L;
     var W=(WX&&WX.current)?WX.current:null, hr='';
     if(WX&&WX.hourly){ var i0=WX.hourly.time.findIndex(function(t){ return new Date(t)>d; }); if(i0>=0) for(var i=i0;i<i0+5&&i<WX.hourly.time.length;i+=1) hr+='<div class="li"><span>'+new Date(WX.hourly.time[i]).getHours()+'h</span><span>'+Math.round(WX.hourly.temperature_2m[i])+'°</span></div>'; }
     var m=window.__mus&&window.__mus.get?window.__mus.get():null, N=window.__notes?window.__notes.list():[];
-    var R='<div class="pn"><h4>Exterior</h4><div class="big">'+(W?Math.round(W.temperature_2m)+'°':'--')+'</div>'+hr+'</div>'
+    var R='<div class="pn"><h4>Exterior</h4><div class="big">'+(W?'<span data-cu="t" data-v="'+Math.round(W.temperature_2m)+'">'+(hudPrev.t!=null?hudPrev.t:0)+'</span>°':'--')+'</div>'+hr+'</div>'
       +'<div class="pn"><h4>A tocar</h4>'+(m&&m.title?'<div style="color:#e6fbff;font-weight:700">'+esc(m.title)+'</div><div class="sm">'+esc(m.artist||'')+'</div>':'<div class="sm">Nada a tocar.</div>')+'<div class="np"><button data-m="prev">⏮</button><button data-m="pp">'+(m&&m.playing?'⏸':'▶')+'</button><button data-m="next">⏭</button></div></div>'
       +'<div class="pn"><h4>Avisos da casa</h4>'+(N.slice(0,3).map(function(x){ return '<div class="li"><span>'+esc(x.t)+'</span><span>'+esc(x.d||'')+'</span></div>'; }).join('')||'<div class="sm">Sem avisos.</div>')+'</div>';
-    hudEl.querySelector('.hm-r').innerHTML=R;
+    hudEl.querySelector('.hm-r').innerHTML=R; countUp(hudEl);
     hudEl.querySelector('.hm-bot b').textContent=off?(off+(off>1?' DISPOSITIVOS SEM LIGAÇÃO':' DISPOSITIVO SEM LIGAÇÃO')):'CASA EM ORDEM · '+on.length+' LIGADOS';
     hudEl.querySelectorAll('.seg').forEach(function(b){ b.classList.toggle('hot',b.dataset.k==='Luzes'&&lon.length>0); }); }
   function openHud(){ if(!hudEl){ hudEl=document.createElement('div'); hudEl.id='hudm';
-      hudEl.innerHTML='<div class="hm-top"><div><b>SMART HUB</b><span class="sub">PAINEL DA CASA</span></div><div class="ck"></div></div><button class="hm-x" type="button">VISTA NORMAL</button><div class="hm-col hm-l"></div><div class="hm-col hm-r"></div><div class="core">'+ringsSvg()+'<div class="ctr"><div class="t"></div><div class="d"></div></div></div><div class="hm-bot"><b></b><div class="scan"><i></i></div></div>';
+      hudEl.innerHTML='<div class="hm-top"><div><b>SMART HUB</b><span class="sub">PAINEL DA CASA</span></div><div class="ck"></div></div><button class="hm-x" type="button">VISTA NORMAL</button><div class="hm-col hm-l"></div><div class="hm-col hm-r"></div><div class="core"><div class="radar"></div><i class="blip" style="left:38%;top:33%"></i><i class="blip" style="left:64%;top:58%;animation-delay:-2.1s"></i><i class="blip" style="left:44%;top:66%;animation-delay:-3.4s"></i><div class="lvl"></div>'+ringsSvg()+'<div class="ctr"><div class="t"></div><div class="d"></div></div></div><div class="hm-bot"><b></b><div class="scan"><i></i></div></div>';
       document.body.appendChild(hudEl); var core=hudEl.querySelector('.core');
       HSEG.forEach(function(sg,i){ var a=(-90+i*360/HSEG.length)*Math.PI/180, b=document.createElement('button'); b.type='button'; b.className='seg'; b.dataset.k=sg[0]; b.style.left=(50+44*Math.cos(a))+'%'; b.style.top=(50+44*Math.sin(a))+'%'; b.innerHTML=sg[1]+'<span>'+sg[0]+'</span>'; b.onclick=sg[2]; core.appendChild(b); });
       hudEl.querySelector('.hm-x').onclick=function(){ closeHud(); };
       hudEl.addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(b&&window.__mus){ window.__mus[b.dataset.m](); setTimeout(hudPaint,900); } }); }
-    hudEl.classList.add('on'); lss('casa3d-view','hud'); hudPaint(); clearInterval(hudT); hudT=setInterval(hudPaint,1000); }
-  function closeHud(keep){ if(!hudEl) return; hudEl.classList.remove('on'); clearInterval(hudT); if(!keep) lss('casa3d-view','normal'); }
+    hudPrev={}; hudEl.classList.add('on','boot'); lss('casa3d-view','hud'); hudPaint();
+    hudEl.querySelectorAll('.seg').forEach(function(b,i){ b.style.animationDelay=(0.45+i*0.07)+'s'; });
+    clearTimeout(hudBt); hudBt=setTimeout(function(){ if(hudEl) hudEl.classList.remove('boot'); },2200); clearInterval(hudT); hudT=setInterval(hudPaint,1000); }
+  function closeHud(keep){ if(!hudEl) return; hudEl.classList.remove('on','talk'); document.body.classList.remove('hmvc'); clearInterval(hudT); if(!keep) lss('casa3d-view','normal'); }
   window.__hud={open:openHud,close:closeHud,isOn:function(){ return !!(hudEl&&hudEl.classList.contains('on')); }};
   function openST(){ var N=window.HubNative; if(N&&N.openAw){ if(N.isAwOpen&&N.isAwOpen()) N.closeAw(); setTimeout(function(){ N.openAw('https://www.speedtest.net/'); },N.isAwOpen&&N.isAwOpen()?400:0); } else H.toast('Disponível na app do tablet'); }
   var updPrev=null;

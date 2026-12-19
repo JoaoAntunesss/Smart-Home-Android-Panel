@@ -32,6 +32,7 @@ class VoiceBridge(private val act: Activity, private val web: WebView) : TextToS
         }
     }
 
+    private var lastRms = 0L
     private fun js(o: JSONObject) {
         web.post { web.evaluateJavascript("window.__voice&&window.__voice(" + o.toString() + ")", null) }
     }
@@ -60,7 +61,7 @@ class VoiceBridge(private val act: Activity, private val web: WebView) : TextToS
             r.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) { js("ready") }
                 override fun onBeginningOfSpeech() {}
-                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onRmsChanged(rmsdB: Float) { val t = System.currentTimeMillis(); if (t - lastRms > 110) { lastRms = t; js("rms", String.format(java.util.Locale.US, "%.1f", rmsdB)) } }
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() { js("end") }
                 override fun onError(error: Int) { js("error", error.toString()) }
