@@ -2062,6 +2062,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     var on=/\b(acende|acender|acenda|liga|ligar|ligue|ativa|ativar|abre)\b/.test(t), off=/\b(apaga|apagar|apague|desliga|desligar|desligue|desativa|fecha)\b/.test(t);
     var tr=timerIntent(t); if(tr) return tr;
     if(/\b(coluna|colunas|bluetooth)\b/.test(t)&&(on||off)){ if(!BT) return 'Este tablet não tem Bluetooth.'; if(off){ BT.disconnect(); return 'A desligar a coluna.'; } var a=lsg('casa3d-bt',''); if(!a) return 'Escolhe primeiro a coluna nas definições.'; BT.connect(a); return 'A ligar a coluna.'; }
+    if(/\b(youtube music|outer ?tune)\b/.test(t)){ setTimeout(function(){ closeVc(); openOT(); },900); return 'A abrir o YouTube Music.'; }
     if(/\b(aw ?player|a w player|awflix|os meus canais|meus favoritos)\b/.test(t)){ setTimeout(function(){ closeVc(); openAW(); },900); return 'A abrir o AWplayer.'; }
     var sr=spotIntent(t); if(sr) return sr;
     if(/\bhoras\b/.test(t)&&!on&&!off){ var d=new Date(); return 'São '+d.getHours()+' e '+p2(d.getMinutes())+'.'; }
@@ -2285,7 +2286,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     if(TAB==='clima'){ var c=$('h_tc'), pw=H.power?H.power():{w:0,n:0}, hs=H.DEV.filter(function(d){ return d.kind==='heater'; });
       var w='<h2>Tempo</h2>'+(WX&&WX.current?wxHtml():'<p class="cfgp">Sem dados do tempo.</p>')+'<h2>Aquecimento</h2><div class="hgrid" id="h_th"></div>'+(pw.n?'<h2>Consumo · agora '+pw.w+' W</h2>'+pwChart():'');
       c.innerHTML=w; var g=$('h_th'); hs.forEach(function(d,i){ g.appendChild(tile(d,false,i,[])); }); }
-    if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var g=document.createElement('div'); g.className='hgrid'; var br=btRow(); if(br) g.appendChild(br); var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); tm.appendChild(g); musPoll(); }
+    if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var g=document.createElement('div'); g.className='hgrid'; var br=btRow(); if(br) g.appendChild(br); var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); var ot=document.createElement('div'); ot.className='row'; ot.tabIndex=0; ot.setAttribute('role','button'); ot.innerHTML='<span class="ico">'+ICYT+'</span><div class="meta"><b>YouTube Music</b><small>Abre no OuterTune, sem anúncios</small></div>'; ot.onclick=openOT; g.appendChild(ot); tm.appendChild(g); musPoll(); }
   }
   /* ---------- gráfico do consumo das últimas 24 horas (tomadas com medição) ---------- */
   function pwLoad(){ try{ return JSON.parse(lsg('casa3d-pw','[]')); }catch(e){ return []; } }
@@ -2339,6 +2340,8 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   function openAW(){ var N=window.HubNative; if(N&&N.openAw){ N.openAw('https://player.awdigital.pt/'); return; } if(N&&N.hasApp&&N.hasApp(AWP)){ if(!N.openApp(AWP)) H.toast('Não deu para abrir o AWplayer'); return; }
     var U=window.UpdNative; if(!U||!U.installApp){ H.toast('O AWplayer não está instalado neste tablet'); return; }
     H.toast('A descarregar o AWplayer…'); U.installApp(AWURL); }
+  var OTP='com.dd3boh.outertune', ICYT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M11 10.3v3.4l2.8-1.7z" fill="currentColor"/></svg>';
+  function openOT(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp(OTP)){ if(!N.openApp(OTP)) H.toast('Não deu para abrir o OuterTune'); return; } H.toast('Instala o OuterTune neste tablet para ouvir o YouTube Music'); }
   var updPrev=null;
   function awHook(){ if(window.__upd&&!window.__upd._aw){ updPrev=window.__upd; var f=function(m){ if(m&&m.type==='app_prog'){ if(m.p%25===0) H.toast('AWplayer: '+m.p+'%'); return; } if(m&&m.type==='app_done'){ H.toast('A instalar o AWplayer…'); return; } if(m&&m.type==='app_err'){ H.toast('Falhou o download do AWplayer'); return; } return updPrev(m); }; f._aw=1; window.__upd=f; } }
   setTimeout(awHook,2000);
