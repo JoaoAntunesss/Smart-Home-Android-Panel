@@ -1315,7 +1315,8 @@ function openSp(){
   function playOn(body,bt,tries){ tries=tries||0; if(bt){ bt.style.opacity='.55'; setTimeout(function(){ bt.style.opacity=''; },1500); }
     sp('PUT',dq('/v1/me/player/play'),body).then(function(r){ if(r.status<300&&r.status!==0){ setTimeout(poll,500); toast('A tocar'); return; }
       if(r.status!==404){ spErr(r); return; }
-      sp('GET','/v1/me/player/devices').then(function(d){ var ds=(d.json&&d.json.devices)||[]; var pick=ds.filter(function(x){ return /tv|sala/i.test(x.name); })[0]||ds[0];
+      sp('GET','/v1/me/player/devices').then(function(d){ var ds=(d.json&&d.json.devices)||[]; var bt=window.BtNative&&BtNative.connected&&BtNative.connected(); var tab=ds.filter(function(x){ return /tablet|asus|p00c|z300/i.test(x.name)||x.type==='Tablet'; })[0];
+        var pick=(bt&&tab)||ds.filter(function(x){ return /tv|sala/i.test(x.name); })[0]||tab||ds[0];
         if(pick){ SPD=pick.id; sp('PUT','/v1/me/player/play?device_id='+pick.id,body).then(function(r2){ if(r2.status<300&&r2.status!==0){ toast('A tocar em '+pick.name); setTimeout(poll,600); } else spErr(r2); }); return; }
         if(tries>=1){ toast('O Spotify da TV ainda não apareceu. Tenta outra vez daqui a pouco.'); return; }
         toast('A abrir o Spotify na TV…'); try{ tvAct({power:'on',app:'com.spotify.tv.android'}); }catch(e){} setTimeout(function(){ playOn(body,null,tries+1); },9000); }); }); }
@@ -2135,7 +2136,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     if(canVoice) b(I.mic,'',function(){ listen(); },'amic');
   }
   function showAmb(){ if(!amb.hidden) return; mkActs(); drawAmb(); amb.hidden=false; window.__ambOn=true;
-    try{ if(NAT&&NAT.setBrightness) NAT.setBrightness(nightNow()?0.02:-1); }catch(e){} }
+    try{ if(NAT&&NAT.setBrightness) NAT.setBrightness(nightNow()?(PH.length?0.12:0.02):-1); }catch(e){} }
   function hideAmb(){ amb.hidden=true; window.__ambOn=false; if(lsg('casa3d-start',defStart())==='fav'&&typeof showHome==='function') showHome(); last=Date.now(); try{ if(NAT&&NAT.setBrightness) NAT.setBrightness(-1); }catch(e){} try{ H.wake(1500); }catch(e){} }
   amb.addEventListener('click',function(){ hideAmb(); });
   function busy(){ if(!vc.hidden) return true; if(typeof ring!=='undefined'&&!ring.hidden) return true; if(typeof pick!=='undefined'&&!pick.hidden) return true; if(typeof editing!=='undefined'&&editing) return true; var o=document.querySelectorAll('.cfgbox'); for(var i=0;i<o.length;i++){ var p=o[i].parentElement; if(p&&p!==document.body&&!p.hidden&&o[i].offsetWidth) return true; } return false; }
@@ -2231,7 +2232,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
           c.getContext('2d').drawImage(im,0,0,c.width,c.height); var d=c.toDataURL('image/jpeg',0.8); var tx=db.transaction('fotos','readwrite'); tx.objectStore('fotos').put({id:Date.now()+'_'+k,d:d}); tx.oncomplete=nx; tx.onerror=nx; }; im.onerror=nx; im.src=fr.result; };
         fr.onerror=nx; fr.readAsDataURL(f); })(); }); }
   function clearPh(){ idb(function(db){ if(!db) return; var tx=db.transaction('fotos','readwrite'); tx.objectStore('fotos').clear(); tx.oncomplete=function(){ PH=[]; loadPh(); H.toast('Fotos removidas'); }; }); }
-  function photoTick(){ var use=PH.length&&!nightNow(); amb.classList.toggle('hasph',!!use); if(!use){ $('am_p0').classList.remove('on'); $('am_p1').classList.remove('on'); return; }
+  function photoTick(){ var use=PH.length>0; amb.classList.toggle('hasph',!!use); if(!use){ $('am_p0').classList.remove('on'); $('am_p1').classList.remove('on'); return; }
     if(Date.now()-phLast<15000&&phLast) return; phLast=Date.now(); var src=PH[phI%PH.length]; phI++; var im=new Image();
     im.onload=function(){ phLayer=1-phLayer; var el=$('am_p'+phLayer), ot=$('am_p'+(1-phLayer)); var port=im.height>im.width*1.05;
       el.classList.toggle('port',port); el.style.backgroundImage='url('+src+')'; el.classList.remove('kb'); void el.offsetWidth; el.classList.add('on','kb'); ot.classList.remove('on'); }; im.src=src; }
