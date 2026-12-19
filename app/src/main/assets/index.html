@@ -181,6 +181,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cam .cfgbox{max-width:760px}
 #cambox video{display:block;width:100%;background:#000;border-radius:16px;aspect-ratio:16/9;max-height:62vh}
 #cambox.big{position:fixed;top:0;right:0;bottom:0;left:0;max-width:none;max-height:none;width:auto;border-radius:0;padding:10px;display:flex;flex-direction:column;overflow-y:auto}
+#cambox.big .xbtn{position:absolute;top:14px;right:14px;z-index:6;width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:30px;border:1px solid rgba(255,255,255,.25)}
 #cambox.big video{flex:1;min-height:0;max-height:none;aspect-ratio:auto;object-fit:contain}
 .vwrap{position:relative}
 #cambox.big .vwrap{flex:1;min-height:0;display:flex}
@@ -2070,10 +2071,10 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   function wxGot(txt){ try{ var o=JSON.parse(txt); if(o&&o.current){ WX=o; WX.at=Date.now(); lss('casa3d-wx',JSON.stringify(WX)); drawWx(); } }catch(e){} }
   window.__wxNat=wxGot;
   function loadWx(){
-    var WXU='https://api.open-meteo.com/v1/forecast?latitude=40.97&longitude=-8.55&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code&forecast_hours=14&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLisbon&forecast_days=5';
+    var WXU='https://api.open-meteo.com/v1/forecast?latitude=40.97&longitude=-8.55&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code&forecast_hours=14&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLisbon&forecast_days=7';
     if(window.UpdNative&&UpdNative.weather){ try{ UpdNative.weather(WXU); return; }catch(e){} }
     var x=new XMLHttpRequest();
-    x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=40.97&longitude=-8.55&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLisbon&forecast_days=4');
+    x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=40.97&longitude=-8.55&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLisbon&forecast_days=7');
     x.timeout=15000; x.onload=function(){ try{ var o=JSON.parse(x.responseText); if(o&&o.current){ WX=o; WX.at=Date.now(); lss('casa3d-wx',JSON.stringify(WX)); drawWx(); } }catch(e){} };
     x.send();
   }
@@ -2083,6 +2084,20 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     b.setAttribute('aria-label',w[1]+', '+Math.round(c.temperature_2m)+' graus');
     if(amb&&!amb.hidden) drawAmb();
   }
+  var DSEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  function wxWeek(t){ var d=WX&&WX.daily; if(!d||!d.time) return 'Ainda não tenho a previsão. Verifica a ligação à internet.';
+    function one(i){ var dt=new Date(d.time[i]+'T12:00'), k=wmo(d.weather_code[i],1)[1].toLowerCase(), pr=d.precipitation_probability_max?d.precipitation_probability_max[i]:null; return (i===0?'hoje':i===1?'amanhã':DSEM[dt.getDay()])+', '+k+', entre '+Math.round(d.temperature_2m_min[i])+' e '+Math.round(d.temperature_2m_max[i])+' graus'+(pr>=40?', '+pr+'% de chuva':''); }
+    if(/\bamanha\b/.test(t)) return 'Amanhã: '+one(1).replace(/^amanhã, /,'')+'.';
+    var wd={domingo:0,segunda:1,terca:2,quarta:3,quinta:4,sexta:5,sabado:6}; for(var k in wd){ if(new RegExp('\\b'+k+'\\b').test(t)){ for(var i=0;i<d.time.length;i++){ if(new Date(d.time[i]+'T12:00').getDay()===wd[k]) return one(i).charAt(0).toUpperCase()+one(i).slice(1)+'.'; } } }
+    var chuva=[]; for(var j=0;j<d.time.length;j++){ if((d.precipitation_probability_max||[])[j]>=50) chuva.push(j===0?'hoje':j===1?'amanhã':DSEM[new Date(d.time[j]+'T12:00').getDay()]); }
+    var mx=Math.round(Math.max.apply(null,d.temperature_2m_max)), mn=Math.round(Math.min.apply(null,d.temperature_2m_min));
+    if(typeof openWx==='function') try{ openWx(); }catch(e){}
+    return 'Esta semana as temperaturas vão de '+mn+' a '+mx+' graus. '+(chuva.length?'Deve chover '+chuva.slice(0,3).join(', ')+'.':'Não se espera chuva.'); }
+  function agendaSay(t){ var N=window.__notes?window.__notes.list():[]; var now=new Date(); now.setHours(0,0,0,0); var fim=new Date(now.getTime()+7*864e5);
+    var sem=N.filter(function(x){ return x.d&&new Date(x.d+'T12:00')<fim; }), sd=N.filter(function(x){ return !x.d; });
+    if(!sem.length&&!sd.length) return 'Não há nada nos avisos da casa. Podes dizer "lembra-me de" e o que queres.';
+    var out=[]; if(sem.length) out.push('Esta semana: '+sem.map(function(x){ var dd=new Date(x.d+'T12:00'), n=Math.round((dd-now)/864e5); return x.t+(n<=0?' hoje':n===1?' amanhã':' na '+DSEM[dd.getDay()]); }).join('; ')+'.');
+    if(sd.length) out.push('Sem dia marcado: '+sd.map(function(x){ return x.t; }).join('; ')+'.'); return out.join(' '); }
   function wxSay(){ if(!WX||!WX.current) return 'Ainda não tenho a meteorologia. Verifica a ligação à internet.';
     var c=WX.current, d=WX.daily, w=wmo(c.weather_code,c.is_day)[1].toLowerCase(), t='Estão '+Math.round(c.temperature_2m)+' graus, '+w+'. Hoje, entre '+Math.round(d.temperature_2m_min[0])+' e '+Math.round(d.temperature_2m_max[0])+' graus';
     var pr=d.precipitation_probability_max&&d.precipitation_probability_max[0]; if(pr!=null) t+=', com '+pr+'% de probabilidade de chuva'; return t+'.'; }
@@ -2151,7 +2166,8 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(/\b(aw ?player|a w player|awflix|os meus canais|meus favoritos)\b/.test(t)){ setTimeout(function(){ closeVc(); openAW(); },900); return 'A abrir o AWplayer.'; }
     var sr=spotIntent(t); if(sr) return sr;
     if(/\bhoras\b/.test(t)&&!on&&!off){ var d=new Date(); return 'São '+d.getHours()+' e '+p2(d.getMinutes())+'.'; }
-    if(/\b(tempo|meteorologia|chover|chuva|frio|calor|temperatura la fora|graus la fora)\b/.test(t)&&!on&&!off) return wxSay();
+    if(/\b(programado|agenda|planeado|marcado|avisos)\b/.test(t)&&!on&&!off) return agendaSay(t);
+    if(/\b(tempo|meteorologia|chover|chuva|frio|calor|temperatura la fora|graus la fora)\b/.test(t)&&!on&&!off){ if(/\b(semana|amanha|fim de semana|proximos dias|sabado|domingo|segunda|terca|quarta|quinta|sexta)\b/.test(t)) return wxWeek(t); return wxSay(); }
     if(/\b(o que|que) (esta|estao|ficou|ficaram) (ligad|aces)|\bo que esta ligado|\bluzes acesas\b/.test(t)&&!on&&!off) return listOn();
     // cenas pelo nome
     var sc=(H.scenes()||[]).filter(function(c){ var n=nrm(c.n); return n&&(' '+t+' ').indexOf(' '+n+' ')>=0; })[0];
@@ -2496,7 +2512,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     var cams=H.DEV.filter(function(d){ return d.kind==='cam'; }), hc=$('h_c'); $('h_cw').hidden=!cams.length||!H.CN;
     if(H.CN&&hc.children.length!==cams.length){ hc.innerHTML=''; cams.forEach(function(d){ var b=document.createElement('button'); b.type='button'; b.className='hcam'; b.setAttribute('aria-label','Ver '+d.name);
       b.innerHTML='<div class="vid"><span></span></div><div class="nm">'+esc(d.name)+'<small>'+esc(H.R[d.room].n)+'</small><i>Ao vivo</i></div>'; var sp0=b.querySelector('.vid span');
-      b.onclick=function(){ H.openCam(d.id); }; hc.appendChild(b); H.lcAttach(d.id,b.querySelector('.vid'),function(x){ sp0.textContent=x; },5,14); }); }
+      b.onclick=function(){ H.openCam(d.id); setTimeout(function(){ var cb=document.getElementById('cambox'), bb=document.getElementById('cam_big'); if(cb){ cb.classList.add('big'); if(bb) bb.textContent='Reduzir'; } },60); }; hc.appendChild(b); H.lcAttach(d.id,b.querySelector('.vid'),function(x){ sp0.textContent=x; },5,14); }); }
     var f=$('h_f'); f.innerHTML=''; HC.fav=HC.fav.filter(function(id){ return !!H.dev(id); });
     HC.fav.forEach(function(id,i){ f.appendChild(tile(H.dev(id),editing,i,HC.fav)); });
     var ad=document.createElement('button'); ad.type='button'; ad.className='add'; ad.innerHTML=(H.ICO.plus||'')+'<span>Adicionar favoritos</span>'; ad.onclick=openPick; f.appendChild(ad);
