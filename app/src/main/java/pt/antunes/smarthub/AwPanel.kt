@@ -59,7 +59,12 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
                     return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", HashMap(), java.io.ByteArrayInputStream(ByteArray(0)))
                 return proxy(r)
             }
+            // O HLS próprio do WebView (Android 7) usa o MediaPlayer do sistema, que falha com estes canais:
+            // dizer que não o suporta faz o AWplayer usar o hls.js, que passa pela rede da app.
+            private val HLSFIX = "(function(){ if(window.__hlsfix) return; window.__hlsfix=1; var o=HTMLMediaElement.prototype.canPlayType; HTMLMediaElement.prototype.canPlayType=function(t){ return /mpegurl/i.test(String(t))?'':o.call(this,t); }; })();"
+            override fun onPageStarted(v: WebView, url: String, fav: android.graphics.Bitmap?) { super.onPageStarted(v, url, fav); v.evaluateJavascript(HLSFIX, null) }
             override fun onPageFinished(v: WebView, url: String) {
+                v.evaluateJavascript(HLSFIX, null)
                 v.evaluateJavascript("(function(){ if(!navigator.serviceWorker) return; navigator.serviceWorker.getRegistrations().then(function(rs){ var had=!!navigator.serviceWorker.controller; Promise.all(rs.map(function(r){ return r.unregister(); })).then(function(){ if(had&&!sessionStorage.getItem('swgone')){ sessionStorage.setItem('swgone','1'); location.reload(); } }); }); })()", null)
             }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
@@ -128,7 +133,26 @@ class AwPanel(private val act: Activity, private val root: FrameLayout, private 
             val hd = HashMap<String, String>()
             c.headerFields.forEach { (k, vs) -> if (k != null && vs.isNotEmpty() && !k.startsWith("Access-Control", true)) hd[k] = vs.joinToString(",") }
             hd["Access-Control-Allow-Origin"] = "*"
-            val body = try { c.inputStream } catch (e: Exception) { c.errorStream ?: java.io.ByteArrayInputStream(ByteArray(0)) }
+            var body: java.io.InputStream = try { c.inputStream } catch (e: Exception) { c.errorStream ?: java.io.ByteArrayInputStream(ByteArray(0)) }
+            // a lista do canal redirecionou para outro servidor: os segmentos têm de ser pedidos a esse servidor,
+            // não ao primeiro (o WebView não sabe do redirecionamento, porque foi seguido aqui)
+            val moved = url.toString() != u.toString()
+            if (moved && code == 200 && (mime.contains("mpegurl", true) || u.path?.endsWith(".m3u8", true) == true || url.path.endsWith(".m3u8", true))) {
+                val txt = body.bufferedReader().use { it.readText() }
+                if (txt.startsWith("#EXTM3U")) {
+                    val base = url
+                    val out = txt.lines().joinToString("\n") { l ->
+                        val t = l.trim()
+                        when {
+                            t.isEmpty() -> l
+                            t.startsWith("#") -> Regex("URI=\"([^\"]+)\"").replace(l) { m -> "URI=\"" + java.net.URL(base, m.groupValues[1]) + "\"" }
+                            else -> java.net.URL(base, t).toString()
+                        }
+                    }
+                    hd.remove("Content-Length"); hd.remove("content-length")
+                    body = java.io.ByteArrayInputStream(out.toByteArray())
+                } else body = java.io.ByteArrayInputStream(txt.toByteArray())
+            }
             WebResourceResponse(mime, cs, code, c.responseMessage?.ifBlank { "OK" } ?: "OK", hd, body)
         } catch (e: Exception) { null }
     }

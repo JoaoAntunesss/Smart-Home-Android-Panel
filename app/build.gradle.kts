@@ -9,8 +9,8 @@ android {
         applicationId = "pt.antunes.smarthub"
         minSdk = 21
         targetSdk = 34
-        versionCode = 58
-        versionName = "2.8"
+        versionCode = 59
+        versionName = "2.8.1"
     }
     signingConfigs {
         getByName("debug") {
