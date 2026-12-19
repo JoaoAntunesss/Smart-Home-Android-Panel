@@ -382,6 +382,17 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #amb.hasph::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.2) 100%),linear-gradient(0deg,rgba(0,0,0,.6),transparent 40%);pointer-events:none}
 #amb>.in,#amb>.acts,#amb>.hint,#amb>.tma{position:relative;z-index:1}
 #amb .tma{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#amb .nts{display:flex;flex-direction:column;gap:10px;margin-top:22px;max-width:520px}
+#amb .nts div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-left:4px solid #f7c45a;border-radius:16px;padding:12px 16px;backdrop-filter:none}
+#amb .nts b{display:block;font:700 19px var(--font-body);color:#fff}
+#amb .nts small{display:block;margin-top:3px;font:600 13px var(--font-body);color:#ffd57a}
+#home .nlist{display:flex;flex-direction:column;gap:8px}
+#home .nlist .n{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-left:4px solid #f7c45a}
+#home .nlist .n div{flex:1;min-width:0}#home .nlist .n b{display:block;font:700 15px var(--font-body)}#home .nlist .n small{color:#f7c45a;font:600 12.5px var(--font-body)}
+#home .nlist .n button{border:0;background:rgba(255,255,255,.1);color:inherit;width:36px;height:36px;border-radius:50%;font-size:16px}
+#home .nadd{display:flex;gap:8px;flex-wrap:wrap}#home .nadd input{flex:1;min-width:180px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:inherit;padding:0 14px;font:600 14px var(--font-body)}
+#home .nadd input[type=date]{flex:none;min-width:0;width:160px}#home .nadd button{height:44px;border:0;border-radius:14px;padding:0 16px;background:linear-gradient(135deg,#f9cd63,#ee9a2c);color:#2b1c00;font:800 14px var(--font-body)}
+body.light #home .nadd input{background:#fff;border-color:#dfe3dc}
 #amb .tma span{background:rgba(242,177,52,.16);color:#ffd57a;border-radius:99px;padding:8px 14px;font:700 14px var(--font-body);font-variant-numeric:tabular-nums}
 @media (max-width:640px){#home .hh h1{font-size:22px}#home .hbtn .tx{display:none}#home .hbtn{padding:0;width:42px}#home .hwx span{display:none}}
 @media (prefers-reduced-motion:reduce){#hroom{animation:none}#ring .rb{animation:none}#amb .ph{transition:none}}
@@ -691,7 +702,7 @@ body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee
   <label style="margin-top:14px">Coluna Bluetooth para a música<select id="cf_bt"><option value="">Nenhuma</option></select></label>
   <label style="margin-top:8px;display:flex;align-items:center;gap:10px"><input type="checkbox" id="cf_bta" style="width:auto"> Ligar a coluna quando a app abre</label>
   <p class="cfgp" style="margin-top:4px">Emparelha a coluna uma vez nas definições de Bluetooth do Android. A app liga-a só como coluna, por isso o microfone continua a ser o do tablet.</p>
-  <label style="margin-top:14px">Preço da eletricidade (€ por kWh, vem na fatura)<input id="cf_kwh" type="number" step="0.001" min="0" placeholder="0.16"></label>
+  <label style="margin-top:14px">Preço da eletricidade (€ por kWh, vem na fatura)<input id="cf_kwh" type="number" step="0.001" min="0" placeholder="0.17"></label>
   <label style="margin-top:14px">Tema do início<select id="cf_theme"><option value="glass">Vidro (fotos desfocadas)</option><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático (claro de dia)</option></select></label>
   <label style="margin-top:14px">Desligar tudo automaticamente<select id="cf_off"><option value="">Nunca</option><option value="23">Às 23:00</option><option value="0">À meia-noite</option><option value="1">À 1:00</option><option value="2">Às 2:00</option></select></label>
   <label style="margin-top:14px">Qualidade do 3D<select id="cf_q"><option value="high">Alta</option><option value="low">Leve (tablets antigos)</option></select></label>
@@ -1938,7 +1949,7 @@ var LNK=null; try{ LNK=document.createElementNS('http://www.w3.org/2000/svg','sv
 sunTick(); night=sunAuto; nv=night?1:0; dnIco(); setInterval(sunTick,60000);
 resize(); rad=tR; frame(0);
 setTimeout(resize,60);
-window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:function(){ var w=0,n=0; TD.forEach(function(d){ if(d.online===false) return; (d.status||[]).forEach(function(x){ if(x.code==='cur_power'&&typeof x.value==='number'){ w+=x.value/10; n++; } }); }); return {w:Math.round(w),n:n}; },lcAttach:lcAttach,CN:CN,briCap:function(id){ var d=dev(id); return d?capsOf(d).then(function(c){ return !!(c&&c.bri&&c.bri!=='sim'); },function(){ return false; }):Promise.resolve(false); },bri:function(id,v){ var d=dev(id); if(!d) return; var s=st[id]; s.bri=v; if(!s.on) toggle(id,false); applyLook(id); save(); capsOf(d).then(function(c){ if(c&&c.bri) pushBri(d,c); }); },openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
+window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:function(){ var w=0,n=0, skip=[]; try{ skip=JSON.parse(localStorage.getItem('casa3d-pw-skip')||'["ficha azul","luz da arca","jardim"]'); }catch(e){} TD.forEach(function(d){ if(d.online===false) return; if(skip.indexOf(String(d.name||'').trim().toLowerCase())>=0) return; (d.status||[]).forEach(function(x){ if(x.code==='cur_power'&&typeof x.value==='number'){ w+=x.value/10; n++; } }); }); return {w:Math.round(w),n:n}; },lcAttach:lcAttach,CN:CN,briCap:function(id){ var d=dev(id); return d?capsOf(d).then(function(c){ return !!(c&&c.bri&&c.bri!=='sim'); },function(){ return false; }):Promise.resolve(false); },bri:function(id,v){ var d=dev(id); if(!d) return; var s=st[id]; s.bri=v; if(!s.on) toggle(id,false); applyLook(id); save(); capsOf(d).then(function(c){ if(c&&c.bri) pushBri(d,c); }); },openCam:openCam,kindIco:kindIco,longPress:longPress,openDetail:openDetail,openTv:openTv,openSp:openSp,openCams:openCams,setSel:setSel,sp:sp,dq:dq,SPN:SPN,ICO:ICO,st:st,DEV:DEV,R:R,dev:dev,toggle:toggle,applyScene:applyScene,scenes:function(){ return SCN; },LK:LIGHT_KINDS,refresh:refresh,toast:toast,wake:wake,
   set:function(id,on){ if(st[id]&&!!st[id].on!==!!on) toggle(id,false); }};
 })();
 
@@ -2085,6 +2096,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     var on=/\b(acende|acender|acenda|liga|ligar|ligue|ativa|ativar|abre)\b/.test(t), off=/\b(apaga|apagar|apague|desliga|desligar|desligue|desativa|fecha)\b/.test(t);
     var tr=timerIntent(t); if(tr) return tr;
     if(/\b(coluna|colunas|bluetooth)\b/.test(t)&&(on||off)){ if(!BT) return 'Este tablet não tem Bluetooth.'; if(off){ BT.disconnect(); return 'A desligar a coluna.'; } var a=lsg('casa3d-bt',''); if(!a) return 'Escolhe primeiro a coluna nas definições.'; BT.connect(a); return 'A ligar a coluna.'; }
+    var nm=t.match(/^(?:lembra me de|lembra-me de|adiciona (?:um )?aviso|novo aviso|aviso)\s+(.+)$/); if(nm&&window.__notes){ var tx=nm[1], dd=''; if(/\bamanha\b/.test(tx)){ var dt=new Date(Date.now()+864e5); dd=dt.toISOString().slice(0,10); tx=tx.replace(/\s*amanha\s*/,' ').trim(); } window.__notes.add(tx.charAt(0).toUpperCase()+tx.slice(1),dd); return 'Aviso adicionado: '+tx+'.'; }
     if(/\b(youtube music|outer ?tune)\b/.test(t)){ setTimeout(function(){ closeVc(); openOT(); },900); return 'A abrir o YouTube Music.'; }
     if(/\b(aw ?player|a w player|awflix|os meus canais|meus favoritos)\b/.test(t)){ setTimeout(function(){ closeVc(); openAW(); },900); return 'A abrir o AWplayer.'; }
     var sr=spotIntent(t); if(sr) return sr;
@@ -2112,7 +2124,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
 
   /* ---------- ecrã de descanso ---------- */
   var amb=document.createElement('div'); amb.id='amb'; amb.hidden=true; amb.setAttribute('role','dialog'); amb.setAttribute('aria-label','Ecrã de descanso');
-  amb.innerHTML='<div class="ph" id="am_p0"></div><div class="ph" id="am_p1"></div><div class="in"><div class="clk" id="am_c"></div><div class="dte" id="am_d"></div><div class="wxr" id="am_w"></div><div class="st" id="am_s"></div><div class="tma" id="am_t"></div></div><div class="acts" id="am_a"></div><div class="hint">Toca para voltar à casa</div>';
+  amb.innerHTML='<div class="ph" id="am_p0"></div><div class="ph" id="am_p1"></div><div class="in"><div class="clk" id="am_c"></div><div class="dte" id="am_d"></div><div class="wxr" id="am_w"></div><div class="st" id="am_s"></div><div class="tma" id="am_t"></div><div class="nts" id="am_n"></div></div><div class="acts" id="am_a"></div><div class="hint">Toca para voltar à casa</div>';
   document.body.appendChild(amb);
   var last=Date.now(), shift=0;
   function poke(){ last=Date.now(); if(!amb.hidden) hideAmb(); }
@@ -2128,8 +2140,13 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     $('am_s').innerHTML=(n?'<b>'+n+'</b> '+(n===1?'luz acesa':'luzes acesas'):'Luzes apagadas')+(ht?(ht.on?' · aquecedor a '+ht.temp+'°':' · aquecedor desligado'):'');
     amb.classList.toggle('nt',nightNow());
     var ta=$('am_t'); if(ta) ta.innerHTML=TM.map(function(x){ return '<span>'+(x.k==='a'?'Alarme '+hm(x.at):'Temporizador '+left(x.at-Date.now()))+'</span>'; }).join('');
-    photoTick();
+    photoTick(); var an=$('am_n'); if(an){ var L=notes(); an.innerHTML=L.map(function(x){ return '<div><b>'+esc(x.t)+'</b>'+(x.d?'<small>'+esc(noteWhen(x.d))+'</small>':'')+'</div>'; }).join(''); }
   }
+  /* ---------- avisos da casa: o que nós escrevemos aparece em destaque no ecrã de descanso e no início ---------- */
+  function notes(){ var a=[]; try{ a=JSON.parse(lsg('casa3d-notes','[]')); }catch(e){} var now=new Date(); now.setHours(0,0,0,0); a=a.filter(function(x){ return !x.d||new Date(x.d+'T23:59')>=now; }); return a.sort(function(a,b){ return (a.d||'9')<(b.d||'9')?-1:1; }); }
+  function saveNotes(a){ lss('casa3d-notes',JSON.stringify(a)); try{ drawHome(true); }catch(e){} }
+  function noteWhen(d){ var x=new Date(d+'T12:00'), t=new Date(); t.setHours(12,0,0,0); var n=Math.round((x-t)/864e5); return n===0?'Hoje':n===1?'Amanhã':DIAS[x.getDay()].charAt(0).toUpperCase()+DIAS[x.getDay()].slice(1)+', '+x.getDate()+' de '+MESES[x.getMonth()]; }
+  window.__notes={list:notes,add:function(t,d){ var a=notes(); a.push({id:Date.now(),t:t,d:d||''}); saveNotes(a); },del:function(id){ saveNotes(notes().filter(function(x){ return x.id!==id; })); }};
   function mkActs(){ var a=$('am_a'); a.innerHTML='';
     function b(ic,t,f,cls){ var e=document.createElement('button'); e.type='button'; if(cls) e.className=cls; e.innerHTML=ic+(t?'<span>'+esc(t)+'</span>':''); if(!t) e.setAttribute('aria-label','Falar com a casa'); e.onclick=function(ev){ ev.stopPropagation(); last=Date.now(); f(); drawAmb(); }; a.appendChild(e); }
     b(I.off,'Apagar as luzes',function(){ H.DEV.forEach(function(d){ if(H.LK[d.kind]) H.set(d.id,false); }); H.refresh(); H.toast('Luzes apagadas'); });
@@ -2259,7 +2276,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var homeEl=document.createElement('div'); homeEl.id='home'; homeEl.hidden=true;
   homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div><div class="snl" id="hs_nl"></div></div><div class="swx" id="hs_w" hidden></div><div class="ssum" id="hs_s"></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
-    +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div id="h_mw"></div><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
+    +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div id="h_mw"></div><div id="h_nw"><h2>Avisos da casa</h2><div class="nlist" id="h_nl"></div><div class="nadd"><input id="h_nt" placeholder="Escreve um aviso (ex.: pagar a luz até dia 5)" maxlength="90"><input id="h_nd" type="date" aria-label="Dia (opcional)"><button type="button" id="h_na">Adicionar</button></div></div><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
     +'<div id="hroom" hidden></div>';
   document.body.appendChild(homeEl);
   var pick=document.createElement('div'); pick.id='hpick'; pick.hidden=true; pick.innerHTML='<div class="cfgbox"><div class="dthead"><h2>Favoritos</h2><button class="xbtn" type="button" id="hp_x" aria-label="Fechar">×</button></div><p class="cfgp">Escolhe o que aparece no início.</p><div id="hp_l"></div></div>';
@@ -2304,6 +2321,9 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     if(t._n===list.length) { [].forEach.call(t.children,function(b){ b.classList.toggle('on',b._k===TAB); }); return; } t._n=list.length; t.innerHTML='';
     list.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b._k=x[0]; b.setAttribute('role','tab'); b.innerHTML=x[2]+'<span>'+x[1]+'</span>'; b.classList.toggle('on',x[0]===TAB);
       b.onclick=function(){ TAB=x[0]; lss('casa3d-tab',TAB); homeEl.dataset.tab=TAB; drawHome(true); $('h_b').scrollTop=0; }; t.appendChild(b); }); }
+  function drawNotes(){ var l=$('h_nl'); if(!l||!window.__notes) return; var L=window.__notes.list(), sig=JSON.stringify(L); if(l._s===sig) return; l._s=sig; l.innerHTML='';
+    L.forEach(function(x){ var r=document.createElement('div'); r.className='n'; r.innerHTML='<div><b></b><small></small></div><button type="button" aria-label="Apagar aviso">✕</button>'; r.querySelector('b').textContent=x.t; r.querySelector('small').textContent=x.d?(function(){ var d=new Date(x.d+'T12:00'); return d.getDate()+'/'+(d.getMonth()+1); })():''; r.querySelector('button').onclick=function(){ window.__notes.del(x.id); }; l.appendChild(r); });
+    var b=$('h_na'); if(b&&!b._w){ b._w=1; b.onclick=function(){ var t=$('h_nt').value.trim(); if(!t) return; window.__notes.add(t,$('h_nd').value); $('h_nt').value=''; $('h_nd').value=''; H.toast('Aviso adicionado'); }; $('h_nt').onkeydown=function(e){ if(e.key==='Enter') b.onclick(); }; } }
   function drawTabBodies(){
     if(TAB==='luzes'){ var l=$('h_tl'); l.innerHTML=''; H.DEV.filter(function(d){ return H.LK[d.kind]; }).forEach(function(d,i){ l.appendChild(tile(d,false,i,[])); }); }
     if(TAB==='clima'){ var c=$('h_tc'), pw=H.power?H.power():{w:0,n:0}, hs=H.DEV.filter(function(d){ return d.kind==='heater'; });
@@ -2312,8 +2332,8 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var g=document.createElement('div'); g.className='hgrid'; var br=btRow(); if(br) g.appendChild(br); var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); var ot=document.createElement('div'); ot.className='row'; ot.tabIndex=0; ot.setAttribute('role','button'); ot.innerHTML='<span class="ico">'+ICYT+'</span><div class="meta"><b>YouTube Music</b><small>Abre no OuterTune, sem anúncios</small></div>'; ot.onclick=openOT; g.appendChild(ot); tm.appendChild(g); musPoll(); }
   }
   /* ---------- gráfico do consumo das últimas 24 horas (tomadas com medição) ---------- */
-  function kwhP(){ var v=parseFloat(lsg('casa3d-kwh','0.16')); return isFinite(v)&&v>0?v:0.16; }
-  (function(){ var k=document.getElementById('cf_kwh'); if(!k) return; k.value=lsg('casa3d-kwh','0.16'); k.onchange=function(){ lss('casa3d-kwh',String(parseFloat(k.value.replace(',','.'))||0.16)); }; })();
+  function kwhP(){ var v=parseFloat(lsg('casa3d-kwh','0.17')); return isFinite(v)&&v>0?v:0.17; }
+  (function(){ var k=document.getElementById('cf_kwh'); if(!k) return; k.value=lsg('casa3d-kwh','0.17'); k.onchange=function(){ lss('casa3d-kwh',String(parseFloat(k.value.replace(',','.'))||0.17)); }; })();
   function pwLoad(){ try{ return JSON.parse(lsg('casa3d-pw','[]')); }catch(e){ return []; } }
   function pwSample(){ if(!H.power) return; var p=H.power(); if(!p.n) return; var a=pwLoad(), now=Date.now(); a.push([Math.round(now/60000),p.w]); a=a.filter(function(x){ return now/60000-x[0]<=1440; }); lss('casa3d-pw',JSON.stringify(a)); }
   setTimeout(pwSample,20000); setInterval(pwSample,300000);
@@ -2396,7 +2416,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
     var sig=H.DEV.map(function(d){ var s=H.st[d.id]||{}; return (s.on?1:0)+''+(s.temp||'')+(s.until?'u':''); }).join('')+editing+(roomOpen||'')+JSON.stringify(HC)+((H.scenes()||[]).length);
     var d0=new Date(); $('h_g').textContent=(window.innerWidth>=880&&window.innerWidth>window.innerHeight)?'A minha casa':greet(); var dn0=DIAS[d0.getDay()]; $('h_s').textContent=dn0.charAt(0).toUpperCase()+dn0.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]+' · '+p2(d0.getHours())+':'+p2(d0.getMinutes());
     if(WX&&WX.current){ var k=wmo(WX.current.weather_code,WX.current.is_day); $('h_w').innerHTML=k[0]+'<span>'+Math.round(WX.current.temperature_2m)+'°</span>'; }
-    drawTimers(); drawSide(d0); drawTabs(); if(!homeEl._wxc){ homeEl._wxc=1; $('h_w').onclick=openWx; $('hs_w').onclick=openWx; }
+    drawTimers(); drawSide(d0); drawTabs(); drawNotes(); if(!homeEl._wxc){ homeEl._wxc=1; $('h_w').onclick=openWx; $('hs_w').onclick=openWx; }
     if(!force&&sig===lastSig) return; lastSig=sig; drawSum(); drawTabBodies();
     homeEl.classList.toggle('editing',editing); $('h_ed').classList.toggle('on',editing); $('h_ed').setAttribute('aria-pressed',editing); $('h_ed').querySelector('.tx').textContent=editing?'Concluído':'Editar';
     quick();
