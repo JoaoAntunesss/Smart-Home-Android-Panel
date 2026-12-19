@@ -712,6 +712,7 @@ body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee
   <label style="margin-top:14px">Ecrã de descanso (relógio e meteorologia)<select id="cf_amb"><option value="0">Desligado</option><option value="1">Ao fim de 1 minuto</option><option value="3">Ao fim de 3 minutos</option><option value="5">Ao fim de 5 minutos</option><option value="10">Ao fim de 10 minutos</option></select></label>
   <label style="margin-top:14px" id="cf_bootl" hidden>Abrir o Smart Hub quando o tablet liga<select id="cf_boot"><option value="0">Não</option><option value="1">Sim</option></select></label>
   <label style="margin-top:14px">O assistente responde em voz alta<select id="cf_tts"><option value="1">Sim</option><option value="0">Não</option></select></label>
+  <button type="button" class="tchip" id="cf_apps" style="margin-top:14px;width:100%;height:46px">Abrir as outras apps do tablet</button>
   <label style="margin-top:14px">Coluna Bluetooth para a música<select id="cf_bt"><option value="">Nenhuma</option></select></label>
   <label style="margin-top:8px;display:flex;align-items:center;gap:10px"><input type="checkbox" id="cf_bta" style="width:auto"> Ligar a coluna quando a app abre</label>
   <p class="cfgp" style="margin-top:4px">Emparelha a coluna uma vez nas definições de Bluetooth do Android. A app liga-a só como coluna, por isso o microfone continua a ser o do tablet.</p>
@@ -2423,6 +2424,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   var updPrev=null;
   function awHook(){ if(window.__upd&&!window.__upd._aw){ updPrev=window.__upd; var f=function(m){ if(m&&m.type==='app_prog'){ if(m.p%25===0) H.toast('AWplayer: '+m.p+'%'); return; } if(m&&m.type==='app_done'){ H.toast('A instalar o AWplayer…'); return; } if(m&&m.type==='app_err'){ H.toast('Falhou o download do AWplayer'); return; } return updPrev(m); }; f._aw=1; window.__upd=f; } }
   setTimeout(awHook,2000);
+  (function(){ var b=document.getElementById('cf_apps'); if(!b) return; b.onclick=function(){ var N=window.HubNative; if(N&&N.openApp&&(N.openApp('com.asus.launcher')||N.openApp('com.android.launcher3'))) return; H.toast('Não encontrei o ecrã de apps do tablet'); }; })();
   /* ---------- tema claro ---------- */
   /* tema vidro: uma das fotos, muito desfocada, por trás de cartões translúcidos.
      O desfoque é feito uma vez numa imagem pequena (sem backdrop-filter, que o GPU do tablet desenha mal). */
