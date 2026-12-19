@@ -747,6 +747,49 @@ body.light #home .kd{background:rgba(255,255,255,.75);border-color:rgba(0,0,0,.0
 
 /* ===== assistente em modo HUD (original do Smart Hub) ===== */
 body.hudon #vc{top:0;align-items:flex-end;background:radial-gradient(900px 600px at 50% 40%,rgba(14,34,40,.99),rgba(5,7,10,1));pointer-events:auto;flex-direction:column;justify-content:center}
+/* ---------- Modo HUD (vista alternativa do ecrã inicial) ---------- */
+#hudm{position:fixed;inset:0;z-index:46;display:none;color:#bfefff;font:500 13px/1.35 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 45%,#0b2a3c 0%,#06141f 55%,#03080e 100%);overflow:hidden;user-select:none}
+#hudm.on{display:block}
+#hudm:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(80,200,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(80,200,255,.05) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+#hudm .hm-top{position:absolute;left:24px;right:24px;top:14px;display:flex;align-items:center;justify-content:space-between;letter-spacing:.18em;font-size:11px;color:#6fd3ff}
+#hudm .hm-top b{font:800 26px/1 system-ui;letter-spacing:.32em;color:#dff8ff;text-shadow:0 0 14px rgba(70,200,255,.7)}
+#hudm .hm-top .sub{display:block;margin-top:4px;font-size:10px;letter-spacing:.3em;color:#5cc2ee}
+#hudm .hm-x{position:absolute;right:20px;top:64px;height:40px;padding:0 16px;border-radius:10px;border:1px solid rgba(90,210,255,.45);background:rgba(10,40,60,.7);color:#cdf3ff;font:700 12px system-ui;letter-spacing:.12em;z-index:3}
+#hudm .hm-col{position:absolute;top:110px;bottom:70px;width:270px;display:flex;flex-direction:column;gap:12px}
+#hudm .hm-l{left:22px}#hudm .hm-r{right:22px}
+#hudm .pn{position:relative;border:1px solid rgba(90,210,255,.35);background:linear-gradient(160deg,rgba(14,52,76,.72),rgba(6,22,34,.72));border-radius:6px;padding:12px 14px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+#hudm .pn h4{margin:0 0 8px;font:700 10px system-ui;letter-spacing:.22em;color:#6fd3ff;text-transform:uppercase}
+#hudm .pn .big{font:800 30px/1 system-ui;color:#e6fbff;text-shadow:0 0 10px rgba(80,210,255,.55)}
+#hudm .pn .sm{color:#86cbe6;font-size:12px}
+#hudm .bar{height:6px;border-radius:3px;background:rgba(90,210,255,.15);margin-top:8px;overflow:hidden}
+#hudm .bar i{display:block;height:100%;background:linear-gradient(90deg,#29b6f6,#7ef0ff);box-shadow:0 0 8px #3cc8ff}
+#hudm .pn svg.sp{width:100%;height:46px;margin-top:6px}
+#hudm .li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(90,210,255,.14);font-size:12px}
+#hudm .li span:last-child{color:#7ef0ff}
+#hudm .np{display:flex;gap:8px;margin-top:8px}
+#hudm .np button{flex:1;height:36px;border-radius:8px;border:1px solid rgba(90,210,255,.4);background:rgba(10,40,60,.6);color:#cdf3ff;font:700 15px system-ui}
+#hudm .core{position:absolute;left:50%;top:52%;width:min(56vh,40vw);height:min(56vh,40vw);transform:translate(-50%,-50%)}
+#hudm .core svg.rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#hudm .rg{transform-origin:200px 200px;animation:hmspin 28s linear infinite}
+#hudm .rg.r2{animation-duration:16s;animation-direction:reverse}
+#hudm .rg.r3{animation-duration:9s}
+#hudm .rg.r4{animation-duration:44s;animation-direction:reverse}
+@keyframes hmspin{to{transform:rotate(360deg)}}
+#hudm .pulse{transform-origin:200px 200px;animation:hmpulse 2.6s ease-in-out infinite}
+@keyframes hmpulse{50%{opacity:.45;transform:scale(.94)}}
+#hudm .ctr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+#hudm .ctr .t{font:800 40px/1 system-ui;color:#effcff;text-shadow:0 0 16px rgba(80,210,255,.8)}
+#hudm .ctr .d{margin-top:6px;font-size:10px;letter-spacing:.28em;color:#6fd3ff;text-transform:uppercase}
+#hudm .seg{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;border:1px solid rgba(90,210,255,.55);background:radial-gradient(circle,rgba(20,70,100,.95),rgba(6,24,38,.95));color:#cdf3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 10px system-ui;letter-spacing:.06em;box-shadow:0 0 14px rgba(60,190,255,.35)}
+#hudm .seg svg{width:24px;height:24px;color:#7ef0ff}
+#hudm .seg:active{transform:scale(.93);background:radial-gradient(circle,#1e88b8,#0a3550)}
+#hudm .seg.hot{border-color:#ffc24d;box-shadow:0 0 16px rgba(255,190,70,.5)}
+#hudm .hm-bot{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,60vw);text-align:center;border:1px solid rgba(90,210,255,.35);background:rgba(8,30,46,.75);padding:8px 14px;border-radius:6px}
+#hudm .hm-bot b{display:block;font:800 13px system-ui;letter-spacing:.24em;color:#dff8ff}
+#hudm .hm-bot .scan{height:4px;margin-top:6px;background:rgba(90,210,255,.15);overflow:hidden;border-radius:2px}
+#hudm .hm-bot .scan i{display:block;width:30%;height:100%;background:linear-gradient(90deg,transparent,#7ef0ff,transparent);animation:hmscan 2.4s linear infinite}
+@keyframes hmscan{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+@media (max-width:900px){#hudm .hm-col{display:none}#hudm .core{width:80vw;height:80vw}}
 #vc .hud{display:none}
 body.hudon #vc .hud{display:flex;flex-direction:column;align-items:center;gap:14px;margin:auto auto 0}
 body.hudon #vc .hud svg{width:min(340px,42vh);height:min(340px,42vh)}
@@ -2441,7 +2484,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   var IC3='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 3.5 7.5v9L12 21.2l8.5-4.7v-9z"/><path d="M3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/></svg>';
   var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var homeEl=document.createElement('div'); homeEl.id='home'; homeEl.hidden=true;
-  homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div><div class="snl" id="hs_nl"></div></div><div class="swx" id="hs_w" hidden></div><div class="ssum" id="hs_s"></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
+  homeEl.innerHTML='<aside class="hside" id="h_side"><div><div class="sclock" id="hs_c"></div><div class="sdate" id="hs_d"></div><div class="sgreet" id="hs_g"></div><div class="snl" id="hs_nl"></div></div><div class="swx" id="hs_w" hidden></div><div class="ssum" id="hs_s"></div><div class="snav" id="hs_n"></div></aside><div class="hmain"><header class="hh"><div><h1 id="h_g"></h1><p id="h_s"></p></div><div class="hha"><div class="hwx" id="h_w"></div><button class="hbtn mic" type="button" id="h_mic" aria-label="Falar com a casa">'+I.mic+'</button><button class="hbtn" type="button" id="h_ed" aria-pressed="false">'+ICE+'<span class="tx">Editar</span></button><button class="hbtn" type="button" id="h_hud">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>'+'<span class="tx">HUD</span></button><button class="hbtn" type="button" id="h_3d">'+IC3+'<span class="tx">Casa 3D</span></button></div></header>'
     +'<div class="htabs" id="h_tabs" role="tablist"></div><div class="hbody" id="h_b"><div class="tg" data-t="geral"><div id="h_mw"></div><div id="h_kw" hidden><h2>Telemóveis e PCs</h2><div class="kdev" id="h_kd"></div></div><div id="h_nw"><h2>Avisos da casa</h2><div class="nlist" id="h_nl"></div><div class="nadd"><input id="h_nt" placeholder="Escreve um aviso (ex.: pagar a luz até dia 5)" maxlength="90"><input id="h_nd" type="date" aria-label="Dia (opcional)"><button type="button" id="h_na">Adicionar</button></div></div><div class="hq" id="h_q"></div><div id="h_cw" hidden><h2>Câmaras</h2><div class="hcams" id="h_c"></div></div><h2>Favoritos</h2><div class="hgrid" id="h_f"></div><div id="h_tw" hidden><h2>Temporizadores e alarmes</h2><div class="tml" id="h_t"></div></div><h2>Divisões</h2><div class="hrooms" id="h_r"></div><h2 class="hmore">Mais</h2><div class="hgrid" id="h_m"></div></div><div class="tg" data-t="luzes"><h2>Todas as luzes</h2><div class="hgrid" id="h_tl"></div></div><div class="tg" data-t="clima"><div id="h_tc"></div></div><div class="tg" data-t="musica"><div id="h_tm"></div></div></div></div>'
     +'<div id="hroom" hidden></div>';
   document.body.appendChild(homeEl);
@@ -2575,6 +2618,56 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   var OTP='com.dd3boh.outertune', ICYT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M11 10.3v3.4l2.8-1.7z" fill="currentColor"/></svg>';
   function openOT(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp(OTP)){ if(!N.openApp(OTP)) H.toast('Não deu para abrir o OuterTune'); return; } H.toast('Instala o OuterTune neste tablet para ouvir o YouTube Music'); }
   var ICSP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/></svg>';
+  /* ---------- Modo HUD: vista alternativa, com anéis animados e painéis ao vivo ---------- */
+  var hudEl=null, hudT=0;
+  function hSvg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
+  function goTab(k){ closeHud(true); TAB=k; lss('casa3d-tab',TAB); homeEl.dataset.tab=TAB; drawHome(true); try{ $('h_b').scrollTop=0; }catch(e){} }
+  var HSEG=[
+    ['Luzes',hSvg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'),function(){ goTab('luzes'); }],
+    ['Clima',hSvg('<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>'),function(){ goTab('clima'); }],
+    ['Câmaras',hSvg('<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/>'),function(){ goTab('cams'); }],
+    ['Música',hSvg('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),function(){ goTab('musica'); }],
+    ['TV',hSvg('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'),function(){ closeHud(true); H.openTv(); }],
+    ['Filmes',hSvg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>'),function(){ closeHud(true); openAW(); }],
+    ['Voz',hSvg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),function(){ listen(); }],
+    ['Definições',hSvg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),function(){ closeHud(true); var g=document.getElementById('gear'); if(g) g.click(); }]
+  ];
+  function ringsSvg(){ var tk=''; for(var i=0;i<72;i++){ var a=i*5*Math.PI/180, r1=i%6?186:180; tk+='<line x1="'+(200+r1*Math.cos(a)).toFixed(1)+'" y1="'+(200+r1*Math.sin(a)).toFixed(1)+'" x2="'+(200+192*Math.cos(a)).toFixed(1)+'" y2="'+(200+192*Math.sin(a)).toFixed(1)+'"/>'; }
+    return '<svg class="rings" viewBox="0 0 400 400"><defs><radialGradient id="hmg"><stop offset="0" stop-color="#bff6ff"/><stop offset=".35" stop-color="#3cc8ff" stop-opacity=".55"/><stop offset="1" stop-color="#0a3550" stop-opacity="0"/></radialGradient></defs>'
+     +'<g class="rg r4" stroke="#3aa7d6" stroke-opacity=".5" stroke-width="1.2">'+tk+'</g>'
+     +'<g class="rg" fill="none" stroke="#5fd6ff" stroke-width="2"><circle cx="200" cy="200" r="170" stroke-opacity=".25"/><path d="M200 30a170 170 0 0 1 147 85" stroke-width="4"/><path d="M200 370a170 170 0 0 1-147-85" stroke-width="4"/></g>'
+     +'<g class="rg r2" fill="none" stroke="#7ef0ff" stroke-width="3"><circle cx="200" cy="200" r="140" stroke-dasharray="4 10" stroke-opacity=".55"/><path d="M60 200a140 140 0 0 1 41-99" stroke="#ffc24d" stroke-width="5"/><path d="M340 200a140 140 0 0 1-41 99" stroke-width="5"/></g>'
+     +'<g class="rg r3" fill="none" stroke="#9af4ff" stroke-width="2"><circle cx="200" cy="200" r="112" stroke-dasharray="60 24" stroke-opacity=".7"/></g>'
+     +'<g class="pulse"><circle cx="200" cy="200" r="92" fill="url(#hmg)"/><polygon points="200,128 262,164 262,236 200,272 138,236 138,164" fill="none" stroke="#7ef0ff" stroke-opacity=".6" stroke-width="1.5"/></g></svg>'; }
+  function spark(){ var a=pwLoad().slice(-120); if(a.length<2) return '<svg class="sp"></svg>'; var mx=Math.max.apply(null,a.map(function(x){ return x[1]; }))||1, w=240, h=46, pts=a.map(function(x,i){ return (i*w/(a.length-1)).toFixed(1)+','+(h-2-(x[1]/mx)*(h-6)).toFixed(1); }).join(' ');
+    return '<svg class="sp" viewBox="0 0 240 46" preserveAspectRatio="none"><polyline points="'+pts+' 240,46 0,46" fill="rgba(60,200,255,.15)" stroke="none"/><polyline points="'+pts+'" fill="none" stroke="#7ef0ff" stroke-width="1.6"/></svg>'; }
+  function hudPaint(){ if(!hudEl||!hudEl.classList.contains('on')) return; var d=new Date(), on=H.DEV.filter(function(x){ return H.st[x.id]&&H.st[x.id].on; }), lt=H.DEV.filter(function(x){ return H.LK?!!H.LK[x.kind]:x.kind==='light'; }), lon=lt.filter(function(x){ return H.st[x.id]&&H.st[x.id].on; });
+    var pw=H.power?H.power():{w:0}, kwh=parseFloat(lsg('casa3d-kwh','0.17'))||0.17, off=H.DEV.filter(function(x){ return H.st[x.id]&&H.st[x.id].online===false; }).length;
+    hudEl.querySelector('.ctr .t').textContent=d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+    hudEl.querySelector('.ctr .d').textContent=d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'short'});
+    hudEl.querySelector('.hm-top .ck').textContent=d.toLocaleTimeString('pt-PT');
+    var L='<div class="pn"><h4>Luzes acesas</h4><div class="big">'+lon.length+'<span class="sm"> / '+lt.length+'</span></div><div class="bar"><i style="width:'+(lt.length?Math.round(lon.length*100/lt.length):0)+'%"></i></div></div>'
+      +'<div class="pn"><h4>Energia</h4><div class="big">'+pw.w+'<span class="sm"> W</span></div><div class="sm">'+(pw.w/1000*kwh).toFixed(2).replace('.',',')+' €/h · últimas horas</div>'+spark()+'</div>'
+      +'<div class="pn"><h4>Ligados agora</h4>'+(on.slice(0,6).map(function(x){ return '<div class="li"><span>'+esc(x.name)+'</span><span>'+esc(H.R[x.room]?H.R[x.room].n:'')+'</span></div>'; }).join('')||'<div class="sm">Nada ligado.</div>')+'</div>';
+    hudEl.querySelector('.hm-l').innerHTML=L;
+    var W=(WX&&WX.current)?WX.current:null, hr='';
+    if(WX&&WX.hourly){ var i0=WX.hourly.time.findIndex(function(t){ return new Date(t)>d; }); if(i0>=0) for(var i=i0;i<i0+5&&i<WX.hourly.time.length;i+=1) hr+='<div class="li"><span>'+new Date(WX.hourly.time[i]).getHours()+'h</span><span>'+Math.round(WX.hourly.temperature_2m[i])+'°</span></div>'; }
+    var m=window.__mus&&window.__mus.get?window.__mus.get():null, N=window.__notes?window.__notes.list():[];
+    var R='<div class="pn"><h4>Exterior</h4><div class="big">'+(W?Math.round(W.temperature_2m)+'°':'--')+'</div>'+hr+'</div>'
+      +'<div class="pn"><h4>A tocar</h4>'+(m&&m.title?'<div style="color:#e6fbff;font-weight:700">'+esc(m.title)+'</div><div class="sm">'+esc(m.artist||'')+'</div>':'<div class="sm">Nada a tocar.</div>')+'<div class="np"><button data-m="prev">⏮</button><button data-m="pp">'+(m&&m.playing?'⏸':'▶')+'</button><button data-m="next">⏭</button></div></div>'
+      +'<div class="pn"><h4>Avisos da casa</h4>'+(N.slice(0,3).map(function(x){ return '<div class="li"><span>'+esc(x.t)+'</span><span>'+esc(x.d||'')+'</span></div>'; }).join('')||'<div class="sm">Sem avisos.</div>')+'</div>';
+    hudEl.querySelector('.hm-r').innerHTML=R;
+    hudEl.querySelector('.hm-bot b').textContent=off?(off+(off>1?' DISPOSITIVOS SEM LIGAÇÃO':' DISPOSITIVO SEM LIGAÇÃO')):'CASA EM ORDEM · '+on.length+' LIGADOS';
+    hudEl.querySelectorAll('.seg').forEach(function(b){ b.classList.toggle('hot',b.dataset.k==='Luzes'&&lon.length>0); }); }
+  function openHud(){ if(!hudEl){ hudEl=document.createElement('div'); hudEl.id='hudm';
+      hudEl.innerHTML='<div class="hm-top"><div><b>SMART HUB</b><span class="sub">PAINEL DA CASA</span></div><div class="ck"></div></div><button class="hm-x" type="button">VISTA NORMAL</button><div class="hm-col hm-l"></div><div class="hm-col hm-r"></div><div class="core">'+ringsSvg()+'<div class="ctr"><div class="t"></div><div class="d"></div></div></div><div class="hm-bot"><b></b><div class="scan"><i></i></div></div>';
+      document.body.appendChild(hudEl); var core=hudEl.querySelector('.core');
+      HSEG.forEach(function(sg,i){ var a=(-90+i*360/HSEG.length)*Math.PI/180, b=document.createElement('button'); b.type='button'; b.className='seg'; b.dataset.k=sg[0]; b.style.left=(50+44*Math.cos(a))+'%'; b.style.top=(50+44*Math.sin(a))+'%'; b.innerHTML=sg[1]+'<span>'+sg[0]+'</span>'; b.onclick=sg[2]; core.appendChild(b); });
+      hudEl.querySelector('.hm-x').onclick=function(){ closeHud(); };
+      hudEl.addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(b&&window.__mus){ window.__mus[b.dataset.m](); setTimeout(hudPaint,900); } }); }
+    hudEl.classList.add('on'); lss('casa3d-view','hud'); hudPaint(); clearInterval(hudT); hudT=setInterval(hudPaint,1000); }
+  function closeHud(keep){ if(!hudEl) return; hudEl.classList.remove('on'); clearInterval(hudT); if(!keep) lss('casa3d-view','normal'); }
+  window.__hud={open:openHud,close:closeHud,isOn:function(){ return !!(hudEl&&hudEl.classList.contains('on')); }};
   function openST(){ var N=window.HubNative; if(N&&N.openAw){ if(N.isAwOpen&&N.isAwOpen()) N.closeAw(); setTimeout(function(){ N.openAw('https://www.speedtest.net/'); },N.isAwOpen&&N.isAwOpen()?400:0); } else H.toast('Disponível na app do tablet'); }
   var updPrev=null;
   function awHook(){ if(window.__upd&&!window.__upd._aw){ updPrev=window.__upd; var f=function(m){ if(m&&m.type==='app_prog'){ if(m.p%25===0) H.toast('AWplayer: '+m.p+'%'); return; } if(m&&m.type==='app_done'){ H.toast('A instalar o AWplayer…'); return; } if(m&&m.type==='app_err'){ H.toast('Falhou o download do AWplayer'); return; } return updPrev(m); }; f._aw=1; window.__upd=f; } }
@@ -2693,7 +2786,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     setInterval(function(){ var h=null; try{ h=localStorage.getItem('casa3d-autooff'); }catch(e){} if(h===null||h==='') return; var d=new Date(), k=d.toDateString()+'@'+h;
       if(d.getHours()===+h&&d.getMinutes()<5){ var last=''; try{ last=localStorage.getItem('casa3d-autooff-last')||''; }catch(e){} if(last!==k){ try{ localStorage.setItem('casa3d-autooff-last',k); }catch(e){} allOff(); } } },30000); })();
   function allOff(){ H.DEV.forEach(function(d){ if(H.LK[d.kind]||d.kind==='heater'||d.kind==='plug') H.set(d.id,false); }); H.refresh(); H.toast('Tudo desligado'); }
-  function showHome(){ homeEl.hidden=false; window.__homeOn=true; lastSig=''; drawHome(true); musInit(); try{ homeEl.querySelector('#h_b').scrollTop=0; }catch(e){} }
+  function showHome(){ homeEl.hidden=false; window.__homeOn=true; lastSig=''; drawHome(true); musInit(); try{ homeEl.querySelector('#h_b').scrollTop=0; }catch(e){} if(lsg('casa3d-view','normal')==='hud') openHud(); }
 
   /* ---------- arrastar uma janela para baixo fecha-a (como no telemóvel) ---------- */
   (function(){ var box=null,y0=0,x0=0,dy=0,go=false;
@@ -2718,10 +2811,11 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(editing){ editing=false; drawHome(true); return true; }
     var am=document.getElementById('amb'); if(shown(am)){ am.click(); return true; }
     if(homeEl.hidden&&lsg('casa3d-start',defStart())==='fav'){ showHome(); return true; }
+    if(lsg('casa3d-view','normal')==='hud'&&!window.__hud.isOn()&&!homeEl.hidden){ openHud(); return true; }
     if(TAB!=='geral'){ TAB='geral'; lss('casa3d-tab',TAB); homeEl.dataset.tab=TAB; drawHome(true); return true; }
     return false; };
-  function hideHome(){ homeEl.hidden=true; window.__homeOn=false; editing=false; try{ H.wake(1500); window.dispatchEvent(new Event('resize')); }catch(e){} }
-  $('h_3d').onclick=hideHome; $('h_mic').onclick=listen; $('h_ed').onclick=function(){ editing=!editing; drawHome(true); };
+  function hideHome(){ closeHud(true); homeEl.hidden=true; window.__homeOn=false; editing=false; try{ H.wake(1500); window.dispatchEvent(new Event('resize')); }catch(e){} }
+  $('h_3d').onclick=hideHome; $('h_hud').onclick=openHud; $('h_mic').onclick=listen; $('h_ed').onclick=function(){ editing=!editing; drawHome(true); };
   setInterval(function(){ drawHome(false); },1000);
   var hb=$('hb'); hb.innerHTML=ICH; hb.hidden=false; hb.onclick=showHome;
   var ao=$('alloff'); ao.innerHTML=I.off; ao.hidden=false; ao.onclick=allOff;
