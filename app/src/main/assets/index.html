@@ -2608,7 +2608,7 @@ window.HUB={powers:function(){ var out=[], skip=[]; try{ skip=JSON.parse(localSt
   function dkey(t){ var d=new Date(t); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
   function enTick(){ if(!H.powers) return; var L=H.powers(); if(!L.length) return; var E=enLoad(), now=Date.now();
     if(E.last&&now-E.last<=600000){ var hrs=(now-E.last)/3600000, k=dkey(now), D=E.d[k]||(E.d[k]={t:0,x:{}});
-      L.forEach(function(p){ var kwh=p.w/1000*hrs; if(kwh<=0) return; D.x[p.name]=(D.x[p.name]||0)+kwh; if(!p.skip) D.t+=kwh; }); }
+      L.forEach(function(p){ if(p.skip) return; var kwh=p.w/1000*hrs; if(kwh<=0) return; D.x[p.name]=(D.x[p.name]||0)+kwh; D.t+=kwh; }); }
     if(!E.since) E.since=now; E.last=now; var ks=Object.keys(E.d).sort(); while(ks.length>420) delete E.d[ks.shift()]; lss(ENK,JSON.stringify(E)); }
   setTimeout(enTick,30000); setInterval(enTick,60000);
   var EN_MODE='d', EN_SEL=null;
@@ -2621,13 +2621,13 @@ window.HUB={powers:function(){ var out=[], skip=[]; try{ skip=JSON.parse(localSt
     else { for(var j=11;j>=0;j--){ var m=new Date(now.getFullYear(),now.getMonth()-j,1), pre=m.getFullYear()+'-'+p2(m.getMonth()+1), v=0, x={}; ks.forEach(function(k){ if(k.indexOf(pre)===0){ v+=E.d[k].t; Object.keys(E.d[k].x).forEach(function(n){ x[n]=(x[n]||0)+E.d[k].x[n]; }); } }); bars.push({k:pre,lab:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][m.getMonth()],sub:j===0?'este mês':'',v:v,x:x}); } }
     var sel=bars.filter(function(b){ return b.k===EN_SEL; })[0]||bars[bars.length-1], mx=Math.max.apply(null,bars.map(function(b){ return b.v; }))||1;
     var bh=bars.map(function(b){ return '<button type="button" class="enb'+(b===sel?' on':'')+'" data-en="'+b.k+'"><i style="height:'+Math.max(2,Math.round(b.v/mx*100))+'%"></i><span>'+b.lab+'</span><small>'+b.sub+'</small></button>'; }).join('');
-    var dv=Object.keys(sel.x).map(function(n){ return [n,sel.x[n]]; }).filter(function(a){ return a[1]>=0.005; }).sort(function(a,b){ return b[1]-a[1]; });
+    var SK=[]; try{ SK=JSON.parse(lsg('casa3d-pw-skip','["ficha azul","luz da arca","jardim"]')); }catch(e){} var dv=Object.keys(sel.x).filter(function(n){ return SK.indexOf(n.trim().toLowerCase())<0; }).map(function(n){ return [n,sel.x[n]]; }).filter(function(a){ return a[1]>=0.005; }).sort(function(a,b){ return b[1]-a[1]; });
     var dmx=dv.length?dv[0][1]:1, rows=dv.map(function(a){ var sk=E.d&&false; return '<div class="enr"><span>'+esc(enLabel(a[0]))+'</span><i><b style="width:'+Math.round(a[1]/dmx*100)+'%"></b></i><em>'+kwhTxt(a[1])+' · '+eurTxt(a[1])+'</em></div>'; }).join('');
     var ttl=EN_MODE==='d'?(sel.lab==='Hoje'?'Hoje':sel.sub+', dia '+sel.lab):(sel.sub||sel.lab);
     var since=E.since?new Date(E.since).toLocaleDateString('pt-PT',{day:'numeric',month:'long'}):'';
     return '<div class="wxcard en"><div class="enh"><div><b>'+esc(ttl)+'</b><div class="enbig">'+kwhTxt(sel.v)+' <small>≈ '+eurTxt(sel.v)+'</small></div></div><div class="enseg"><button type="button" data-enm="d" class="'+(EN_MODE==='d'?'on':'')+'">Dias</button><button type="button" data-enm="m" class="'+(EN_MODE==='m'?'on':'')+'">Meses</button></div></div>'
       +'<div class="enbars">'+bh+'</div>'+(rows?'<h4>Por aparelho</h4>'+rows:'<p class="cfgp">Sem consumos registados neste período.</p>')
-      +'<p class="cfgp" style="margin-top:8px">Contado pela app desde '+since+', a '+String(kwhP()).replace('.',',')+' €/kWh. O total não inclui a ficha azul, a luz da arca e o jardim.</p></div>'; }
+      +'<p class="cfgp" style="margin-top:8px">Contado pela app desde '+since+', a '+String(kwhP()).replace('.',',')+' €/kWh.</p></div>'; }
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-en],[data-enm]'); if(!b) return; if(b.dataset.enm){ EN_MODE=b.dataset.enm; EN_SEL=null; } else EN_SEL=b.dataset.en; var w=document.getElementById('h_en'); if(w) w.innerHTML=enHtml(); });
   function pwChart(){ var a=pwLoad(); if(a.length<3) return '<p class="cfgp">O gráfico aparece depois de a app medir o consumo durante algum tempo.</p>';
     var W=600,Hh=120,t0=a[0][0],t1=a[a.length-1][0],mx=Math.max.apply(null,a.map(function(x){ return x[1]; }))||1, sum=0;
