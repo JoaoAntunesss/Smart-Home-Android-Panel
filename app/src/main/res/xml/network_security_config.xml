@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- O Android 7.0 não traz a raiz da Let's Encrypt (ISRG Root X1); sem isto, sites como a meteorologia falham na app -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false">
+    <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
             <certificates src="@raw/extra_roots" />
