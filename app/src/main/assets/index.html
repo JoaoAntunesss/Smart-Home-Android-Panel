@@ -789,7 +789,8 @@ body.hudon #vc{top:0;align-items:flex-end;background:radial-gradient(900px 600px
 #hudm .hm-bot .scan{height:4px;margin-top:6px;background:rgba(90,210,255,.15);overflow:hidden;border-radius:2px}
 #hudm .hm-bot .scan i{display:block;width:30%;height:100%;background:linear-gradient(90deg,transparent,#7ef0ff,transparent);animation:hmscan 2.4s linear infinite}
 @keyframes hmscan{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
-@media (max-width:900px){#hudm .hm-col{display:none}#hudm .core{width:80vw;height:80vw}}
+@media (orientation:portrait){#hudm .hm-col{width:auto;left:18px;right:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}#hudm .hm-l{top:112px;bottom:auto}#hudm .hm-r{top:auto;bottom:74px;align-items:end}#hudm .core{top:50%;width:min(44vh,74vw);height:min(44vh,74vw)}#hudm .seg{width:76px;height:76px;margin:-38px 0 0 -38px}#hudm .pn{padding:10px 12px}#hudm .pn .li:nth-child(n+6){display:none}#hudm .hm-x{top:14px;right:150px}}
+@media (max-width:600px){#hudm .hm-col{display:none}#hudm .core{width:80vw;height:80vw}}
 #vc .hud{display:none}
 body.hudon #vc .hud{display:flex;flex-direction:column;align-items:center;gap:14px;margin:auto auto 0}
 body.hudon #vc .hud svg{width:min(340px,42vh);height:min(340px,42vh)}
