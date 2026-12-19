@@ -793,6 +793,8 @@ body.light #home .chip{background:#fff;border-color:#e3e7e1}
 #home .snav button svg{width:24px!important;height:24px!important}
 #home .snav button.wide{grid-column:auto!important;height:76px!important}
 #home .snav button.wide:last-child{grid-column:1/-1!important;height:54px!important;flex-direction:row;gap:10px!important;font-size:14px!important}
+/* toque longo não seleciona texto */
+body,#home,#home *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:text!important}
 /* consumos */
 .en .enh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .en .enh b{font-size:14px;color:var(--mute);font-weight:600}
@@ -2690,6 +2692,7 @@ window.HUB={powers:function(){ var out=[], skip=[]; try{ skip=JSON.parse(localSt
     var U=window.UpdNative; if(!U||!U.installApp){ H.toast('O AWplayer não está instalado neste tablet'); return; }
     H.toast('A descarregar o AWplayer…'); U.installApp(AWURL); }
   var OTP='com.dd3boh.outertune', ICYT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M11 10.3v3.4l2.8-1.7z" fill="currentColor"/></svg>';
+  function openPC(){ var N=window.HubNative, P='com.carriez.flutter_hbb', id=lsg('casa3d-pcid',''); if(N&&N.hasApp&&N.hasApp(P)){ if(id) H.toast('ID do PC: '+id.replace(/(\d{3})(?=\d)/g,'$1 ')); N.openApp(P); return; } H.toast('O RustDesk não está instalado neste tablet'); }
   function openSpApp(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp('com.spotify.music')){ if(N.isAwOpen&&N.isAwOpen()) N.closeAw(); if(!N.openApp('com.spotify.music')) H.openSp(); return; } H.openSp(); }
   function openOT(){ var N=window.HubNative; if(N&&N.hasApp&&N.hasApp(OTP)){ if(!N.openApp(OTP)) H.toast('Não deu para abrir o OuterTune'); return; } H.toast('Instala o OuterTune neste tablet para ouvir o YouTube Music'); }
   var ICSP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/></svg>';
@@ -2776,7 +2779,7 @@ window.HUB={powers:function(){ var out=[], skip=[]; try{ skip=JSON.parse(localSt
       r.appendChild(b); });
     var m=$('h_m'); m.innerHTML='';
     function mk(ic,t,sub,f){ var e=document.createElement('div'); e.className='row'; e.tabIndex=0; e.setAttribute('role','button'); e.innerHTML='<span class="ico">'+ic+'</span><div class="meta"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></div>'; e.onclick=f; e.onkeydown=function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); f(); } }; m.appendChild(e); }
-    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',openSpApp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW); mk(ICSP,'Velocidade da internet','Speedtest da Ookla',openST); mk(ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT);
+    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',openSpApp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW); mk(ICSP,'Velocidade da internet','Speedtest da Ookla',openST); mk(ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT); mk('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>','Aceder ao PC','Pelo RustDesk',openPC);
     if(H.DEV.some(function(d){ return d.kind==='cam'; })) mk(H.ICO.cam,'Câmaras','Ver em direto',H.openCams);
     drawRoom(); }
   function drawSide(d0){ $('hs_c').textContent=p2(d0.getHours())+':'+p2(d0.getMinutes()); var dn=DIAS[d0.getDay()]; $('hs_d').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]; $('hs_g').textContent=greet();

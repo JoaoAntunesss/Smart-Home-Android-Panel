@@ -72,6 +72,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         web = WebView(this)
         web.setBackgroundColor(0xFF1A1B21.toInt())
+        // toque longo nas luzes abre as definições: sem menu de copiar texto do Android
+        web.setOnLongClickListener { web.hitTestResult?.type != WebView.HitTestResult.EDIT_TEXT_TYPE }
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true            // guarda o estado das luzes (localStorage)
