@@ -231,6 +231,15 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         @JavascriptInterface fun closeAw() { runOnUiThread { aw.close() } }
         @JavascriptInterface fun isAwOpen(): Boolean = aw.isOpen
         @JavascriptInterface fun hasApp(pkg: String): Boolean = try { packageManager.getPackageInfo(pkg, 0); true } catch (e: Exception) { false }
+        /** Liga logo ao PC pelo RustDesk (só endereços rustdesk://connection/new/<ID>). */
+        @JavascriptInterface fun openRustDesk(id: String): Boolean = try {
+            val clean = id.filter { it.isDigit() }
+            if (clean.length < 6) false else {
+                val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("rustdesk://connection/new/$clean"))
+                i.setPackage("com.carriez.flutter_hbb"); i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i); true
+            }
+        } catch (e: Exception) { false }
         @JavascriptInterface fun openApp(pkg: String): Boolean = try {
             val i = packageManager.getLaunchIntentForPackage(pkg) ?: packageManager.getLeanbackLaunchIntentForPackage(pkg)
             if (i != null) { i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); true } else false
