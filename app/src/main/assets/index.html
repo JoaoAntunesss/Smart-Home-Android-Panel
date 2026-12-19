@@ -629,6 +629,19 @@ body.light #home .row.on.k-plug{background:linear-gradient(135deg,#e2f8ea,#c4efd
 body.light #home .row.on.k-plug .ico{background:linear-gradient(145deg,#6be39a,#22a861)!important}
 body.light #home .htabs button.on{background:#1d2420!important;color:#fff!important}
 body.light #home .hside{border-right-color:rgba(0,0,0,.06)}
+
+/* ===== tema vidro ===== */
+body.glass #home{background-size:cover!important;background-position:center!important;background-color:#10131a}
+body.glass #home .row,body.glass #home .room,body.glass #home .hq button,body.glass #home .hcam,body.glass #home .hbtn,body.glass #home .htabs button,body.glass #home .swx,body.glass #home .snav button,body.glass .hmus,body.glass .wxcard{background:rgba(255,255,255,.11)!important;border:1px solid rgba(255,255,255,.18)!important;border-top-color:rgba(255,255,255,.30)!important}
+body.glass #home .row.on{background:rgba(255,248,232,.92)!important;border-color:rgba(255,255,255,.6)!important}
+body.glass #home .hside{background:rgba(10,12,18,.22)!important;border-right:1px solid rgba(255,255,255,.10)}
+body.glass #home .ssum div{border-color:rgba(255,255,255,.12)}
+body.glass #home h2,body.glass #home .row .meta small,body.glass #home .snl,body.glass #home .sdate{color:rgba(255,255,255,.78)}
+body.glass #home .row.on .meta small{color:#7a7468}
+body.glass #home .htabs button.on{background:rgba(255,255,255,.92)!important;color:#15171c!important}
+body.glass #home .hq button svg{background:rgba(255,255,255,.16)}
+body.glass #home .hcam .vid{background:rgba(0,0,0,.45)}
+body.glass #home .snav button.wide{background:linear-gradient(135deg,#f9cd63,#ee9a2c)!important;color:#2b1c00;border-color:transparent!important}
 </style>
 
 <header id="top">
@@ -678,7 +691,7 @@ body.light #home .hside{border-right-color:rgba(0,0,0,.06)}
   <label style="margin-top:14px">Coluna Bluetooth para a música<select id="cf_bt"><option value="">Nenhuma</option></select></label>
   <label style="margin-top:8px;display:flex;align-items:center;gap:10px"><input type="checkbox" id="cf_bta" style="width:auto"> Ligar a coluna quando a app abre</label>
   <p class="cfgp" style="margin-top:4px">Emparelha a coluna uma vez nas definições de Bluetooth do Android. A app liga-a só como coluna, por isso o microfone continua a ser o do tablet.</p>
-  <label style="margin-top:14px">Tema do início<select id="cf_theme"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático (claro de dia)</option></select></label>
+  <label style="margin-top:14px">Tema do início<select id="cf_theme"><option value="glass">Vidro (fotos desfocadas)</option><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático (claro de dia)</option></select></label>
   <label style="margin-top:14px">Desligar tudo automaticamente<select id="cf_off"><option value="">Nunca</option><option value="23">Às 23:00</option><option value="0">À meia-noite</option><option value="1">À 1:00</option><option value="2">Às 2:00</option></select></label>
   <label style="margin-top:14px">Qualidade do 3D<select id="cf_q"><option value="high">Alta</option><option value="low">Leve (tablets antigos)</option></select></label>
   <p id="cf_msg" role="status"></p>
@@ -1297,7 +1310,15 @@ function openSp(){
     ((r.json.playlists&&r.json.playlists.items)||[]).forEach(function(t){ if(t) it.push({uri:t.uri,tr:0,n:t.name,a:'Playlist',i:t.images&&t.images.length?t.images[t.images.length-1].url:''}); });
     if(!it.length){ o.innerHTML='<p class="mut">Sem resultados.</p>'; return; }
     it.forEach(function(x){ var bt=document.createElement('button'); bt.type='button'; bt.innerHTML=(x.i?'<img alt="" src="'+esc(x.i)+'">':'<img alt="">')+'<span>'+esc(x.n)+'<small>'+esc(x.a)+'</small></span>';
-      bt.onclick=function(){ act('PUT','/v1/me/player/play',x.tr?{uris:[x.uri]}:{context_uri:x.uri}); }; o.appendChild(bt); }); }); }
+      bt.onclick=function(){ playOn(x.tr?{uris:[x.uri]}:{context_uri:x.uri},bt); }; o.appendChild(bt); }); }); }
+  /* tocar o que se procurou: se não houver aparelho ativo, escolhe a TV (ou o primeiro que houver) e, se nenhum estiver ligado, abre o Spotify na TV */
+  function playOn(body,bt,tries){ tries=tries||0; if(bt){ bt.style.opacity='.55'; setTimeout(function(){ bt.style.opacity=''; },1500); }
+    sp('PUT',dq('/v1/me/player/play'),body).then(function(r){ if(r.status<300&&r.status!==0){ setTimeout(poll,500); toast('A tocar'); return; }
+      if(r.status!==404){ spErr(r); return; }
+      sp('GET','/v1/me/player/devices').then(function(d){ var ds=(d.json&&d.json.devices)||[]; var pick=ds.filter(function(x){ return /tv|sala/i.test(x.name); })[0]||ds[0];
+        if(pick){ SPD=pick.id; sp('PUT','/v1/me/player/play?device_id='+pick.id,body).then(function(r2){ if(r2.status<300&&r2.status!==0){ toast('A tocar em '+pick.name); setTimeout(poll,600); } else spErr(r2); }); return; }
+        if(tries>=1){ toast('O Spotify da TV ainda não apareceu. Tenta outra vez daqui a pouco.'); return; }
+        toast('A abrir o Spotify na TV…'); try{ tvAct({power:'on',app:'com.spotify.tv.android'}); }catch(e){} setTimeout(function(){ playOn(body,null,tries+1); },9000); }); }); }
   document.getElementById('sp_f').onclick=find; document.getElementById('sp_q').onkeydown=function(e){ if(e.key==='Enter') find(); };
   var n=0;
   function poll(){
@@ -2351,9 +2372,18 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   function awHook(){ if(window.__upd&&!window.__upd._aw){ updPrev=window.__upd; var f=function(m){ if(m&&m.type==='app_prog'){ if(m.p%25===0) H.toast('AWplayer: '+m.p+'%'); return; } if(m&&m.type==='app_done'){ H.toast('A instalar o AWplayer…'); return; } if(m&&m.type==='app_err'){ H.toast('Falhou o download do AWplayer'); return; } return updPrev(m); }; f._aw=1; window.__upd=f; } }
   setTimeout(awHook,2000);
   /* ---------- tema claro ---------- */
-  function applyTheme(){ var m=lsg('casa3d-theme','dark'), h=new Date().getHours(); document.body.classList.toggle('light',m==='light'||(m==='auto'&&h>=8&&h<19)); }
+  /* tema vidro: uma das fotos, muito desfocada, por trás de cartões translúcidos.
+     O desfoque é feito uma vez numa imagem pequena (sem backdrop-filter, que o GPU do tablet desenha mal). */
+  var glassI=-1, glassAt=0;
+  function glassBg(){ if(!document.body.classList.contains('glass')) return; if(!PH.length){ homeEl.style.backgroundImage=''; return; } if(glassI>=0&&Date.now()-glassAt<1800000) return;
+    glassI=(glassI+1)%PH.length; glassAt=Date.now(); var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'), w=48, h=Math.max(1,Math.round(48*im.height/im.width)); c.width=w; c.height=h; var x=c.getContext('2d'); x.drawImage(im,0,0,w,h);
+      var c2=document.createElement('canvas'); c2.width=320; c2.height=200; var y=c2.getContext('2d'); y.imageSmoothingEnabled=true; y.imageSmoothingQuality='high'; var r=Math.max(320/w,200/h); y.drawImage(c,(320-w*r)/2,(200-h*r)/2,w*r,h*r);
+      y.fillStyle='rgba(8,10,16,.52)'; y.fillRect(0,0,320,200);
+      homeEl.style.backgroundImage='url('+c2.toDataURL('image/jpeg',0.85)+')'; }; im.src=PH[glassI]; }
+  function applyTheme(){ var m=lsg('casa3d-theme','glass'), h=new Date().getHours(); document.body.classList.toggle('light',m==='light'||(m==='auto'&&h>=8&&h<19)); document.body.classList.toggle('glass',m==='glass'); if(m!=='glass') homeEl.style.backgroundImage=''; else { glassAt=0; glassBg(); } }
+  setInterval(glassBg,60000); setTimeout(glassBg,6000);
   applyTheme(); setInterval(applyTheme,60000);
-  (function(){ var sel=document.getElementById('cf_theme'); if(!sel) return; sel.value=lsg('casa3d-theme','dark'); sel.onchange=function(){ lss('casa3d-theme',sel.value); applyTheme(); }; })();
+  (function(){ var sel=document.getElementById('cf_theme'); if(!sel) return; sel.value=lsg('casa3d-theme','glass'); sel.onchange=function(){ lss('casa3d-theme',sel.value); applyTheme(); }; })();
   function drawHome(force){
     if(homeEl.hidden) return;
     var sig=H.DEV.map(function(d){ var s=H.st[d.id]||{}; return (s.on?1:0)+''+(s.temp||'')+(s.until?'u':''); }).join('')+editing+(roomOpen||'')+JSON.stringify(HC)+((H.scenes()||[]).length);
@@ -2383,7 +2413,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
       r.appendChild(b); });
     var m=$('h_m'); m.innerHTML='';
     function mk(ic,t,sub,f){ var e=document.createElement('div'); e.className='row'; e.tabIndex=0; e.setAttribute('role','button'); e.innerHTML='<span class="ico">'+ic+'</span><div class="meta"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></div>'; e.onclick=f; e.onkeydown=function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); f(); } }; m.appendChild(e); }
-    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW);
+    mk(H.ICO.tv,'Televisão','Comando e apps',H.openTv); mk(H.ICO.spot,'Spotify','Música',H.openSp); mk(ICAW,'AWplayer','Filmes, séries e TV',openAW); mk(ICYT,'YouTube Music','No OuterTune, sem anúncios',openOT);
     if(H.DEV.some(function(d){ return d.kind==='cam'; })) mk(H.ICO.cam,'Câmaras','Ver em direto',H.openCams);
     drawRoom(); }
   function drawSide(d0){ $('hs_c').textContent=p2(d0.getHours())+':'+p2(d0.getMinutes()); var dn=DIAS[d0.getDay()]; $('hs_d').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d0.getDate()+' de '+MESES[d0.getMonth()]; $('hs_g').textContent=greet();
@@ -2407,7 +2437,7 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
       +(window.TuyaNative?(function(){ var tc={}; try{ tc=JSON.parse(TuyaNative.getConfig()); }catch(e){} var ok=tc.id&&tc.hasSecret&&tc.uid; return '<div>Ligação<b><i class="'+(!ok?'w':cd?'w':'')+'"></i>'+(!ok?'Tuya por configurar':cd?'rede de casa':'nuvem Tuya')+'</b></div>'; })():'');
     var n=$('hs_n'); if(!n.children.length){ function nb(ic,t,f,cls){ var b=document.createElement('button'); b.type='button'; if(cls) b.className=cls; b.innerHTML=ic+'<span>'+esc(t)+'</span>'; b.onclick=f; n.appendChild(b); }
       nb(IC3,'Casa 3D',hideHome); nb(H.ICO.tv,'Televisão',H.openTv); nb(H.ICO.spot,'Spotify',H.openSp);
-      if(H.DEV.some(function(d){ return d.kind==='cam'; })) nb(H.ICO.cam,'Câmaras',H.openCams); else nb(ICE,'Editar',function(){ editing=!editing; drawHome(true); }); nb(ICAW,'AWplayer · filmes e séries',openAW,'wide');
+      nb(ICYT,'YouTube Music',openOT); nb(ICAW,'AWplayer · filmes e séries',openAW,'wide');
       nb(I.mic,'Falar com a casa',listen,'wide'); } }
   function openRoom(k){ roomOpen=k; drawRoom(); }
   function drawRoom(){ var k=roomOpen, el=$('hroom'); if(!k){ el.hidden=true; return; } el.hidden=false;
@@ -2431,6 +2461,15 @@ window.HUB={cloud:function(){ return {down:cloudDown,msg:cloudMsg}; },power:func
   function allOff(){ H.DEV.forEach(function(d){ if(H.LK[d.kind]||d.kind==='heater'||d.kind==='plug') H.set(d.id,false); }); H.refresh(); H.toast('Tudo desligado'); }
   function showHome(){ homeEl.hidden=false; window.__homeOn=true; lastSig=''; drawHome(true); musInit(); try{ homeEl.querySelector('#h_b').scrollTop=0; }catch(e){} }
 
+  /* ---------- arrastar uma janela para baixo fecha-a (como no telemóvel) ---------- */
+  (function(){ var box=null,y0=0,x0=0,dy=0,go=false;
+    document.addEventListener('touchstart',function(e){ var b=e.target.closest&&e.target.closest('.cfgbox'); box=null; if(!b||e.target.closest('input,select,textarea,.sl,.vbar,.dial,.pad,.hcams')) return; var o=b.parentElement; if(!o||o===document.body) return; box=b; y0=e.touches[0].clientY; x0=e.touches[0].clientX; dy=0; go=false; },{passive:true});
+    document.addEventListener('touchmove',function(e){ if(!box) return; var d=e.touches[0].clientY-y0, dx=Math.abs(e.touches[0].clientX-x0);
+      if(!go){ if(box.scrollTop<=0&&d>12&&d>dx*1.5) go=true; else if(Math.abs(d)>12||dx>12){ box=null; return; } }
+      if(go){ dy=Math.max(0,d); box.style.transform='translateY('+dy+'px)'; box.style.transition='none'; if(e.cancelable) e.preventDefault(); } },{passive:false});
+    document.addEventListener('touchend',function(){ if(!box) return; var b=box; box=null; if(!go) return; b.style.transition='transform .2s ease-out';
+      if(dy>110){ b.style.transform='translateY(100%)'; setTimeout(function(){ b.style.transform=''; b.style.transition=''; var o=b.parentElement, x=o&&o.querySelector('.xbtn'); if(x) x.click(); else if(o) o.hidden=true; },180); }
+      else { b.style.transform=''; setTimeout(function(){ b.style.transition=''; },220); } }); })();
   /* ---------- botão "voltar" do tablet: fecha sempre o que está por cima ---------- */
   function shown(e){ if(!e||e.hidden) return false; var c=e; while(c&&c!==document.body){ if(c.hidden) return false; var st=getComputedStyle(c); if(st.display==='none'||st.visibility==='hidden') return false; c=c.parentElement; } return true; }
   var tvBack=window.__back;
