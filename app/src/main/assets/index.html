@@ -814,6 +814,19 @@ body.hmvc #vc .vb{pointer-events:auto}
 #hudm.boot .hm-l .pn:nth-child(1){animation-delay:.7s}#hudm.boot .hm-l .pn:nth-child(2){animation-delay:.82s}#hudm.boot .hm-l .pn:nth-child(3){animation-delay:.94s}#hudm.boot .hm-r .pn:nth-child(1){animation-delay:.76s}#hudm.boot .hm-r .pn:nth-child(2){animation-delay:.88s}#hudm.boot .hm-r .pn:nth-child(3){animation-delay:1s}
 @keyframes hmpn{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
 @keyframes hmfade{0%{opacity:0}100%{opacity:1}}
+/* cartão da coluna */
+.spk{border-radius:20px;background:var(--tile);padding:14px;border:1px solid rgba(255,255,255,.06)}
+.spk-h{display:flex;align-items:center;gap:12px}
+.spk-i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--mute)}
+.spk.on .spk-i{background:linear-gradient(150deg,#f8c75a,#e9982e);color:#2b1c00}
+.spk-i svg{width:24px;height:24px}
+.spk-m{flex:1;min-width:0}.spk-m b{display:block;font:700 15px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spk-b{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px}.spk-b .ag{color:var(--mute);font-size:12px}
+.spk-on{height:38px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--fg);font:700 13px system-ui}
+.spk-c{display:flex;gap:8px;margin-top:8px}.spk-c button{flex:1;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--fg);font:700 14px system-ui}
+#hudm .spk{background:transparent;border:0;padding:0}#hudm .spk-c button:not([data-spk=bat]){display:none}#hudm .spk-i{background:rgba(10,40,60,.7);color:#7ef0ff;border:1px solid rgba(90,210,255,.35)}#hudm .spk.on .spk-i{background:radial-gradient(circle,#1e88b8,#0a3550);color:#bff6ff}
+#hudm .spk-m b{color:#e6fbff;font-size:13px}#hudm .spk-b .ag{color:#86cbe6}#hudm .spk-on,#hudm .spk-c button{background:rgba(10,40,60,.6);border-color:rgba(90,210,255,.4);color:#cdf3ff}
+body.light .spk-on,body.light .spk-c button{border-color:#dfe3dd;background:#fff}
 /* volume do tablet */
 #volb{position:fixed;right:18px;top:50%;z-index:90;width:64px;height:280px;margin-top:-140px;border-radius:32px;background:rgba(18,20,26,.92);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:10px;opacity:0;transform:translateX(30px);transition:opacity .2s,transform .2s;pointer-events:none;color:#fff;font:700 13px system-ui}
 #volb.on{opacity:1;transform:none;pointer-events:auto}
@@ -2589,7 +2602,7 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(TAB==='clima'){ var c=$('h_tc'), pw=H.power?H.power():{w:0,n:0}, hs=H.DEV.filter(function(d){ return d.kind==='heater'; });
       var w='<h2>Tempo</h2>'+(WX&&WX.current?wxHtml():'<p class="cfgp">Sem dados do tempo.</p>')+'<h2>Aquecimento</h2><div class="hgrid" id="h_th"></div>'+(pw.n?'<h2>Consumo · agora '+pw.w+' W</h2>'+pwChart():'');
       c.innerHTML=w; var g=$('h_th'); hs.forEach(function(d,i){ g.appendChild(tile(d,false,i,[])); }); }
-    if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); var vr=volRow(); if(vr) tm.insertAdjacentHTML('beforeend',vr); var g=document.createElement('div'); g.className='hgrid'; var br=btRow(); if(br) g.appendChild(br); var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); var ot=document.createElement('div'); ot.className='row'; ot.tabIndex=0; ot.setAttribute('role','button'); ot.innerHTML='<span class="ico">'+ICYT+'</span><div class="meta"><b>YouTube Music</b><small>Abre no OuterTune, sem anúncios</small></div>'; ot.onclick=openOT; g.appendChild(ot); tm.appendChild(g); musPoll(); }
+    if(TAB==='musica'){ var tm=$('h_tm'); tm.innerHTML=''; tm.appendChild(musCard(true)); if(spkHtml()) tm.insertAdjacentHTML('beforeend','<div class="spkw" style="margin-top:10px">'+spkHtml()+'</div>'); else { var vr=volRow(); if(vr) tm.insertAdjacentHTML('beforeend',vr); } var g=document.createElement('div'); g.className='hgrid';  var aw=document.createElement('div'); aw.className='row'; aw.tabIndex=0; aw.setAttribute('role','button'); aw.innerHTML='<span class="ico">'+ICAW+'</span><div class="meta"><b>AWplayer</b><small>Filmes, séries e TV</small></div>'; aw.onclick=openAW; g.appendChild(aw); var ot=document.createElement('div'); ot.className='row'; ot.tabIndex=0; ot.setAttribute('role','button'); ot.innerHTML='<span class="ico">'+ICYT+'</span><div class="meta"><b>YouTube Music</b><small>Abre no OuterTune, sem anúncios</small></div>'; ot.onclick=openOT; g.appendChild(ot); tm.appendChild(g); musPoll(); }
   }
   /* ---------- gráfico do consumo das últimas 24 horas (tomadas com medição) ---------- */
   function kwhP(){ var v=parseFloat(lsg('casa3d-kwh','0.17')); return isFinite(v)&&v>0?v:0.17; }
@@ -2641,7 +2654,26 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
   function btFill(){ var sel=document.getElementById('cf_bt'), ck=document.getElementById('cf_bta'); if(!sel||!BT) { if(sel) sel.closest('label').hidden=true; return; } var l=[]; try{ l=JSON.parse(BT.list()); }catch(e){}
     var cur=lsg('casa3d-bt',''); sel.innerHTML='<option value="">Nenhuma</option>'+l.sort(function(a,b){ return b.audio-a.audio; }).map(function(d){ return '<option value="'+esc(d.addr)+'">'+esc(d.name)+(d.on?' · ligada':'')+'</option>'; }).join(''); sel.value=cur;
     sel.onchange=function(){ lss('casa3d-bt',sel.value); if(sel.value) BT.connect(sel.value); }; ck.checked=lsg('casa3d-bt-auto','0')==='1'; ck.onchange=function(){ lss('casa3d-bt-auto',ck.checked?'1':'0'); }; }
-  window.__bt=function(r){ try{ H.toast(r.msg); }catch(e){} btFill(); drawTabBodies(); };
+  window.__bt=function(r){ if(r&&r.battcheck){ if(r.got){ lss('casa3d-btbat',JSON.stringify({v:r.battery,t:Date.now()})); lss('casa3d-btbat-none',''); } else if(!lsg('casa3d-btbat','')) lss('casa3d-btbat-none',String(Date.now())); spkPaint(); return; }
+    if(r&&r.battery!=null&&r.quiet){ lss('casa3d-btbat',JSON.stringify({v:r.battery,t:Date.now()})); spkPaint(); return; }
+    try{ H.toast(r.msg); }catch(e){} btFill(); drawTabBodies(); spkPaint(); };
+  /* ---------- cartão da coluna Bluetooth: estado, bateria, volume e música ---------- */
+  function spkBat(){ try{ var o=JSON.parse(lsg('casa3d-btbat','')||'null'); return o&&o.v>=0?o:null; }catch(e){ return null; } }
+  function batSvg(v){ var w=Math.max(1,Math.round(v/100*16)), c=v<=20?'#ff6b5b':v<=40?'#f2b134':'#5fd38d'; return '<svg viewBox="0 0 28 14" width="28" height="14"><rect x=".7" y=".7" width="23" height="12.6" rx="3" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/><rect x="24.6" y="4.5" width="2.4" height="5" rx="1" fill="currentColor" fill-opacity=".6"/><rect x="3" y="3" width="'+(w*1.18).toFixed(1)+'" height="8" rx="1.6" fill="'+c+'"/></svg>'; }
+  function spkHtml(){ if(!BT||!lsg('casa3d-bt','')) return ''; var on=BT.connected(), b=spkBat(), none=lsg('casa3d-btbat-none',''), name=on||((lsg('casa3d-btname','')||'Coluna Bluetooth'));
+    var bt=on?(b?batSvg(b.v)+' <b>'+b.v+'%</b><span class="ag"> · há '+fmtAgo(Date.now()-b.t)+'</span>':(none?'<span class="ag">Esta coluna não indica a bateria</span>':'<span class="ag">A ler a bateria…</span>')):'<span class="ag">Desligada</span>';
+    return '<div class="spk'+(on?' on':'')+'"><div class="spk-h"><span class="spk-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.2"/><circle cx="12" cy="7" r="1.2"/></svg></span><div class="spk-m"><b>'+esc(name)+'</b><div class="spk-b">'+bt+'</div></div><button type="button" class="spk-on" data-spk="pw">'+(on?'Desligar':'Ligar')+'</button></div>'
+      +(on?volRow()+'<div class="spk-c"><button type="button" data-spk="prev">⏮</button><button type="button" data-spk="pp">⏯</button><button type="button" data-spk="next">⏭</button><button type="button" data-spk="bat" title="Ler bateria">Bateria</button></div>':'')+'</div>'; }
+  function fmtAgo(ms){ var m=Math.round(ms/60000); if(m<1) return 'agora'; if(m<60) return m+' min'; var h=Math.round(m/60); return h+' h'; }
+  function spkPaint(){ document.querySelectorAll('.spkw').forEach(function(w){ w.innerHTML=spkHtml(); }); }
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-spk]'); if(!b) return; var k=b.dataset.spk;
+    if(k==='pw'){ if(BT.connected()) BT.disconnect(); else { H.toast('A ligar a coluna…'); BT.connect(lsg('casa3d-bt','')); } }
+    else if(k==='bat'){ if(BT.checkBattery){ H.toast('A ler a bateria da coluna (uns 12 segundos)…'); lss('casa3d-btbat-none',''); BT.checkBattery(); } }
+    else if(window.__mus&&window.__mus[k]) window.__mus[k](); });
+  /* bateria de 30 em 30 min, só com a coluna ligada e o assistente parado; se a coluna nunca respondeu, tenta 1 vez por dia */
+  setInterval(function(){ try{ if(!BT||!BT.checkBattery||!BT.connected()) return; var v=document.getElementById('vc'); if(v&&!v.hidden) return; var b=spkBat(), none=+lsg('casa3d-btbat-none','0');
+    if(none&&Date.now()-none<86400000) return; if(b&&Date.now()-b.t<1800000) return; BT.checkBattery(); }catch(e){} },60000);
+  setInterval(spkPaint,60000);
   btFill(); (function(){ var c=document.getElementById('cfg'); if(c&&window.MutationObserver) new MutationObserver(function(){ if(!c.hidden) btFill(); }).observe(c,{attributes:true,attributeFilter:['hidden']}); })();
   if(BT&&lsg('casa3d-bt-auto','0')==='1'&&lsg('casa3d-bt','')&&!BT.connected()) setTimeout(function(){ BT.connect(lsg('casa3d-bt','')); },4000);
   function btRow(){ if(!BT||!lsg('casa3d-bt','')) return null; var on=BT.connected(), e=document.createElement('div'); e.className='row'+(on?' on':''); e.tabIndex=0; e.setAttribute('role','button');
@@ -2712,7 +2744,8 @@ window.HUB={devPower:function(id){ var m=MAP[id], td=m&&tdev(m); if(!td||td.onli
     if(WX&&WX.hourly){ var i0=WX.hourly.time.findIndex(function(t){ return new Date(t)>d; }); if(i0>=0) for(var i=i0;i<i0+5&&i<WX.hourly.time.length;i+=1) hr+='<div class="li"><span>'+new Date(WX.hourly.time[i]).getHours()+'h</span><span>'+Math.round(WX.hourly.temperature_2m[i])+'°</span></div>'; }
     var m=window.__mus&&window.__mus.get?window.__mus.get():null, N=window.__notes?window.__notes.list():[];
     var R='<div class="pn"><h4>Exterior</h4><div class="big">'+(W?'<span data-cu="t" data-v="'+Math.round(W.temperature_2m)+'">'+(hudPrev.t!=null?hudPrev.t:0)+'</span>°':'--')+'</div>'+hr+'</div>'
-      +'<div class="pn"><h4>A tocar</h4>'+(m&&m.title?'<div style="color:#e6fbff;font-weight:700">'+esc(m.title)+'</div><div class="sm">'+esc(m.artist||'')+'</div>':'<div class="sm">Nada a tocar.</div>')+'<div class="np"><button data-m="prev">⏮</button><button data-m="pp">'+(m&&m.playing?'⏸':'▶')+'</button><button data-m="next">⏭</button></div>'+volRow()+'</div>'
+      +'<div class="pn"><h4>A tocar</h4>'+(m&&m.title?'<div style="color:#e6fbff;font-weight:700">'+esc(m.title)+'</div><div class="sm">'+esc(m.artist||'')+'</div>':'<div class="sm">Nada a tocar.</div>')+'<div class="np"><button data-m="prev">⏮</button><button data-m="pp">'+(m&&m.playing?'⏸':'▶')+'</button><button data-m="next">⏭</button></div>'+(spkHtml()&&BT.connected()?'':volRow())+'</div>'
+      +(spkHtml()?'<div class="pn"><h4>Coluna</h4><div class="spkw">'+spkHtml()+'</div></div>':'')
       +'<div class="pn"><h4>Avisos da casa</h4>'+(N.slice(0,3).map(function(x){ return '<div class="li"><span>'+esc(x.t)+'</span><span>'+esc(x.d||'')+'</span></div>'; }).join('')||'<div class="sm">Sem avisos.</div>')+'</div>';
     hudEl.querySelector('.hm-r').innerHTML=R; countUp(hudEl);
     hudEl.querySelector('.hm-bot b').textContent=off?(off+(off>1?' DISPOSITIVOS SEM LIGAÇÃO':' DISPOSITIVO SEM LIGAÇÃO')):'CASA EM ORDEM · '+on.length+' LIGADOS';

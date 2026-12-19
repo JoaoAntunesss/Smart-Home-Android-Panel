@@ -2,10 +2,15 @@ package pt.antunes.smarthub
 
 import android.app.Activity
 import android.bluetooth.BluetoothA2dp
+import android.bluetooth.BluetoothAssignedNumbers
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
 import android.bluetooth.BluetoothProfile
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import org.json.JSONArray
@@ -40,6 +45,56 @@ class BtBridge(private val act: Activity, private val web: WebView) {
                 override fun onServiceDisconnected(p: Int) { hfp = null }
             }, BluetoothProfile.HEADSET)
         } catch (e: Exception) {}
+        // bateria: as colunas mandam-na pelo perfil de chamadas (comandos AT da Apple e da Plantronics)
+        try {
+            val f = IntentFilter(BluetoothHeadset.ACTION_VENDOR_SPECIFIC_HEADSET_EVENT)
+            f.addCategory(BluetoothHeadset.VENDOR_SPECIFIC_HEADSET_EVENT_COMPANY_ID_CATEGORY + "." + BluetoothAssignedNumbers.APPLE)
+            f.addCategory(BluetoothHeadset.VENDOR_SPECIFIC_HEADSET_EVENT_COMPANY_ID_CATEGORY + "." + BluetoothAssignedNumbers.PLANTRONICS)
+            f.addAction("android.bluetooth.device.action.BATTERY_LEVEL_CHANGED")
+            act.registerReceiver(object : BroadcastReceiver() {
+                override fun onReceive(c: Context, i: Intent) {
+                    var lvl = -1
+                    if (i.action == "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED") lvl = i.getIntExtra("android.bluetooth.device.extra.BATTERY_LEVEL", -1)
+                    else {
+                        val cmd = i.getStringExtra(BluetoothHeadset.EXTRA_VENDOR_SPECIFIC_HEADSET_EVENT_CMD) ?: ""
+                        val args = i.getSerializableExtra(BluetoothHeadset.EXTRA_VENDOR_SPECIFIC_HEADSET_EVENT_ARGS) as? Array<*>
+                        if (args != null) try {
+                            if (cmd.contains("IPHONEACCEV")) { var k = 1; while (k + 1 < args.size) { if (args[k].toString().trim() == "1") lvl = (args[k + 1].toString().trim().toInt() + 1) * 10; k += 2 } }
+                            else if (cmd.contains("XEVENT") && args.size >= 3 && args[0].toString().trim().equals("BATTERY", true)) {
+                                val n = args[1].toString().trim().toInt(); val m = args[2].toString().trim().toInt(); if (m > 0) lvl = Math.round(n * 100f / m)
+                            }
+                        } catch (e: Exception) {}
+                    }
+                    if (lvl in 0..100) { batt = lvl; battAt = System.currentTimeMillis(); cb(JSONObject().put("battery", lvl).put("quiet", true)) }
+                }
+            }, f)
+        } catch (e: Exception) {}
+    }
+
+    @Volatile private var batt = -1
+    @Volatile private var battAt = 0L
+    @Volatile private var checking = false
+
+    @JavascriptInterface fun battery(): Int = batt
+    @JavascriptInterface fun batteryAge(): Long = if (battAt == 0L) -1 else (System.currentTimeMillis() - battAt) / 1000
+
+    /** Liga o perfil de chamadas uns segundos, para a coluna mandar a bateria, e volta a desligá-lo (o microfone volta ao tablet). */
+    @JavascriptInterface fun checkBattery() {
+        act.runOnUiThread {
+            try {
+                if (checking) return@runOnUiThread
+                val d = a2dp?.connectedDevices?.firstOrNull() ?: return@runOnUiThread
+                val h = hfp ?: return@runOnUiThread
+                checking = true; val t0 = System.currentTimeMillis()
+                val already = try { h.connectedDevices.any { it.address == d.address } } catch (e: Exception) { false }
+                if (!already) h.javaClass.getMethod("connect", BluetoothDevice::class.java).invoke(h, d)
+                web.postDelayed({
+                    try { h.javaClass.getMethod("disconnect", BluetoothDevice::class.java).invoke(h, d) } catch (e: Exception) {}
+                    checking = false
+                    cb(JSONObject().put("battcheck", true).put("got", battAt >= t0).put("battery", batt).put("quiet", true))
+                }, 12000)
+            } catch (e: Exception) { checking = false; cb(JSONObject().put("battcheck", true).put("got", false).put("quiet", true)) }
+        }
     }
 
     private fun cb(o: JSONObject) { web.post { web.evaluateJavascript("window.__bt&&window.__bt(" + o + ")", null) } }
