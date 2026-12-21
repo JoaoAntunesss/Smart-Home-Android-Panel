@@ -42,6 +42,10 @@ final class AtvClient {
     private SSLSocket pairing;
     private volatile long imeCounter, fieldCounter;
 
+    /** What we tell the TV we can do: keys (2), voice (8), power (32), volume (64) and opening apps (512).
+     *  Never add 4 (typing): with it the TV hides its own keyboard and waits for text from us. */
+    private static final int FEATURES = 2 | 8 | 32 | 64 | 512;
+
     AtvClient(String host, Listener l) {
         this.host = host;
         this.listener = l;
@@ -188,11 +192,11 @@ final class AtvClient {
                 while (running) {
                     Pb.Msg m = Pb.parse(Pb.read(in));
                     if (m.has(1)) {
-                        Pb.send(remoteOut, new Pb().msg(1, new Pb().num(1, 614).msg(2, new Pb()
+                        Pb.send(remoteOut, new Pb().msg(1, new Pb().num(1, FEATURES).msg(2, new Pb()
                                 .str(1, Build.MODEL).str(2, Build.MANUFACTURER).num(3, 1).str(4, "1")
                                 .str(5, "atvremote").str(6, "1.0.0"))));
                     } else if (m.has(2)) {
-                        Pb.send(remoteOut, new Pb().msg(2, new Pb().num(1, 614)));
+                        Pb.send(remoteOut, new Pb().msg(2, new Pb().num(1, FEATURES)));
                         listener.onState("Ligado", true);
                     } else if (m.has(8)) {
                         Pb.Msg p = m.sub(8);
